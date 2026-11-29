@@ -517,10 +517,10 @@ Feature: Export
     And I set CAYW pick options
       | contentType | text |
       | exportNotes | false |
-      | format | translate |
-      | locale | en-US |
-      | style | http://www.zotero.org/styles/apa-annotated-bibliography |
-      | translator | 36a3b0b5-bad0-4a04-b79b-441c7cef77db |
+      | format      | translate |
+      | locale      | en-US |
+      | style       | http://www.zotero.org/styles/apa-annotated-bibliography |
+      | translator  | 36a3b0b5-bad0-4a04-b79b-441c7cef77db |
     And I pick "temporalities of planning" for CAYW
       | page | 1 |
     Then the translated picks should include 1 item matching "temporalities of planning" and omit notes
@@ -980,11 +980,12 @@ Feature: Export
   Scenario: Curly braces persisting in Word file for citation with multiple page numbers #3667
     Given I import 1 reference from "export/*.json"
     And I set CAYW pick options
-      | format | pandoc |
-      | brackets | true |
-      | style | http://www.zotero.org/styles/chicago-shortened-notes-bibliography |
+      | format      | pandoc |
+      | brackets    | true |
+      | style       | http://www.zotero.org/styles/chicago-shortened-notes-bibliography |
       | contentType | text |
-      | locale | en-US|
+      | locale      | en-US |
     And I pick "Situated Knowledges" for CAYW
       | page | 581, 590 |
     Then the picks for "pandoc" should be "[@haraway1988, {p. 581, 590}]"
+

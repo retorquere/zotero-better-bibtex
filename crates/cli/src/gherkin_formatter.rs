@@ -126,50 +126,20 @@ fn format_table(table: &Table, indent: &str, out: &mut String) {
         return;
     }
 
-    /*
-    let swap = table.rows.first().map_or(false, |first_row| {
-        first_row.len() == 2 && first_row[0] == "file" && first_row[1] == "references"
+    let mut rows = table.rows.clone();
+
+    // sort only tables that have refs and file
+    let sort = rows.first().map_or(false, |first_row| {
+        first_row.len() == 2 && first_row[0] == "refs" && first_row[1] == "file"
     });
-    */
 
-    let mut rows: Vec<Vec<String>> = table
-        .rows
-        .iter()
-        .enumerate()
-        .map(|(i, row)| {
-            let ordered = if swap {
-                vec![row[1].clone(), row[0].clone()]
-            } else {
-                row.clone()
-            };
-
-            if i == 0 {
-                ordered
-                    .into_iter()
-                    .map(|cell| cell.replace("references", "refs"))
-                    .collect()
-            } else {
-                ordered
-            }
-        })
-        .collect();
-
-    // Keep the header in place and sort only tables that identify both columns.
-    if let Some(header) = rows.first() {
-        let file_column = header
-            .iter()
-            .position(|cell| cell.eq_ignore_ascii_case("file"));
-        let has_refs_column = header.iter().any(|cell| {
-            cell.eq_ignore_ascii_case("refs") || cell.eq_ignore_ascii_case("references")
+    // Keep the header in place and sort
+    if sort {
+        rows[1..].sort_by_cached_key(|row| {
+            row.get(1)
+                .map(|file| file.to_lowercase())
+                .unwrap_or_default()
         });
-
-        if let Some(file_column) = file_column.filter(|_| has_refs_column) {
-            rows[1..].sort_by_cached_key(|row| {
-                row.get(file_column)
-                    .map(|file| file.to_lowercase())
-                    .unwrap_or_default()
-            });
-        }
     }
 
     // Determine the max width for each column, capped at 160
