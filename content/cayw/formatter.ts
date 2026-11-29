@@ -302,7 +302,6 @@ export const Formatter = new class {
       useJournalAbbreviation: [ 'yes', 'y', 'true' ].includes((options.useJournalAbbreviation || '').toLowerCase()),
       worker: !options.worker || [ 'yes', 'y', 'true' ].includes((options.worker || '').toLowerCase()),
     }
-    Zotero.debug(`cayw.translate: ${JSON.stringify({ options, displayOptions })}`)
 
     return items.length ? await Translators.queueJob({ translatorID, displayOptions, scope: { type: 'items', items }}) : ''
   }
