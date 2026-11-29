@@ -3,12 +3,12 @@ use gherkin::{Feature, Rule, Scenario, Step, Table};
 pub fn feature_to_string(feature: &Feature) -> String {
     let mut out = String::new();
 
-    // 1. Tags
+    // Tags
     for tag in &feature.tags {
         out.push_str(&format!("@{}\n", tag));
     }
 
-    // 2. Feature Title & Description
+    // Feature Title & Description
     out.push_str(&format!("Feature: {}\n", feature.name));
     if let Some(ref desc) = feature.description {
         for line in desc.lines() {
@@ -17,7 +17,7 @@ pub fn feature_to_string(feature: &Feature) -> String {
     }
     out.push('\n');
 
-    // 3. Feature Background
+    // Feature Background
     if let Some(ref bg) = feature.background {
         out.push_str(&format!("  Background: {}\n", bg.name));
         if let Some(ref desc) = bg.description {
@@ -31,12 +31,12 @@ pub fn feature_to_string(feature: &Feature) -> String {
         out.push('\n');
     }
 
-    // 4. Scenarios
+    // Scenarios
     for scenario in &feature.scenarios {
         format_scenario(scenario, "  ", &mut out);
     }
 
-    // 5. Rules
+    // Rules
     for rule in &feature.rules {
         format_rule(rule, &mut out);
     }
@@ -126,9 +126,11 @@ fn format_table(table: &Table, indent: &str, out: &mut String) {
         return;
     }
 
+    /*
     let swap = table.rows.first().map_or(false, |first_row| {
         first_row.len() == 2 && first_row[0] == "file" && first_row[1] == "references"
     });
+    */
 
     let mut rows: Vec<Vec<String>> = table
         .rows

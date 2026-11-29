@@ -25,6 +25,11 @@ import requests
 
 from contextlib import contextmanager
 
+from ruamel.yaml import YAML
+yaml = YAML(typ='safe')
+yaml.default_flow_style = False
+yaml.constructor.add_constructor('tag:yaml.org,2002:timestamp', lambda loader, node: loader.construct_scalar(node))
+
 import pathlib
 from pathlib import Path
 for d in pathlib.Path(__file__).resolve().parents:
@@ -391,6 +396,9 @@ def step_impl(context, fmt, expected):
   found = context.zotero.execute('return await Zotero.BetterBibTeX.TestSupport.pick(fmt, picks, options)', fmt=fmt, picks=context.picked, options=context.caywOptions)
   assert_equal_diff(expected, found)
 
+def show(obj):
+  return '\n' + yaml.dumps(obj)
+
 @then(u'the translated picks should include {n:d} item matching "{title}" and omit notes')
 def step_impl(context, n, title):
   found = context.zotero.execute('return await Zotero.BetterBibTeX.TestSupport.pick("translate", picks, options)', picks=context.picked, options=context.caywOptions)
@@ -398,11 +406,11 @@ def step_impl(context, n, title):
     exported = json.loads(found)
     items = exported.get('items', []) if isinstance(exported, dict) else []
 
-    assert len(items) == n, { 'error': 'number of items', 'expected': n, 'found': len(items) }
-    assert any(title in item.get('title', '') for item in items), { 'error': 'title mismatch', 'title': title }
-    assert all('notes' not in item for item in items), { 'error': 'note present', 'exported': exported }
+    assert len(items) == n, show({ 'error': 'number of items', 'expected': n, 'found': len(items) })
+    assert any(title in item.get('title', '') for item in items), show({ 'error': 'title mismatch', 'title': title })
+    assert all('notes' not in item for item in items), show({ 'error': 'note present', 'exported': exported })
   except json.JSONDecodeError:
-    assert title.lower() in found.lower(), { 'error': 'JSON decode error', 'found': found }
+    assert title.lower() in found.lower(), show({ 'error': 'JSON decode error', 'found': found })
     assert 'This is the child note' not in found, found
 
 @when(u'I {change} the citation key')
