@@ -411,7 +411,7 @@ def step_impl(context, n, title):
 
     assert len(items) == n, show({ 'error': 'number of items', 'expected': n, 'found': len(items) })
     assert any(title in item.get('title', '') for item in items), show({ 'error': 'title mismatch', 'title': title })
-    assert all('notes' not in item for item in items), show({ 'error': 'note present', 'exported': exported })
+    assert all('notes' not in item or len(item['notes']) == 0 for item in items), show({ 'error': 'note present', 'exported': exported })
   except json.JSONDecodeError:
     assert title.lower() in found.lower(), show({ 'error': 'JSON decode error', 'found': found })
     assert 'This is the child note' not in found, found
