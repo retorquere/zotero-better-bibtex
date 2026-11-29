@@ -382,9 +382,9 @@ def step_impl(context, options):
 @step(u'I set CAYW pick options')
 def step_impl(context):
   context.caywOptions = {}
-  context.caywOptions[context.table.headings[0]] = json.loads(context.table.headings[1])
+  context.caywOptions[context.table.headings[0]] = context.table.headings[1]
   for row in context.table:
-    context.caywOptions[row[0]] = json.loads(row[1])
+    context.caywOptions[row[0]] = row[1]
 
 @then(u'the picks for "{fmt}" should be "{expected}"')
 def step_impl(context, fmt, expected):
