@@ -516,7 +516,7 @@ Feature: Export
     When I import 3 references from "export/cayw.json"
     And I set CAYW pick options
       | contentType | "text" |
-      | exportNotes | false |
+      | exportNotes | "false" |
       | format | "translate" |
       | locale | "en-US" |
       | style | "http://www.zotero.org/styles/apa-annotated-bibliography" |

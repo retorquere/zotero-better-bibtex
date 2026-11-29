@@ -398,11 +398,11 @@ def step_impl(context, n, title):
     exported = json.loads(found)
     items = exported.get('items', []) if isinstance(exported, dict) else []
 
-    assert len(items) == n, { 'expected': n, 'found': len(items) }
-    assert any(title in item.get('title', '') for item in items), title
-    assert all('notes' not in item for item in items), exported
+    assert len(items) == n, { 'error': 'number of items', 'expected': n, 'found': len(items) }
+    assert any(title in item.get('title', '') for item in items), { 'error': 'title mismatch', 'title': title }
+    assert all('notes' not in item for item in items), { 'error': 'note present', 'exported': exported }
   except json.JSONDecodeError:
-    assert title.lower() in found.lower(), found
+    assert title.lower() in found.lower(), { 'error': 'JSON decode error', 'found': found }
     assert 'This is the child note' not in found, found
 
 @when(u'I {change} the citation key')
