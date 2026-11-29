@@ -365,7 +365,7 @@ def step_impl(context):
 def step_impl(context):
   context.zotero.execute('await Zotero.Items.emptyTrash(Zotero.Libraries.userLibraryID)')
 
-@when(u'I pick "{title}" for CAYW')
+@step(u'I pick "{title}" for CAYW')
 def step_impl(context, title):
   pick = zotero.Pick(id = context.zotero.execute('return await Zotero.BetterBibTeX.TestSupport.find({contains: title})', title=title))
   assert pick['id'] is not None, 'no item picked'
@@ -378,6 +378,13 @@ def step_impl(context, title):
 @step(u'I set CAYW pick options to {options}')
 def step_impl(context, options):
   context.caywOptions = json.loads(options)
+
+@step(u'I set CAYW pick options')
+def step_impl(context):
+  context.caywOptions = {}
+  context.caywOptions[context.table.headings[0]] = json.loads(context.table.headings[1])
+  for row in context.table:
+    context.caywOptions[row[0]] = json.loads(row[1])
 
 @then(u'the picks for "{fmt}" should be "{expected}"')
 def step_impl(context, fmt, expected):

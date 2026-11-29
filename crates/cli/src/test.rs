@@ -389,7 +389,7 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
               Step {
                 keyword: "Given".to_string(),
                 ty: gherkin::StepType::Given,
-                value: format!("I import <refs> references from \"export/<file>.json\""),
+                value: format!(" I import {} references from \"export/*.json\"", items),
                 docstring: None,
                 table: None,
                 span: Span::default(),
@@ -398,7 +398,7 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
               Step {
                 keyword: "And".to_string(),
                 ty: gherkin::StepType::Given,
-                value: "I pick \"something\" for CAYW".to_string(),
+                value: " I pick \"something\" for CAYW".to_string(),
                 docstring: None,
                 table: Some(Table {
                   rows: vec![
@@ -413,7 +413,7 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
               Step {
                 keyword: "Then".to_string(),
                 ty: gherkin::StepType::Then,
-                value: "the picks for \"format\" should be \"something\"".to_string(),
+                value: " the picks for \"format\" should be \"something\"".to_string(),
                 docstring: None,
                 table: None,
                 span: Span::default(),

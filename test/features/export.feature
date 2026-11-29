@@ -514,7 +514,13 @@ Feature: Export
   @cayw
   Scenario: CAYW picker translate options
     When I import 3 references from "export/cayw.json"
-    And I set CAYW pick options to "{\"contentType\":\"text\",\"exportNotes\":\"false\",\"format\":\"translate\",\"locale\":\"en-US\",\"style\":\"http://www.zotero.org/styles/apa-annotated-bibliography\",\"translator\":\"36a3b0b5-bad0-4a04-b79b-441c7cef77db\"}"
+    And I set CAYW pick options
+      | contentType | "text" |
+      | exportNotes | false |
+      | format | "translate" |
+      | locale | "en-US" |
+      | style | "http://www.zotero.org/styles/apa-annotated-bibliography" |
+      | translator | "36a3b0b5-bad0-4a04-b79b-441c7cef77db" |
     And I pick "temporalities of planning" for CAYW
       | page | 1 |
     Then the translated picks should include 1 item matching "temporalities of planning" and omit notes
@@ -971,3 +977,14 @@ Feature: Export
     And I select the library named "Open Data Citation for Social Science and Humanities"
     Then an export using "Better BibLaTeX" should match "export/*.biblatex"
 
+  Scenario: Curly braces persisting in Word file for citation with multiple page numbers #3667
+    Given I import 1 reference from "export/*.json"
+    And I set CAYW pick options
+      | format | "pandoc" |
+      | brackets | true |
+      | style | "http://www.zotero.org/styles/chicago-shortened-notes-bibliography" |
+      | contentType | "text" |
+      | locale | "en-US"|
+    And I pick "Situated Knowledges" for CAYW
+      | page | 581, 590 |
+    Then the picks for "pandoc" should be "[@haraway1988, {p. 581, 590}]"
