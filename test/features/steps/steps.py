@@ -25,6 +25,7 @@ import requests
 
 from contextlib import contextmanager
 
+from io import StringIO
 from ruamel.yaml import YAML
 yaml = YAML(typ='safe')
 yaml.default_flow_style = False
@@ -397,7 +398,9 @@ def step_impl(context, fmt, expected):
   assert_equal_diff(expected, found)
 
 def show(obj):
-  return '\n' + yaml.dumps(obj)
+  stream = StringIO()
+  yaml.dump(obj, stream)
+  return '\n' + stream.getvalue()
 
 @then(u'the translated picks should include {n:d} item matching "{title}" and omit notes')
 def step_impl(context, n, title):
