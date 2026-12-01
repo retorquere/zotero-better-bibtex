@@ -37,6 +37,8 @@ type Fragment =
   | { kind: 'text'; tag: Tag; value: string; offset: number; title: boolean }
   | { kind: 'raw'; tag: Tag; value: string }
 
+type Wrapper = [prefix: string, suffix: string]
+
 export type ConverterOptions = {
   exportCaseProtection?: boolean
   exportTitleCase?: boolean
@@ -333,11 +335,11 @@ export class HTMLConverter {
     this.titleText += text
   }
 
-  /** Map an element to a LaTeX template; U+001D marks where its children go. */
-  private latexForTag(tag: Tag): string {
+  /** Map an element to the LaTeX emitted before and after its children. */
+  private latexForTag(tag: Tag): Wrapper {
     // HTML heading levels map to section commands
     if (tag.nodeName.match(/^h\d+$/)) {
-      return `\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{\x1D}\n\n`
+      return [`\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{`, '}\n\n']
     }
     switch (tag.nodeName) {
       case 'i':
@@ -346,66 +348,66 @@ export class HTMLConverter {
       case 'emphasis':
         // BibLaTeX uses its bibliography-aware emphasis command.
         if (this.translation.BetterBibTeX) {
-          return '\\emph{\x1D}'
+          return ['\\emph{', '}']
         }
         else {
-          return '\\mkbibemph{\x1D}'
+          return ['\\mkbibemph{', '}']
         }
 
       case 'b':
       case 'strong':
-        return '\\textbf{\x1D}'
+        return ['\\textbf{', '}']
 
       case 'tt':
       case 'code':
-        return '\\texttt{\x1D}'
+        return ['\\texttt{', '}']
 
       case 'a':
         /* zotero://open-pdf/0_5P2KA4XM/7 is actually a reference. */
         if (tag.attr?.href && tag.attr.href.length) {
-          return `\\href{${ tag.attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{\x1D}`
+          return [`\\href{${ tag.attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{`, '}']
         }
         else {
-          return '\x1D'
+          return ['', '']
         }
 
       case 'sup':
-        return '\\textsuperscript{\x1D}'
+        return ['\\textsuperscript{', '}']
 
       case 'sub':
-        return '\\textsubscript{\x1D}'
+        return ['\\textsubscript{', '}']
 
       case 'br':
-        return '\n\x1D'
+        return ['\n', '']
 
       case 'p':
       case 'div':
       case 'table':
       case 'tr':
-        return '\n\\par\n\x1D\n\\par\n'
+        return ['\n\\par\n', '\n\\par\n']
 
       case 'ol':
-        return '\n\n\\begin{enumerate}\n\x1D\n\n\\end{enumerate}\n'
+        return ['\n\n\\begin{enumerate}\n', '\n\n\\end{enumerate}\n']
       case 'ul':
-        return '\n\n\\begin{itemize}\n\x1D\n\n\\end{itemize}\n'
+        return ['\n\n\\begin{itemize}\n', '\n\n\\end{itemize}\n']
       case 'li':
-        return '\n\\item \x1D'
+        return ['\n\\item ', '']
 
       case 'span':
       case 'sc':
       case 'nc':
-        return '\x1D' // ignore, handled by the relax/nocase/smallcaps handler below
+        return ['', ''] // ignore, handled by the relax/nocase/smallcaps handler below
 
       case 'address':
-        return '\x1D' // take only contents
+        return ['', ''] // take only contents
 
       case 'header':
       case 'section':
-        return ' \x1D' // not really a good analogue for this
+        return ['', ''] // not really a good analogue for this
 
       case 'td':
       case 'th':
-        return ' \x1D '
+        return [' ', ' ']
 
       case '#comment':
       case '#document':
@@ -414,49 +416,48 @@ export class HTMLConverter {
       case 'html':
       case 'head':
       case 'body':
-        return ' \x1D' // ignore
+        return ['', ''] // ignore
 
       case 'blockquote':
-        return '\n\n\\begin{quotation}\n\x1D\n\n\\end{quotation}\n'
+        return ['\n\n\\begin{quotation}\n', '\n\n\\end{quotation}\n']
 
       case 'img':
         // latex does not support remote images
         // if (tag.attr.src) latex = `\\includegraphics{${tag.attr.src}}`
-        return ' \x1D'
+        return ['', tag.attr.title || '']
 
       default:
         log.error(`unexpected tag '${ tag.nodeName }' (${ Object.keys(tag) })`)
-        return ' \x1D'
+        return ['', '']
     }
   }
 
-  /** Apply formatting flags, emit the template prefix and return its postfix. */
-  private open(tag: Tag, latex: string): string {
+  /** Apply formatting flags, emit the prefix and return the suffix. */
+  private open(tag: Tag, [prefix, suffix]: Wrapper): string {
     // Line breaks on an empty line make LaTeX unhappy.
-    if (tag.nodeName === 'br' && this.latex !== '' && this.latex.at(-1) !== '\n') latex = `\\\\${latex}`
-    if (latex !== '\x1D') latex = this.embrace(latex, /^\\[a-z]+{\x1D}$/.test(latex)) // eslint-disable-line no-control-regex
-    if (tag.smallcaps) latex = this.embrace(`\\textsc{${ latex }}`, true)
-    if (tag.tt) latex = this.embrace(`\\texttt{${ latex }}`, true)
-    if (tag.nocase) latex = `{{${ latex }}}`
-    if (tag.relax) latex = `{\\relax ${ latex }}`
+    if (tag.nodeName === 'br' && this.latex !== '' && this.latex.at(-1) !== '\n') prefix = `\\\\${prefix}`
+    if (prefix || suffix) [prefix, suffix] = this.embrace([prefix, suffix], /^\\[a-z]+{$/.test(prefix) && suffix === '}')
+    if (tag.smallcaps) [prefix, suffix] = this.embrace([`\\textsc{${prefix}`, `${suffix}}`], true)
+    if (tag.tt) [prefix, suffix] = this.embrace([`\\texttt{${prefix}`, `${suffix}}`], true)
+    if (tag.nocase) [prefix, suffix] = [`{{${prefix}`, `${suffix}}}`]
+    if (tag.relax) [prefix, suffix] = [`{\\relax ${prefix}`, `${suffix}}`]
     if (tag.enquote) {
       // BibLaTeX provides its own bibliography-aware quotation command.
       if (this.translation.BetterBibTeX) {
-        latex = `\\enquote{${ latex }}`
+        prefix = `\\enquote{${prefix}`
       }
       else {
-        latex = `\\mkbibquote{${ latex }}`
+        prefix = `\\mkbibquote{${prefix}`
       }
+      suffix += '}'
     }
 
-    const [ prefix, postfix ] = latex.split('\x1D')
-
     this.latex += prefix
-    return postfix
+    return suffix
   }
 
-  /** Apply the export mode's outer brace-protection rules to a LaTeX template. */
-  private embrace(latex: string, condition: boolean): string {
+  /** Apply the export mode's outer brace-protection rules to a LaTeX wrapper. */
+  private embrace([prefix, suffix]: Wrapper, condition: boolean): Wrapper {
     /* holy mother of %^$#^%$@ the bib(la)tex case conversion rules are insane */
     /* https://github.com/retorquere/zotero-better-bibtex/issues/541 */
     /* https://github.com/plk/biblatex/issues/459 ... oy! */
@@ -464,10 +465,10 @@ export class HTMLConverter {
     // BibLaTeX does so when output does not begin with a command. Only
     // templates selected by the caller are wrapped.
     if (!this.embraced) {
-      this.embraced = (this.options.exportCaseProtection && (((this.latex || latex)[0] !== '\\') || this.translation.BetterBibTeX)) as boolean
+      this.embraced = (this.options.exportCaseProtection && (((this.latex || prefix)[0] !== '\\') || this.translation.BetterBibTeX)) as boolean
     }
-    if (!this.embraced || !condition) return latex
-    return `{${ latex }}`
+    if (!this.embraced || !condition) return [prefix, suffix]
+    return [`{${prefix}`, `${suffix}}`]
   }
 
   /** Convert text to LaTeX, collecting packages and preserving command spacers. */
