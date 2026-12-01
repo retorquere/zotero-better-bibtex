@@ -25,7 +25,6 @@ const quotePatterns = new Map<string, { re: RegExp; repl: string }>
 type Tag = {
   nodeName: string
   attr: Record<string, string>
-  class: Record<string, boolean>
   smallcaps?: boolean
   nocase?: boolean
   relax?: boolean
@@ -183,9 +182,13 @@ export class HTMLConverter {
     this.latex += postfix
   }
 
-  /** Create the normalized tag metadata used by the fragment tree. */
-  private retag(nodeName: string): Tag {
-    return { nodeName, attr: {}, class: {} }
+  /** Create normalized tag metadata from a parse5 node or a synthetic tag name. */
+  private retag(node: DefaultTreeAdapterTypes.Node | string): Tag {
+    const tag: Tag = { nodeName: typeof node === 'string' ? node : node.nodeName, attr: {} }
+    if (typeof node !== 'string' && 'attrs' in node) {
+      for (const { name, value } of node.attrs) tag.attr[name] = value
+    }
+    return tag
   }
 
   /**
@@ -193,11 +196,8 @@ export class HTMLConverter {
    * A node can produce several siblings when protection splits its wrapper.
    */
   private parseNode(node: DefaultTreeAdapterTypes.Node, isNocased: boolean, noTitle: boolean): Fragment[] {
-    const tag = this.retag(node.nodeName)
-    for (const { name, value } of ('attrs' in node ? node.attrs : [])) tag.attr[name] = value
-    for (const cls of (tag.attr.class || '').trim().split(/\s+/)) {
-      if (cls) tag.class[cls] = true
-    }
+    const tag = this.retag(node)
+    const classes = (tag.attr.class || '').trim().split(/\s+/)
     switch (node.nodeName) {
       case '#document':
       case '#document-fragment':
@@ -210,7 +210,7 @@ export class HTMLConverter {
       case 'pre':
         // Pseudo-HTML pre and math pre are raw; other HTML pre nodes use the
         // monospaced formatting path, subject to spurious-wrapper handling.
-        if ((!this.options.html || tag.class.math) && 'childNodes' in node) {
+        if ((!this.options.html || classes.includes('math')) && 'childNodes' in node) {
           tag.nodeName = 'script'
           return this.raw(tag, serialize(node))
         }
@@ -232,11 +232,11 @@ export class HTMLConverter {
     }
 
     // Explicit attributes, classes and CSS can carry formatting flags.
-    if (tag.attr.nocase || tag.class.nocase) tag.nocase = !isNocased
-    if (tag.attr.relax || tag.class.relax) tag.relax = true
-    if (tag.class.enquote || tag.attr.enquote) tag.enquote = true
+    if (tag.attr.nocase || classes.includes('nocase')) tag.nocase = !isNocased
+    if (tag.attr.relax || classes.includes('relax')) tag.relax = true
+    if (classes.includes('enquote') || tag.attr.enquote) tag.enquote = true
     if (!tag.attr.smallcaps && (tag.attr.style || '').match(/small-caps/i)) tag.attr.smallcaps = 'smallcaps'
-    if (tag.class.smallcaps || tag.attr.smallcaps) tag.smallcaps = true
+    if (classes.includes('smallcaps') || tag.attr.smallcaps) tag.smallcaps = true
 
     // Superscripts, subscripts and protected text contribute to title-case
     // context but must not themselves be title-cased.
@@ -335,7 +335,10 @@ export class HTMLConverter {
 
   /** Map an element to a LaTeX template; U+001D marks where its children go. */
   private latexForTag(tag: Tag): string {
-    let latex = '\x1D' // default to no-op
+    // HTML heading levels map to section commands
+    if (tag.nodeName.match(/^h\d+$/)) {
+      return `\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{\x1D}\n\n`
+    }
     switch (tag.nodeName) {
       case 'i':
       case 'em':
@@ -343,74 +346,66 @@ export class HTMLConverter {
       case 'emphasis':
         // BibLaTeX uses its bibliography-aware emphasis command.
         if (this.translation.BetterBibTeX) {
-          latex = '\\emph{\x1D}'
+          return '\\emph{\x1D}'
         }
         else {
-          latex = '\\mkbibemph{\x1D}'
+          return '\\mkbibemph{\x1D}'
         }
-        break
 
       case 'b':
       case 'strong':
-        latex = '\\textbf{\x1D}'
-        break
+        return '\\textbf{\x1D}'
 
       case 'tt':
       case 'code':
-        latex = '\\texttt{\x1D}'
-        break
+        return '\\texttt{\x1D}'
 
       case 'a':
         /* zotero://open-pdf/0_5P2KA4XM/7 is actually a reference. */
-        if (tag.attr?.href && tag.attr.href.length) latex = `\\href{${ tag.attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{\x1D}`
-        break
+        if (tag.attr?.href && tag.attr.href.length) {
+          return `\\href{${ tag.attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{\x1D}`
+        }
+        else {
+          return '\x1D'
+        }
 
       case 'sup':
-        latex = '\\textsuperscript{\x1D}'
-        break
+        return '\\textsuperscript{\x1D}'
 
       case 'sub':
-        latex = '\\textsubscript{\x1D}'
-        break
+        return '\\textsubscript{\x1D}'
 
       case 'br':
-        latex = '\n\x1D'
-        break
+        return '\n\x1D'
 
       case 'p':
       case 'div':
       case 'table':
       case 'tr':
-        latex = '\n\\par\n\x1D\n\\par\n'
-        break
+        return '\n\\par\n\x1D\n\\par\n'
 
       case 'ol':
-        latex = '\n\n\\begin{enumerate}\n\x1D\n\n\\end{enumerate}\n'
-        break
+        return '\n\n\\begin{enumerate}\n\x1D\n\n\\end{enumerate}\n'
       case 'ul':
-        latex = '\n\n\\begin{itemize}\n\x1D\n\n\\end{itemize}\n'
-        break
+        return '\n\n\\begin{itemize}\n\x1D\n\n\\end{itemize}\n'
       case 'li':
-        latex = '\n\\item \x1D'
-        break
+        return '\n\\item \x1D'
 
       case 'span':
       case 'sc':
       case 'nc':
-        break // ignore, handled by the relax/nocase/smallcaps handler below
+        return '\x1D' // ignore, handled by the relax/nocase/smallcaps handler below
 
       case 'address':
-        latex = '\x1D'
-        break // take only contents
+        return '\x1D' // take only contents
 
       case 'header':
       case 'section':
-        break // not really a good analogue for this
+        return ' \x1D' // not really a good analogue for this
 
       case 'td':
       case 'th':
-        latex = ' \x1D '
-        break
+        return ' \x1D '
 
       case '#comment':
       case '#document':
@@ -419,29 +414,20 @@ export class HTMLConverter {
       case 'html':
       case 'head':
       case 'body':
-        break // ignore
+        return ' \x1D' // ignore
 
       case 'blockquote':
-        latex = '\n\n\\begin{quotation}\n\x1D\n\n\\end{quotation}\n'
-        break
+        return '\n\n\\begin{quotation}\n\x1D\n\n\\end{quotation}\n'
 
       case 'img':
         // latex does not support remote images
         // if (tag.attr.src) latex = `\\includegraphics{${tag.attr.src}}`
-        break
+        return ' \x1D'
 
       default:
-        // HTML heading levels map to section commands; unknown tags are logged.
-        if (tag.nodeName.match(/^h\d+$/)) {
-          latex = `\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{\x1D}\n\n`
-        }
-        else {
-          log.error(`unexpected tag '${ tag.nodeName }' (${ Object.keys(tag) })`)
-        }
-        break
+        log.error(`unexpected tag '${ tag.nodeName }' (${ Object.keys(tag) })`)
+        return ' \x1D'
     }
-
-    return latex
   }
 
   /** Apply formatting flags, emit the template prefix and return its postfix. */
