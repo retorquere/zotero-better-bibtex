@@ -46,6 +46,15 @@ export type ConverterOptions = {
   commandspacers?: boolean
 }
 
+/**
+ * Resolve temporary NUL markers after LaTeX fragments have been joined.
+ *
+ * A TeX control word can absorb following text as part of its name. Markers
+ * therefore survive until the next character is known: whitespace needs an
+ * empty group to preserve it, some following characters need a separating
+ * space, and delimiters need no separator. An empty group cannot itself be
+ * the marker: it may be a genuine empty argument to a multi-argument macro.
+ */
 export function replace_command_spacers(latex: string): string {
   return latex.replace(/\0(\s)/g, '{}$1').replace(/\0([^;.,!?${}_^\\/])/g, ' $1').replace(/\0/g, '')
 }
@@ -64,6 +73,7 @@ export class HTMLConverter {
   private sentenceStart = true
   private titleText = ''
 
+  /** Configure text and creator transforms for the selected export mode. */
   constructor(translation: Translation) {
     this.translation = translation
 
@@ -75,11 +85,13 @@ export class HTMLConverter {
       packages: this.translation.collected.preferences.packages.trim().split(/\s*,\s*/),
     }
 
+    // BibTeX creator names have a separate transform; other modes share one.
     const mode = translation.unicode ? 'minimal' : (translation.BetterBibTeX ? 'bibtex' : 'biblatex')
     this.txt = new Transform(mode, options)
     this.txc = mode === 'bibtex' ? new Transform('bibtex-creator', options) : this.txt
   }
 
+  /** Convert a fragment to LaTeX, returning the packages used by its text transforms. */
   public tolatex(source: string, options: ConverterOptions): TeX {
     this.tx = options.creator ? this.txc : this.txt
 
@@ -96,8 +108,10 @@ export class HTMLConverter {
     const title = options.exportCaseProtection && options.exportTitleCase !== false ? titleCase(this.titleText) : ''
     this.walk(tree, title, false)
 
+    // Callers joining multiple results can defer spacer resolution until after joining.
     if (!options.commandspacers) this.latex = replace_command_spacers(this.latex)
 
+    // Normalize paragraph and line-break commands after all fragments have been joined.
     this.latex = this.latex
       // .replace(/(\\\\)+[^\S\n]*\n\n/g, '\n\n') // I don't recall why I had the middle match, replaced by match below until I figure it out
       .replace(/(\\\\)+\n\n/g, '\n\n') // paragraph breaks followed by line breaks == line breaks
@@ -109,9 +123,11 @@ export class HTMLConverter {
     return { latex: this.latex, raw: false, packages: [...this.packages] }
   }
 
+  /** Preprocess quotes and pseudo-HTML, then build the transformed fragment tree. */
   private parse(source: string): Fragment {
     const csquotes = this.translation.collected.preferences.csquotes
     if (csquotes) {
+      // Quote pairs are literal delimiters; cache the pattern for each preference.
       let action = quotePatterns.get(csquotes)
       if (!action) {
         const patterns: string[] = []
@@ -128,6 +144,8 @@ export class HTMLConverter {
       if (action.repl) source = source.replace(action.re, action.repl)
     }
 
+    // Pseudo-HTML accepts only a small markup subset; preserve other tags and
+    // entities as text rather than letting parse5 interpret them.
     if (!this.options.html) {
       source = source.replace(/&/g, '&amp;')
       source = source.replace(/<(\/?)([^<>]*)>/g, (match, close, body) => {
@@ -137,10 +155,12 @@ export class HTMLConverter {
     }
 
     const fragments = this.parseNode(parseFragment(source, { sourceCodeLocationInfo: true }), false, false)
+    // Hoisting case protection can split the root into multiple fragments.
     if (fragments.length === 1) return fragments[0]
-    return { kind: 'element', tag: this.tag('span'), children: fragments }
+    return { kind: 'element', tag: this.retag('span'), children: fragments }
   }
 
+  /** Render the transformed tree, substituting title-cased text where allowed. */
   private walk(fragment: Fragment, title: string, nocased: boolean): void {
     if (fragment.kind === 'text') {
       this.chars(title && fragment.title ? title.substr(fragment.offset, fragment.value.length) : fragment.value, nocased)
@@ -151,19 +171,29 @@ export class HTMLConverter {
       return
     }
 
+    // Suppress redundant protection inside an already protected ancestor.
     const tag = this.options.exportCaseProtection && nocased && fragment.tag.nocase ? { ...fragment.tag, nocase: false } : fragment.tag
+    // Discard redundant structural wrappers rather than emitting extra LaTeX
+    // around their only child. Historically this includes document, div and
+    // span nodes with no attributes or case protection; skipping a div also
+    // suppresses its paragraph template. Derived flags are not checked here.
     const spurious = spuriousNodes.has(tag.nodeName) && Object.keys(tag.attr).length === 0 && !tag.nocase && fragment.children.length === 1
-    const postfix = spurious ? '' : this.open(tag, this.template(tag))
+    const postfix = spurious ? '' : this.open(tag, this.latexForTag(tag))
     for (const child of fragment.children) this.walk(child, title, nocased || !!tag.nocase)
     this.latex += postfix
   }
 
-  private tag(nodeName: string): Tag {
+  /** Create the normalized tag metadata used by the fragment tree. */
+  private retag(nodeName: string): Tag {
     return { nodeName, attr: {}, class: {} }
   }
 
+  /**
+   * Normalize a parse5 node, collect title text and hoist protected children.
+   * A node can produce several siblings when protection splits its wrapper.
+   */
   private parseNode(node: DefaultTreeAdapterTypes.Node, isNocased: boolean, noTitle: boolean): Fragment[] {
-    const tag = this.tag(node.nodeName)
+    const tag = this.retag(node.nodeName)
     for (const { name, value } of ('attrs' in node ? node.attrs : [])) tag.attr[name] = value
     for (const cls of (tag.attr.class || '').trim().split(/\s+/)) {
       if (cls) tag.class[cls] = true
@@ -174,9 +204,12 @@ export class HTMLConverter {
         tag.nodeName = 'span'
         break
       case 'script':
+        // Raw LaTeX bypasses text conversion and title casing.
         if ('childNodes' in node) return this.raw(tag, serialize(node))
         break
       case 'pre':
+        // Pseudo-HTML pre and math pre are raw; other HTML pre nodes use the
+        // monospaced formatting path, subject to spurious-wrapper handling.
         if ((!this.options.html || tag.class.math) && 'childNodes' in node) {
           tag.nodeName = 'script'
           return this.raw(tag, serialize(node))
@@ -185,6 +218,7 @@ export class HTMLConverter {
         tag.tt = true
         break
       case 'nc':
+        // Normalize the CSL shorthand tags to the equivalent span or emphasis.
         tag.nodeName = 'span'
         tag.attr.nocase = 'nocase'
         break
@@ -197,12 +231,15 @@ export class HTMLConverter {
         break
     }
 
+    // Explicit attributes, classes and CSS can carry formatting flags.
     if (tag.attr.nocase || tag.class.nocase) tag.nocase = !isNocased
     if (tag.attr.relax || tag.class.relax) tag.relax = true
     if (tag.class.enquote || tag.attr.enquote) tag.enquote = true
     if (!tag.attr.smallcaps && (tag.attr.style || '').match(/small-caps/i)) tag.attr.smallcaps = 'smallcaps'
     if (tag.class.smallcaps || tag.attr.smallcaps) tag.smallcaps = true
 
+    // Superscripts, subscripts and protected text contribute to title-case
+    // context but must not themselves be title-cased.
     const children: Fragment[] = []
     const skipTitle = noTitle || !!tag.nocase || tag.nodeName === 'sup' || tag.nodeName === 'sub'
     for (const child of ('childNodes' in node ? node.childNodes : [])) {
@@ -211,6 +248,8 @@ export class HTMLConverter {
         continue
       }
 
+      // Do not infer more case-protected words when protection is disabled or
+      // an ancestor already protects this text.
       if (!this.options.exportCaseProtection || isNocased) {
         this.plaintext(children, child.value, skipTitle)
         continue
@@ -219,11 +258,14 @@ export class HTMLConverter {
       let text: string = child.value
       let match: RegExpExecArray | null
       while (text) {
+        // Leading whitespace, colons and question marks do not consume sentence-start state.
         if ((match = leadingWhitespace.exec(text)) || (match = /^[:?]/.exec(text))) {
           this.plaintext(children, match[0], skipTitle)
           text = text.substring(match[0].length)
           continue
         }
+        // The initial capital of an ordinary sentence is not evidence that the
+        // first word needs case protection.
         if (this.sentenceStart && (match = leadingUnprotectedWord.exec(`${text} `))) {
           this.sentenceStart = false
           this.plaintext(children, match[1], skipTitle)
@@ -231,16 +273,18 @@ export class HTMLConverter {
           continue
         }
         this.sentenceStart = false
+        // Protect mixed-case words when enabled, and URLs regardless of that preference.
         if ((this.translation.collected.preferences.exportBraceProtection && (match = protectedWords.exec(text))) || (match = /^(https?|mailto):\/\/[^\s]+/.exec(text))) {
           const value = match[0]
-          const protectedTag = this.tag('span')
+          const protectedTag = this.retag('span')
           protectedTag.nocase = true
-          const protectedText: Fragment = { kind: 'text', tag: this.tag('#text'), value, offset: this.titleText.length, title: false }
+          const protectedText: Fragment = { kind: 'text', tag: this.retag('#text'), value, offset: this.titleText.length, title: false }
           this.titleText += value
           children.push({ kind: 'element', tag: protectedTag, children: [protectedText] })
           text = text.substring(value.length)
         }
         else {
+          // Consume unprotected words together, or a single remaining character.
           match = unprotectedWord.exec(text)
           const value = match ? match[0] : text[0]
           this.plaintext(children, value, skipTitle)
@@ -249,6 +293,8 @@ export class HTMLConverter {
       }
     }
 
+    // Move protected children outside this wrapper, splitting the wrapper
+    // around its siblings so case protection surrounds formatting commands.
     if (this.options.exportCaseProtection && !tag.nocase && children.some(child => child.tag.nocase)) {
       return children.map(child => {
         if (child.kind === 'element' && child.tag.nocase) {
@@ -261,11 +307,14 @@ export class HTMLConverter {
     return [{ kind: 'element', tag, children }]
   }
 
+  /** Preserve serialized raw content while retaining its position in title-case context. */
   private raw(tag: Tag, value: string): Fragment[] {
+    // The title-caser sees same-length placeholder text, not the raw LaTeX.
     this.titleText += ''.padStart(value.length, 'latex')
     return [{ kind: 'raw', tag, value }]
   }
 
+  /** Expand ligatures and append text, recording its UTF-16 title offset. */
   private plaintext(children: Fragment[], text: string, noTitle: boolean): void {
     text = text.replace(ligatureRE, ligature => ligatures[ligature])
     const previous = children.at(-1)
@@ -275,7 +324,7 @@ export class HTMLConverter {
     else {
       children.push({
         kind: 'text',
-        tag: this.tag('#text'),
+        tag: this.retag('#text'),
         value: text,
         offset: this.titleText.length,
         title: !noTitle,
@@ -284,13 +333,15 @@ export class HTMLConverter {
     this.titleText += text
   }
 
-  private template(tag: Tag): string {
+  /** Map an element to a LaTeX template; U+001D marks where its children go. */
+  private latexForTag(tag: Tag): string {
     let latex = '\x1D' // default to no-op
     switch (tag.nodeName) {
       case 'i':
       case 'em':
       case 'italic':
       case 'emphasis':
+        // BibLaTeX uses its bibliography-aware emphasis command.
         if (this.translation.BetterBibTeX) {
           latex = '\\emph{\x1D}'
         }
@@ -380,6 +431,7 @@ export class HTMLConverter {
         break
 
       default:
+        // HTML heading levels map to section commands; unknown tags are logged.
         if (tag.nodeName.match(/^h\d+$/)) {
           latex = `\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{\x1D}\n\n`
         }
@@ -392,6 +444,7 @@ export class HTMLConverter {
     return latex
   }
 
+  /** Apply formatting flags, emit the template prefix and return its postfix. */
   private open(tag: Tag, latex: string): string {
     // Line breaks on an empty line make LaTeX unhappy.
     if (tag.nodeName === 'br' && this.latex !== '' && this.latex.at(-1) !== '\n') latex = `\\\\${latex}`
@@ -401,6 +454,7 @@ export class HTMLConverter {
     if (tag.nocase) latex = `{{${ latex }}}`
     if (tag.relax) latex = `{\\relax ${ latex }}`
     if (tag.enquote) {
+      // BibLaTeX provides its own bibliography-aware quotation command.
       if (this.translation.BetterBibTeX) {
         latex = `\\enquote{${ latex }}`
       }
@@ -415,10 +469,14 @@ export class HTMLConverter {
     return postfix
   }
 
+  /** Apply the export mode's outer brace-protection rules to a LaTeX template. */
   private embrace(latex: string, condition: boolean): string {
     /* holy mother of %^$#^%$@ the bib(la)tex case conversion rules are insane */
     /* https://github.com/retorquere/zotero-better-bibtex/issues/541 */
     /* https://github.com/plk/biblatex/issues/459 ... oy! */
+    // With case protection enabled, BibTeX starts embracing immediately;
+    // BibLaTeX does so when output does not begin with a command. Only
+    // templates selected by the caller are wrapped.
     if (!this.embraced) {
       this.embraced = (this.options.exportCaseProtection && (((this.latex || latex)[0] !== '\\') || this.translation.BetterBibTeX)) as boolean
     }
@@ -426,7 +484,9 @@ export class HTMLConverter {
     return `{${ latex }}`
   }
 
+  /** Convert text to LaTeX, collecting packages and preserving command spacers. */
   private chars(text, nocased) {
+    // Full HTML mode decodes an additional layer of entities after parse5.
     if (this.options.html) text = decodeHTMLAttribute(text)
     this.latex += this.tx.tolatex(text, { bracemath: !nocased, preservemacrospacers: true, packages: this.packages })
   }
