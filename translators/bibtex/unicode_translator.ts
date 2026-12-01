@@ -33,13 +33,10 @@ type Tag = {
   tt?: boolean
 }
 
-type Event =
-  | { kind: 'open'; tag: Tag; children: number; latex: string }
-  | { kind: 'close' }
-  | { kind: 'text'; value: string; offset: number; title: boolean }
-  | { kind: 'raw'; value: string }
-
-type Fragment = { tag: Tag; body: Event[]; children: number }
+type Fragment =
+  | { kind: 'element'; tag: Tag; children: Fragment[] }
+  | { kind: 'text'; tag: Tag; value: string; offset: number; title: boolean }
+  | { kind: 'raw'; tag: Tag; value: string }
 
 export type ConverterOptions = {
   exportCaseProtection?: boolean
@@ -93,37 +90,11 @@ export class HTMLConverter {
     this.sentenceStart = true
     this.titleText = ''
 
-    // Title casing needs the complete text, and nocase can move outside its
-    // ancestors. Build output operations during the single parse5 tree walk,
-    // then render them once the title and the final wrapper order are known.
-    const stream = this.parse(source)
+    // Collect the complete title and hoist nocase during the parse5 tree walk;
+    // render the resulting tree only after title casing and wrapper order are known.
+    const tree = this.parse(source)
     const title = options.exportCaseProtection && options.exportTitleCase !== false ? titleCase(this.titleText) : ''
-    const stack: { postfix: string; nocase: boolean }[] = []
-    let nocased = false
-    for (const event of stream) {
-      switch (event.kind) {
-        case 'text':
-          this.chars(title && event.title ? title.substr(event.offset, event.value.length) : event.value, nocased)
-          break
-        case 'raw':
-          this.latex += event.value
-          break
-        case 'open': {
-          const tag = this.options.exportCaseProtection && nocased && event.tag.nocase ? { ...event.tag, nocase: false } : event.tag
-          const spurious = spuriousNodes.has(tag.nodeName) && Object.keys(tag.attr).length === 0 && !tag.nocase && event.children === 1
-          const postfix = spurious ? '' : this.open(tag, event.latex)
-          stack.push({ postfix, nocase: nocased })
-          nocased ||= !!tag.nocase
-          break
-        }
-        case 'close': {
-          const state = stack.pop()!
-          this.latex += state.postfix
-          nocased = state.nocase
-          break
-        }
-      }
-    }
+    this.walk(tree, title, false)
 
     if (!options.commandspacers) this.latex = replace_command_spacers(this.latex)
 
@@ -138,7 +109,7 @@ export class HTMLConverter {
     return { latex: this.latex, raw: false, packages: [...this.packages] }
   }
 
-  private parse(source: string): Event[] {
+  private parse(source: string): Fragment {
     const csquotes = this.translation.collected.preferences.csquotes
     if (csquotes) {
       let action = quotePatterns.get(csquotes)
@@ -166,13 +137,25 @@ export class HTMLConverter {
     }
 
     const fragments = this.parseNode(parseFragment(source, { sourceCodeLocationInfo: true }), false, false)
-    if (fragments.length === 1) return this.events(fragments[0])
-    return this.events({ tag: this.tag('span'), body: fragments.flatMap(fragment => this.events(fragment)), children: fragments.length })
+    if (fragments.length === 1) return fragments[0]
+    return { kind: 'element', tag: this.tag('span'), children: fragments }
   }
 
-  private events(fragment: Fragment): Event[] {
-    if (fragment.tag.nodeName === '#text' || fragment.tag.nodeName === 'script') return fragment.body
-    return [{ kind: 'open', tag: fragment.tag, children: fragment.children, latex: this.template(fragment.tag) }, ...fragment.body, { kind: 'close' }]
+  private walk(fragment: Fragment, title: string, nocased: boolean): void {
+    if (fragment.kind === 'text') {
+      this.chars(title && fragment.title ? title.substr(fragment.offset, fragment.value.length) : fragment.value, nocased)
+      return
+    }
+    if (fragment.kind === 'raw') {
+      this.latex += fragment.value
+      return
+    }
+
+    const tag = this.options.exportCaseProtection && nocased && fragment.tag.nocase ? { ...fragment.tag, nocase: false } : fragment.tag
+    const spurious = spuriousNodes.has(tag.nodeName) && Object.keys(tag.attr).length === 0 && !tag.nocase && fragment.children.length === 1
+    const postfix = spurious ? '' : this.open(tag, this.template(tag))
+    for (const child of fragment.children) this.walk(child, title, nocased || !!tag.nocase)
+    this.latex += postfix
   }
 
   private tag(nodeName: string): Tag {
@@ -252,9 +235,9 @@ export class HTMLConverter {
           const value = match[0]
           const protectedTag = this.tag('span')
           protectedTag.nocase = true
-          const event: Event = { kind: 'text', value, offset: this.titleText.length, title: false }
+          const protectedText: Fragment = { kind: 'text', tag: this.tag('#text'), value, offset: this.titleText.length, title: false }
           this.titleText += value
-          children.push({ tag: protectedTag, body: [event], children: 1 })
+          children.push({ kind: 'element', tag: protectedTag, children: [protectedText] })
           text = text.substring(value.length)
         }
         else {
@@ -268,33 +251,34 @@ export class HTMLConverter {
 
     if (this.options.exportCaseProtection && !tag.nocase && children.some(child => child.tag.nocase)) {
       return children.map(child => {
-        if (child.tag.nocase) {
-          const inner: Fragment = { tag, body: child.body, children: child.children }
-          return { tag: child.tag, body: this.events(inner), children: 1 }
+        if (child.kind === 'element' && child.tag.nocase) {
+          const inner: Fragment = { kind: 'element', tag, children: child.children }
+          return { kind: 'element', tag: child.tag, children: [inner] }
         }
-        return { tag, body: this.events(child), children: 1 }
+        return { kind: 'element', tag, children: [child] }
       })
     }
-    return [{ tag, body: children.flatMap(child => this.events(child)), children: children.length }]
+    return [{ kind: 'element', tag, children }]
   }
 
   private raw(tag: Tag, value: string): Fragment[] {
     this.titleText += ''.padStart(value.length, 'latex')
-    return [{ tag, body: [{ kind: 'raw', value }], children: 0 }]
+    return [{ kind: 'raw', tag, value }]
   }
 
   private plaintext(children: Fragment[], text: string, noTitle: boolean): void {
     text = text.replace(ligatureRE, ligature => ligatures[ligature])
     const previous = children.at(-1)
-    if (previous?.tag.nodeName === '#text') {
-      const event = previous.body[0]
-      if (event.kind === 'text') event.value += text
+    if (previous?.kind === 'text') {
+      previous.value += text
     }
     else {
       children.push({
+        kind: 'text',
         tag: this.tag('#text'),
-        body: [{ kind: 'text', value: text, offset: this.titleText.length, title: !noTitle }],
-        children: 0,
+        value: text,
+        offset: this.titleText.length,
+        title: !noTitle,
       })
     }
     this.titleText += text
