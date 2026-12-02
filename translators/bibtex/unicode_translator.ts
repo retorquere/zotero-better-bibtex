@@ -1,3 +1,13 @@
+/**
+ * Convert HTML or pseudo-HTML to LaTeX in phases:
+ * 1. Replace configured quote pairs, escape unsupported pseudo-HTML and entities when needed, then parse with parse5.
+ * 2. Build fragments and a title-case input string, recording each text fragment's position and whether to use its cased text.
+ *    Put case-protection braces around formatting commands containing protected text.
+ * 3. Title-case eligible text and render fragments through the selected BibTeX/BibLaTeX transform.
+ * 4. Resolve command spacers when needed and normalize paragraph and line-break commands.
+ *
+ * Raw script and math-pre content bypass text conversion; text transforms collect required packages.
+ */
 import { Translation } from '../lib/translator'
 import { titleCase } from '../../content/text'
 
@@ -26,20 +36,23 @@ type Wrapper = [prefix: string, suffix: string]
 type Tag = {
   nodeName: string
   attr: Record<string, string>
-  wrap: Wrapper
   discard?: boolean
   lineBreak?: boolean
-  skipTitle?: boolean
   smallcaps?: boolean
-  nocase?: boolean
+  protectCase?: boolean
   relax?: boolean
   enquote?: boolean
 }
 
 // Keep structured LaTeX output pieces separate until title casing and case-protection hoisting are complete.
 type Fragment =
-  | { kind: 'element'; tag: Tag; children: Fragment[] }
-  | { kind: 'text'; value: string; offset: number; title: boolean }
+  | { kind: 'element'; tag: Tag; wrap: Wrapper; children: Fragment[] }
+  | {
+    kind: 'text'
+    value: string
+    offset: number // UTF-16 start index in titleText
+    applyTitleCase: boolean
+  }
   | { kind: 'raw'; value: string }
 
 export type ConverterOptions = {
@@ -75,6 +88,8 @@ export class HTMLConverter {
   private packages: Set<string> = new Set
   private translation: Translation
   private sentenceStart = true
+  // Title-case the text as a whole. Each fragment's offset lets walk() find its
+  // corresponding text in the title-cased result.
   private titleText = ''
 
   /** Configure text and creator transforms for the selected export mode. */
@@ -158,20 +173,21 @@ export class HTMLConverter {
       })
     }
 
-    const fragments = this.fragments(parseFragment(source, { sourceCodeLocationInfo: true }), false, false)
+    const fragments = this.fragments(parseFragment(source, { sourceCodeLocationInfo: true }), false, true)
     // Hoisting case protection can split the root into multiple fragments.
     if (fragments.length === 1) return fragments[0]
     return {
       kind: 'element',
-      tag: { nodeName: 'span', attr: {}, wrap: ['', ''] },
+      tag: { nodeName: 'span', attr: {} },
+      wrap: ['', ''],
       children: fragments,
     }
   }
 
   /** Render the transformed tree, substituting title-cased text where allowed. */
-  private walk(fragment: Fragment, title: string, nocased: boolean): void {
+  private walk(fragment: Fragment, title: string, isCaseProtected: boolean): void {
     if (fragment.kind === 'text') {
-      this.chars(title && fragment.title ? title.substr(fragment.offset, fragment.value.length) : fragment.value, nocased)
+      this.chars(title && fragment.applyTitleCase ? title.substr(fragment.offset, fragment.value.length) : fragment.value, isCaseProtected)
       return
     }
     if (fragment.kind === 'raw') {
@@ -180,18 +196,18 @@ export class HTMLConverter {
     }
 
     // Suppress redundant protection inside an already protected ancestor.
-    const tag = this.options.exportCaseProtection && nocased && fragment.tag.nocase ? { ...fragment.tag, nocase: false } : fragment.tag
+    const tag = this.options.exportCaseProtection && isCaseProtected && fragment.tag.protectCase ? { ...fragment.tag, protectCase: false } : fragment.tag
     // Discard redundant structural wrappers rather than emitting extra LaTeX
     // around their only child. Derived flags are not checked here.
-    const discard = tag.discard && Object.keys(tag.attr).length === 0 && !tag.nocase && fragment.children.length === 1
+    const discard = tag.discard && Object.keys(tag.attr).length === 0 && !tag.protectCase && fragment.children.length === 1
     let [prefix, suffix] = ['', '']
     if (!discard) {
-      [prefix, suffix] = tag.wrap
+      [prefix, suffix] = fragment.wrap
       // Line breaks on an empty line make LaTeX unhappy.
       if (tag.lineBreak && this.latex && !this.latex.endsWith('\n')) prefix = `\\\\${prefix}`
       if (prefix || suffix) [prefix, suffix] = this.embrace([prefix, suffix], /^\\[a-z]+{$/.test(prefix) && suffix === '}')
       if (tag.smallcaps) [prefix, suffix] = this.embrace([`\\textsc{${prefix}`, `${suffix}}`], true)
-      if (tag.nocase) [prefix, suffix] = [`{{${prefix}`, `${suffix}}}`]
+      if (tag.protectCase) [prefix, suffix] = [`{{${prefix}`, `${suffix}}}`]
       if (tag.relax) [prefix, suffix] = [`{\\relax ${prefix}`, `${suffix}}`]
       if (tag.enquote) {
         // BibLaTeX provides its own bibliography-aware quotation command.
@@ -208,31 +224,27 @@ export class HTMLConverter {
     }
 
     for (const child of fragment.children) {
-      this.walk(child, title, nocased || !!tag.nocase)
+      this.walk(child, title, isCaseProtected || !!tag.protectCase)
     }
 
     this.latex += suffix
-  }
-
-  /** Create an empty element fragment from a parse5 node. */
-  private fragment(node: DefaultTreeAdapterTypes.Node): Extract<Fragment, { kind: 'element' }> {
-    const tag: Tag = { nodeName: node.nodeName, attr: {}, wrap: ['', ''] }
-    if ('attrs' in node) {
-      for (const { name, value } of node.attrs) tag.attr[name] = value
-    }
-    return { kind: 'element', tag, children: [] }
   }
 
   /**
    * Convert a parse5 node to fragments, collecting title text and hoisting protected children.
    * A node can produce several siblings when protection splits its wrapper.
    */
-  private fragments(node: DefaultTreeAdapterTypes.Node, isNocased: boolean, noTitle: boolean): Fragment[] {
-    const fragment = this.fragment(node)
-    const tag = fragment.tag
+  private fragments(node: DefaultTreeAdapterTypes.Node, isCaseProtected: boolean, applyTitleCase: boolean): Fragment[] {
+    // Document fragments and non-element nodes do not have attrs.
+    const tag: Tag = { nodeName: node.nodeName, attr: {} }
+    if ('attrs' in node) {
+      for (const { name, value } of node.attrs) tag.attr[name] = value
+    }
+    let wrap: Wrapper = ['', '']
+    let childrenApplyTitleCase = applyTitleCase
     const classes = (tag.attr.class || '').trim().split(/\s+/)
     if (tag.nodeName.match(/^h\d+$/)) {
-      tag.wrap = [`\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{`, '}\n\n']
+      wrap = [`\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{`, '}\n\n']
     }
     else {
       switch (tag.nodeName) {
@@ -245,12 +257,12 @@ export class HTMLConverter {
           if (!this.options.html || classes.includes('math')) {
             return this.raw(serialize(node as DefaultTreeAdapterTypes.Element))
           }
-          tag.wrap = ['\\texttt{', '}']
+          wrap = ['\\texttt{', '}']
           break
 
         case 'tt':
         case 'code':
-          tag.wrap = ['\\texttt{', '}']
+          wrap = ['\\texttt{', '}']
           break
 
         case 'nc':
@@ -266,55 +278,55 @@ export class HTMLConverter {
         case 'italic':
         case 'emphasis':
           // BibLaTeX uses its bibliography-aware emphasis command.
-          tag.wrap = this.translation.BetterBibTeX ? ['\\emph{', '}'] : ['\\mkbibemph{', '}']
+          wrap = this.translation.BetterBibTeX ? ['\\emph{', '}'] : ['\\mkbibemph{', '}']
           break
 
         case 'b':
         case 'strong':
-          tag.wrap = ['\\textbf{', '}']
+          wrap = ['\\textbf{', '}']
           break
 
         case 'a':
           /* zotero://open-pdf/0_5P2KA4XM/7 is actually a reference. */
-          if (tag.attr.href) tag.wrap = [`\\href{${ tag.attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{`, '}']
+          if (tag.attr.href) wrap = [`\\href{${ tag.attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{`, '}']
           break
 
         case 'sup':
-          tag.wrap = ['\\textsuperscript{', '}']
-          tag.skipTitle = true
+          wrap = ['\\textsuperscript{', '}']
+          childrenApplyTitleCase = false
           break
 
         case 'sub':
-          tag.wrap = ['\\textsubscript{', '}']
-          tag.skipTitle = true
+          wrap = ['\\textsubscript{', '}']
+          childrenApplyTitleCase = false
           break
 
         case 'br':
-          tag.wrap = ['\n', '']
+          wrap = ['\n', '']
           tag.lineBreak = true
           break
 
         case 'p':
         case 'table':
         case 'tr':
-          tag.wrap = ['\n\\par\n', '\n\\par\n']
+          wrap = ['\n\\par\n', '\n\\par\n']
           break
 
         case 'div':
-          tag.wrap = ['\n\\par\n', '\n\\par\n']
+          wrap = ['\n\\par\n', '\n\\par\n']
           tag.discard = true
           break
 
         case 'ol':
-          tag.wrap = ['\n\n\\begin{enumerate}\n', '\n\n\\end{enumerate}\n']
+          wrap = ['\n\n\\begin{enumerate}\n', '\n\n\\end{enumerate}\n']
           break
 
         case 'ul':
-          tag.wrap = ['\n\n\\begin{itemize}\n', '\n\n\\end{itemize}\n']
+          wrap = ['\n\n\\begin{itemize}\n', '\n\n\\end{itemize}\n']
           break
 
         case 'li':
-          tag.wrap = ['\n\\item ', '']
+          wrap = ['\n\\item ', '']
           break
 
         case 'span':
@@ -330,7 +342,7 @@ export class HTMLConverter {
 
         case 'td':
         case 'th':
-          tag.wrap = [' ', ' ']
+          wrap = [' ', ' ']
           break
 
         case '#document':
@@ -346,13 +358,13 @@ export class HTMLConverter {
           break
 
         case 'blockquote':
-          tag.wrap = ['\n\n\\begin{quotation}\n', '\n\n\\end{quotation}\n']
+          wrap = ['\n\n\\begin{quotation}\n', '\n\n\\end{quotation}\n']
           break
 
         case 'img':
           // latex does not support remote images
           // if (tag.attr.src) latex = `\\includegraphics{${tag.attr.src}}`
-          tag.wrap = ['', tag.attr.title || '']
+          wrap = ['', tag.attr.title || '']
           break
 
         default:
@@ -362,7 +374,8 @@ export class HTMLConverter {
     }
 
     // Explicit attributes, classes and CSS can carry formatting flags.
-    if (tag.attr.nocase || classes.includes('nocase')) tag.nocase = !isNocased
+    if (tag.attr.nocase || classes.includes('nocase')) tag.protectCase = !isCaseProtected
+    if (tag.protectCase) childrenApplyTitleCase = false
     if (tag.attr.relax || classes.includes('relax')) tag.relax = true
     if (classes.includes('enquote') || tag.attr.enquote) tag.enquote = true
     if (!tag.attr.smallcaps && (tag.attr.style || '').match(/small-caps/i)) tag.attr.smallcaps = 'smallcaps'
@@ -371,17 +384,16 @@ export class HTMLConverter {
     // Superscripts, subscripts and protected text contribute to title-case
     // context but must not themselves be title-cased.
     const children: Fragment[] = []
-    const skipTitle = noTitle || !!tag.nocase || !!tag.skipTitle
     for (const child of ('childNodes' in node ? node.childNodes : [])) {
       if (child.nodeName !== '#text' || !('value' in child)) {
-        children.push(...this.fragments(child, isNocased || !!tag.nocase, skipTitle))
+        children.push(...this.fragments(child, isCaseProtected || !!tag.protectCase, childrenApplyTitleCase))
         continue
       }
 
       // Do not infer more case-protected words when protection is disabled or
       // an ancestor already protects this text.
-      if (!this.options.exportCaseProtection || isNocased) {
-        this.plaintext(children, child.value, skipTitle)
+      if (!this.options.exportCaseProtection || isCaseProtected) {
+        this.plaintext(children, child.value, childrenApplyTitleCase)
         continue
       }
 
@@ -390,7 +402,7 @@ export class HTMLConverter {
       while (text) {
         // Leading whitespace, colons and question marks do not consume sentence-start state.
         if ((match = leadingWhitespace.exec(text)) || (match = /^[:?]/.exec(text))) {
-          this.plaintext(children, match[0], skipTitle)
+          this.plaintext(children, match[0], childrenApplyTitleCase)
           text = text.substring(match[0].length)
           continue
         }
@@ -398,7 +410,7 @@ export class HTMLConverter {
         // first word needs case protection.
         if (this.sentenceStart && (match = leadingUnprotectedWord.exec(`${text} `))) {
           this.sentenceStart = false
-          this.plaintext(children, match[1], skipTitle)
+          this.plaintext(children, match[1], childrenApplyTitleCase)
           text = text.substring(match[1].length)
           continue
         }
@@ -408,8 +420,9 @@ export class HTMLConverter {
           const value = match[0]
           children.push({
             kind: 'element',
-            tag: { nodeName: 'span', attr: {}, wrap: ['', ''], nocase: true },
-            children: [{ kind: 'text', value, offset: this.titleText.length, title: false }],
+            tag: { nodeName: 'span', attr: {}, protectCase: true },
+            wrap: ['', ''],
+            children: [{ kind: 'text', value, offset: this.titleText.length, applyTitleCase: false }],
           })
           this.titleText += value
           text = text.substring(value.length)
@@ -418,37 +431,36 @@ export class HTMLConverter {
           // Consume unprotected words together, or a single remaining character.
           match = unprotectedWord.exec(text)
           const value = match ? match[0] : text[0]
-          this.plaintext(children, value, skipTitle)
+          this.plaintext(children, value, childrenApplyTitleCase)
           text = text.substring(value.length)
         }
       }
     }
 
-    fragment.children = children
-
     // Move protected children outside this wrapper, splitting the wrapper
     // around its siblings so case protection surrounds formatting commands.
-    if (this.options.exportCaseProtection && !tag.nocase && children.some(child => child.kind === 'element' && child.tag.nocase)) {
+    if (this.options.exportCaseProtection && !tag.protectCase && children.some(child => child.kind === 'element' && child.tag.protectCase)) {
       return children.map(child => {
-        if (child.kind === 'element' && child.tag.nocase) {
-          const inner: Fragment = { kind: 'element', tag, children: child.children }
-          return { kind: 'element', tag: child.tag, children: [inner] }
+        if (child.kind === 'element' && child.tag.protectCase) {
+          const inner: Fragment = { kind: 'element', tag, wrap, children: child.children }
+          return { kind: 'element', tag: child.tag, wrap: child.wrap, children: [inner] }
         }
-        return { kind: 'element', tag, children: [child] }
+        return { kind: 'element', tag, wrap, children: [child] }
       })
     }
-    return [fragment]
+    return [{ kind: 'element', tag, wrap, children }]
   }
 
   /** Preserve serialized raw content while retaining its position in title-case context. */
   private raw(value: string): Fragment[] {
-    // The title-caser sees same-length placeholder text, not the raw LaTeX.
+    // Use lowercase placeholder text so TeX syntax does not affect title-case word detection.
+    // Its length keeps later text offsets aligned; the raw fragment is still emitted unchanged.
     this.titleText += ''.padStart(value.length, 'latex')
     return [{ kind: 'raw', value }]
   }
 
   /** Expand ligatures and append text, recording its UTF-16 title offset. */
-  private plaintext(children: Fragment[], text: string, noTitle: boolean): void {
+  private plaintext(children: Fragment[], text: string, applyTitleCase: boolean): void {
     text = text.replace(ligatureRE, ligature => ligatures[ligature])
     const previous = children.at(-1)
     if (previous?.kind === 'text') {
@@ -459,7 +471,7 @@ export class HTMLConverter {
         kind: 'text',
         value: text,
         offset: this.titleText.length,
-        title: !noTitle,
+        applyTitleCase,
       })
     }
     this.titleText += text
@@ -481,9 +493,9 @@ export class HTMLConverter {
   }
 
   /** Convert text to LaTeX, collecting packages and preserving command spacers. */
-  private chars(text, nocased) {
+  private chars(text, isCaseProtected) {
     // Full HTML mode decodes an additional layer of entities after parse5.
     if (this.options.html) text = decodeHTMLAttribute(text)
-    this.latex += this.tx.tolatex(text, { bracemath: !nocased, preservemacrospacers: true, packages: this.packages })
+    this.latex += this.tx.tolatex(text, { bracemath: !isCaseProtected, preservemacrospacers: true, packages: this.packages })
   }
 }
