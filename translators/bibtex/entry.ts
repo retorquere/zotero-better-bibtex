@@ -14,7 +14,8 @@ export type Field = {
   // How to encode value; defaults to the configured field encoding or literal.
   enc?: 'url' | 'verbatim' | 'creators' | 'literal' | 'literal_list' | 'tags' | 'attachments' | 'date' | 'minimal' | 'bibtex' | 'biblatex' | 'extra'
   // raw?: boolean
-  caseConversion?: boolean
+  titleCase?: boolean
+  caseProtection?: boolean
   sep?: string
 
   verbatim?: string // Field name to use for a date value the date parser cannot parse.
@@ -532,6 +533,12 @@ export class Entry {
    *   ignored)
    */
   public add(field: Field): string | undefined {
+    // @ts-expect-error TS2339 legacy support for caseConversion
+    if (field.caseConversion) {
+      field.titleCase = field.caseProtection = true
+      // @ts-expect-error TS2339 legacy support for caseConversion
+      delete field.caseConversion
+    }
     if (!field.name) return undefined
 
     if (!field.value && !field.bibtex) return undefined
@@ -899,7 +906,7 @@ export class Entry {
         const mode = {
           ...(field.mode === 'raw'
             ? { bibtex: `{${field.value}}` }
-            : field.mode === 'cased' ? { caseConversion: true } : {}),
+            : field.mode === 'cased' ? { titleCase: true, caseProtection: true } : {}),
         }
 
         switch (name) {
@@ -1225,8 +1232,8 @@ export class Entry {
 
     // raw: if (f.raw || options.raw) return String(f.value)
 
-    const titlecase = f.caseConversion ?? this.titlecaseFields.has(f.name)
-    const exportCaseProtection = f.caseConversion ?? this.caseProtectionFields.has(f.name)
+    const titlecase = f.titleCase ?? this.titlecaseFields.has(f.name)
+    const exportCaseProtection = f.caseProtection ?? this.caseProtectionFields.has(f.name)
     const { latex, packages, raw } = this.translation.bibtex
       .text2latex(String(f.value), {
         html: f.name === 'note',
