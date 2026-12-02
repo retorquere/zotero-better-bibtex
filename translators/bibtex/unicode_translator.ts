@@ -34,7 +34,6 @@ type Tag = {
   nocase?: boolean
   relax?: boolean
   enquote?: boolean
-  tt?: boolean
 }
 
 type Fragment =
@@ -187,7 +186,6 @@ export class HTMLConverter {
       if (tag.lineBreak && this.latex && !this.latex.endsWith('\n')) prefix = `\\\\${prefix}`
       if (prefix || suffix) [prefix, suffix] = this.embrace([prefix, suffix], /^\\[a-z]+{$/.test(prefix) && suffix === '}')
       if (tag.smallcaps) [prefix, suffix] = this.embrace([`\\textsc{${prefix}`, `${suffix}}`], true)
-      if (tag.tt) [prefix, suffix] = this.embrace([`\\texttt{${prefix}`, `${suffix}}`], true)
       if (tag.nocase) [prefix, suffix] = [`{{${prefix}`, `${suffix}}}`]
       if (tag.relax) [prefix, suffix] = [`{\\relax ${prefix}`, `${suffix}}`]
       if (tag.enquote) {
@@ -238,11 +236,16 @@ export class HTMLConverter {
           break
 
         case 'pre':
-          // Pseudo-HTML pre and math pre are raw; HTML pre uses monospaced formatting.
+          // Pseudo-HTML pre and math pre are raw; other HTML pre is monospaced.
           if ((!this.options.html || classes.includes('math')) && 'childNodes' in node) {
             return this.raw(tag, serialize(node))
           }
-          tag.tt = true
+          tag.wrap = ['\\texttt{', '}']
+          break
+
+        case 'tt':
+        case 'code':
+          tag.wrap = ['\\texttt{', '}']
           break
 
         case 'nc':
@@ -264,11 +267,6 @@ export class HTMLConverter {
         case 'b':
         case 'strong':
           tag.wrap = ['\\textbf{', '}']
-          break
-
-        case 'tt':
-        case 'code':
-          tag.wrap = ['\\texttt{', '}']
           break
 
         case 'a':
