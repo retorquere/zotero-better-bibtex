@@ -36,10 +36,11 @@ type Tag = {
   enquote?: boolean
 }
 
+// Keep structured LaTeX output pieces separate until title casing and case-protection hoisting are complete.
 type Fragment =
   | { kind: 'element'; tag: Tag; children: Fragment[] }
-  | { kind: 'text'; tag: Tag; value: string; offset: number; title: boolean }
-  | { kind: 'raw'; tag: Tag; value: string }
+  | { kind: 'text'; value: string; offset: number; title: boolean }
+  | { kind: 'raw'; value: string }
 
 export type ConverterOptions = {
   exportCaseProtection?: boolean
@@ -157,10 +158,14 @@ export class HTMLConverter {
       })
     }
 
-    const fragments = this.parseNode(parseFragment(source, { sourceCodeLocationInfo: true }), false, false)
+    const fragments = this.fragments(parseFragment(source, { sourceCodeLocationInfo: true }), false, false)
     // Hoisting case protection can split the root into multiple fragments.
     if (fragments.length === 1) return fragments[0]
-    return { kind: 'element', tag: this.retag('span'), children: fragments }
+    return {
+      kind: 'element',
+      tag: { nodeName: 'span', attr: {}, wrap: ['', ''] },
+      children: fragments,
+    }
   }
 
   /** Render the transformed tree, substituting title-cased text where allowed. */
@@ -209,21 +214,22 @@ export class HTMLConverter {
     this.latex += suffix
   }
 
-  /** Create empty tag metadata from a parse5 node or a synthetic tag name. */
-  private retag(node: DefaultTreeAdapterTypes.Node | string): Tag {
-    const tag: Tag = { nodeName: typeof node === 'string' ? node : node.nodeName, attr: {}, wrap: ['', ''] }
-    if (typeof node !== 'string' && 'attrs' in node) {
+  /** Create an empty element fragment from a parse5 node. */
+  private fragment(node: DefaultTreeAdapterTypes.Node): Extract<Fragment, { kind: 'element' }> {
+    const tag: Tag = { nodeName: node.nodeName, attr: {}, wrap: ['', ''] }
+    if ('attrs' in node) {
       for (const { name, value } of node.attrs) tag.attr[name] = value
     }
-    return tag
+    return { kind: 'element', tag, children: [] }
   }
 
   /**
-   * Prepare a parse5 node, collect title text and hoist protected children.
+   * Convert a parse5 node to fragments, collecting title text and hoisting protected children.
    * A node can produce several siblings when protection splits its wrapper.
    */
-  private parseNode(node: DefaultTreeAdapterTypes.Node, isNocased: boolean, noTitle: boolean): Fragment[] {
-    const tag = this.retag(node)
+  private fragments(node: DefaultTreeAdapterTypes.Node, isNocased: boolean, noTitle: boolean): Fragment[] {
+    const fragment = this.fragment(node)
+    const tag = fragment.tag
     const classes = (tag.attr.class || '').trim().split(/\s+/)
     if (tag.nodeName.match(/^h\d+$/)) {
       tag.wrap = [`\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{`, '}\n\n']
@@ -232,13 +238,12 @@ export class HTMLConverter {
       switch (tag.nodeName) {
         case 'script':
           // Raw LaTeX bypasses text conversion and title casing.
-          if ('childNodes' in node) return this.raw(tag, serialize(node))
-          break
+          return this.raw(serialize(node as DefaultTreeAdapterTypes.Element))
 
         case 'pre':
           // Pseudo-HTML pre and math pre are raw; other HTML pre is monospaced.
-          if ((!this.options.html || classes.includes('math')) && 'childNodes' in node) {
-            return this.raw(tag, serialize(node))
+          if (!this.options.html || classes.includes('math')) {
+            return this.raw(serialize(node as DefaultTreeAdapterTypes.Element))
           }
           tag.wrap = ['\\texttt{', '}']
           break
@@ -369,7 +374,7 @@ export class HTMLConverter {
     const skipTitle = noTitle || !!tag.nocase || !!tag.skipTitle
     for (const child of ('childNodes' in node ? node.childNodes : [])) {
       if (child.nodeName !== '#text' || !('value' in child)) {
-        children.push(...this.parseNode(child, isNocased || !!tag.nocase, skipTitle))
+        children.push(...this.fragments(child, isNocased || !!tag.nocase, skipTitle))
         continue
       }
 
@@ -401,11 +406,12 @@ export class HTMLConverter {
         // Protect mixed-case words when enabled, and URLs regardless of that preference.
         if ((this.translation.collected.preferences.exportBraceProtection && (match = protectedWords.exec(text))) || (match = /^(https?|mailto):\/\/[^\s]+/.exec(text))) {
           const value = match[0]
-          const protectedTag = this.retag('span')
-          protectedTag.nocase = true
-          const protectedText: Fragment = { kind: 'text', tag: this.retag('#text'), value, offset: this.titleText.length, title: false }
+          children.push({
+            kind: 'element',
+            tag: { nodeName: 'span', attr: {}, wrap: ['', ''], nocase: true },
+            children: [{ kind: 'text', value, offset: this.titleText.length, title: false }],
+          })
           this.titleText += value
-          children.push({ kind: 'element', tag: protectedTag, children: [protectedText] })
           text = text.substring(value.length)
         }
         else {
@@ -418,9 +424,11 @@ export class HTMLConverter {
       }
     }
 
+    fragment.children = children
+
     // Move protected children outside this wrapper, splitting the wrapper
     // around its siblings so case protection surrounds formatting commands.
-    if (this.options.exportCaseProtection && !tag.nocase && children.some(child => child.tag.nocase)) {
+    if (this.options.exportCaseProtection && !tag.nocase && children.some(child => child.kind === 'element' && child.tag.nocase)) {
       return children.map(child => {
         if (child.kind === 'element' && child.tag.nocase) {
           const inner: Fragment = { kind: 'element', tag, children: child.children }
@@ -429,14 +437,14 @@ export class HTMLConverter {
         return { kind: 'element', tag, children: [child] }
       })
     }
-    return [{ kind: 'element', tag, children }]
+    return [fragment]
   }
 
   /** Preserve serialized raw content while retaining its position in title-case context. */
-  private raw(tag: Tag, value: string): Fragment[] {
+  private raw(value: string): Fragment[] {
     // The title-caser sees same-length placeholder text, not the raw LaTeX.
     this.titleText += ''.padStart(value.length, 'latex')
-    return [{ kind: 'raw', tag, value }]
+    return [{ kind: 'raw', value }]
   }
 
   /** Expand ligatures and append text, recording its UTF-16 title offset. */
@@ -449,7 +457,6 @@ export class HTMLConverter {
     else {
       children.push({
         kind: 'text',
-        tag: this.retag('#text'),
         value: text,
         offset: this.titleText.length,
         title: !noTitle,
