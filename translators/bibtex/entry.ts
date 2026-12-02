@@ -1230,8 +1230,8 @@ export class Entry {
     const { latex, packages, raw } = this.translation.bibtex
       .text2latex(String(f.value), {
         html: f.name === 'note',
-        exportCaseProtection: exportCaseProtection && this.english,
-        exportTitleCase: titlecase,
+        applyCaseProtection: exportCaseProtection && this.english,
+        applyTitleCase: titlecase,
         creator: options.creator,
       })
     for (const pkg of packages) {

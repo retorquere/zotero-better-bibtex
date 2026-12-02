@@ -55,8 +55,8 @@ type Fragment =
   | { kind: 'raw'; value: string }
 
 export type ConverterOptions = {
-  exportCaseProtection?: boolean
-  exportTitleCase?: boolean
+  applyCaseProtection?: boolean
+  applyTitleCase?: boolean
   html?: boolean
   creator?: boolean
   commandspacers?: boolean
@@ -123,7 +123,7 @@ export class HTMLConverter {
     // Collect the complete title and hoist nocase during the parse5 tree walk;
     // render the resulting tree only after title casing and wrapper order are known.
     const tree = this.parse(source)
-    const title = options.exportCaseProtection && options.exportTitleCase !== false ? titleCase(this.titleText) : ''
+    const title = options.applyCaseProtection && options.applyTitleCase !== false ? titleCase(this.titleText) : ''
     this.walk(tree, title, false)
 
     // Callers joining multiple results can defer spacer resolution until after joining.
@@ -200,7 +200,7 @@ export class HTMLConverter {
     }
 
     // Suppress redundant protection inside an already protected ancestor.
-    const protectCase = fragment.protectCase && !(this.options.exportCaseProtection && isCaseProtected)
+    const protectCase = fragment.protectCase && !(this.options.applyCaseProtection && isCaseProtected)
     // Discard redundant structural wrappers rather than emitting extra LaTeX
     // around their only child. Derived flags are not checked here.
     const discard = fragment.discard && !protectCase && fragment.children.length === 1
@@ -402,7 +402,7 @@ export class HTMLConverter {
 
       // Do not infer more case-protected words when protection is disabled or
       // an ancestor already protects this text.
-      if (!this.options.exportCaseProtection || isCaseProtected) {
+      if (!this.options.applyCaseProtection || isCaseProtected) {
         this.plaintext(children, child.value, childrenApplyTitleCase)
         continue
       }
@@ -466,7 +466,7 @@ export class HTMLConverter {
 
     // Move protected children outside this wrapper, splitting the wrapper
     // around its siblings so case protection surrounds formatting commands.
-    if (this.options.exportCaseProtection && !protectCase && children.some(child => child.kind === 'element' && child.protectCase)) {
+    if (this.options.applyCaseProtection && !protectCase && children.some(child => child.kind === 'element' && child.protectCase)) {
       return children.map(child => {
         if (child.kind === 'element' && child.protectCase) {
           const inner: Fragment = { ...element, children: child.children }
@@ -513,7 +513,7 @@ export class HTMLConverter {
     // BibLaTeX does so when output does not begin with a command. Only
     // templates selected by the caller are wrapped.
     if (!this.embraced) {
-      this.embraced = (this.options.exportCaseProtection && (((this.latex || prefix)[0] !== '\\') || this.translation.BetterBibTeX)) as boolean
+      this.embraced = (this.options.applyCaseProtection && (((this.latex || prefix)[0] !== '\\') || this.translation.BetterBibTeX)) as boolean
     }
     if (!this.embraced || !condition) return [prefix, suffix]
     return [`{${prefix}`, `${suffix}}`]
