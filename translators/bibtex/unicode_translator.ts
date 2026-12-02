@@ -19,12 +19,17 @@ const unprotectedWord = new RegExp(`^[${letters}]+`, 'u')
 const leadingWhitespace = new RegExp(`^[${whitespace}]+`)
 const ligatures: Record<string, string> = { ǳ: 'dz', ﬀ: 'ff', ﬁ: 'fi', ﬂ: 'fl', ﬃ: 'ffi', ﬄ: 'ffl', ﬆ: 'st', ĳ: 'ij', ǉ: 'lj', ǌ: 'nj' }
 const ligatureRE = new RegExp(`[${Object.keys(ligatures).join('')}]`, 'g')
-const spuriousNodes = new Set([ '#document-fragment', '#document', 'div', 'span' ])
 const quotePatterns = new Map<string, { re: RegExp; repl: string }>
+
+type Wrapper = [prefix: string, suffix: string]
 
 type Tag = {
   nodeName: string
   attr: Record<string, string>
+  wrap: Wrapper
+  discard?: boolean
+  lineBreak?: boolean
+  skipTitle?: boolean
   smallcaps?: boolean
   nocase?: boolean
   relax?: boolean
@@ -36,8 +41,6 @@ type Fragment =
   | { kind: 'element'; tag: Tag; children: Fragment[] }
   | { kind: 'text'; tag: Tag; value: string; offset: number; title: boolean }
   | { kind: 'raw'; tag: Tag; value: string }
-
-type Wrapper = [prefix: string, suffix: string]
 
 export type ConverterOptions = {
   exportCaseProtection?: boolean
@@ -175,15 +178,13 @@ export class HTMLConverter {
     // Suppress redundant protection inside an already protected ancestor.
     const tag = this.options.exportCaseProtection && nocased && fragment.tag.nocase ? { ...fragment.tag, nocase: false } : fragment.tag
     // Discard redundant structural wrappers rather than emitting extra LaTeX
-    // around their only child. Historically this includes document, div and
-    // span nodes with no attributes or case protection; skipping a div also
-    // suppresses its paragraph template. Derived flags are not checked here.
-    const spurious = spuriousNodes.has(tag.nodeName) && Object.keys(tag.attr).length === 0 && !tag.nocase && fragment.children.length === 1
+    // around their only child. Derived flags are not checked here.
+    const discard = tag.discard && Object.keys(tag.attr).length === 0 && !tag.nocase && fragment.children.length === 1
     let [prefix, suffix] = ['', '']
-    if (!spurious) {
-      [prefix, suffix] = this.tag2latex(tag)
+    if (!discard) {
+      [prefix, suffix] = tag.wrap
       // Line breaks on an empty line make LaTeX unhappy.
-      if (tag.nodeName === 'br' && this.latex && !this.latex.endsWith('\n')) prefix = `\\\\${prefix}`
+      if (tag.lineBreak && this.latex && !this.latex.endsWith('\n')) prefix = `\\\\${prefix}`
       if (prefix || suffix) [prefix, suffix] = this.embrace([prefix, suffix], /^\\[a-z]+{$/.test(prefix) && suffix === '}')
       if (tag.smallcaps) [prefix, suffix] = this.embrace([`\\textsc{${prefix}`, `${suffix}}`], true)
       if (tag.tt) [prefix, suffix] = this.embrace([`\\texttt{${prefix}`, `${suffix}}`], true)
@@ -202,13 +203,17 @@ export class HTMLConverter {
 
       this.latex += prefix
     }
-    for (const child of fragment.children) this.walk(child, title, nocased || !!tag.nocase)
+
+    for (const child of fragment.children) {
+      this.walk(child, title, nocased || !!tag.nocase)
+    }
+
     this.latex += suffix
   }
 
-  /** Create normalized tag metadata from a parse5 node or a synthetic tag name. */
+  /** Create empty tag metadata from a parse5 node or a synthetic tag name. */
   private retag(node: DefaultTreeAdapterTypes.Node | string): Tag {
-    const tag: Tag = { nodeName: typeof node === 'string' ? node : node.nodeName, attr: {} }
+    const tag: Tag = { nodeName: typeof node === 'string' ? node : node.nodeName, attr: {}, wrap: ['', ''] }
     if (typeof node !== 'string' && 'attrs' in node) {
       for (const { name, value } of node.attrs) tag.attr[name] = value
     }
@@ -216,43 +221,141 @@ export class HTMLConverter {
   }
 
   /**
-   * Normalize a parse5 node, collect title text and hoist protected children.
+   * Prepare a parse5 node, collect title text and hoist protected children.
    * A node can produce several siblings when protection splits its wrapper.
    */
   private parseNode(node: DefaultTreeAdapterTypes.Node, isNocased: boolean, noTitle: boolean): Fragment[] {
     const tag = this.retag(node)
     const classes = (tag.attr.class || '').trim().split(/\s+/)
-    switch (node.nodeName) {
-      case '#document':
-      case '#document-fragment':
-        tag.nodeName = 'span'
-        break
-      case 'script':
-        // Raw LaTeX bypasses text conversion and title casing.
-        if ('childNodes' in node) return this.raw(tag, serialize(node))
-        break
-      case 'pre':
-        // Pseudo-HTML pre and math pre are raw; other HTML pre nodes use the
-        // monospaced formatting path, subject to spurious-wrapper handling.
-        if ((!this.options.html || classes.includes('math')) && 'childNodes' in node) {
-          tag.nodeName = 'script'
-          return this.raw(tag, serialize(node))
-        }
-        tag.nodeName = 'span'
-        tag.tt = true
-        break
-      case 'nc':
-        // Normalize the CSL shorthand tags to the equivalent span or emphasis.
-        tag.nodeName = 'span'
-        tag.attr.nocase = 'nocase'
-        break
-      case 'emphasis':
-        tag.nodeName = 'i'
-        break
-      case 'sc':
-        tag.nodeName = 'span'
-        tag.attr.smallcaps = 'smallcaps'
-        break
+    if (tag.nodeName.match(/^h\d+$/)) {
+      tag.wrap = [`\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{`, '}\n\n']
+    }
+    else {
+      switch (tag.nodeName) {
+        case 'script':
+          // Raw LaTeX bypasses text conversion and title casing.
+          if ('childNodes' in node) return this.raw(tag, serialize(node))
+          break
+
+        case 'pre':
+          // Pseudo-HTML pre and math pre are raw; HTML pre uses monospaced formatting.
+          if ((!this.options.html || classes.includes('math')) && 'childNodes' in node) {
+            return this.raw(tag, serialize(node))
+          }
+          tag.tt = true
+          break
+
+        case 'nc':
+          tag.attr.nocase = 'nocase'
+          break
+
+        case 'sc':
+          tag.attr.smallcaps = 'smallcaps'
+          break
+
+        case 'i':
+        case 'em':
+        case 'italic':
+        case 'emphasis':
+          // BibLaTeX uses its bibliography-aware emphasis command.
+          tag.wrap = this.translation.BetterBibTeX ? ['\\emph{', '}'] : ['\\mkbibemph{', '}']
+          break
+
+        case 'b':
+        case 'strong':
+          tag.wrap = ['\\textbf{', '}']
+          break
+
+        case 'tt':
+        case 'code':
+          tag.wrap = ['\\texttt{', '}']
+          break
+
+        case 'a':
+          /* zotero://open-pdf/0_5P2KA4XM/7 is actually a reference. */
+          if (tag.attr.href) tag.wrap = [`\\href{${ tag.attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{`, '}']
+          break
+
+        case 'sup':
+          tag.wrap = ['\\textsuperscript{', '}']
+          tag.skipTitle = true
+          break
+
+        case 'sub':
+          tag.wrap = ['\\textsubscript{', '}']
+          tag.skipTitle = true
+          break
+
+        case 'br':
+          tag.wrap = ['\n', '']
+          tag.lineBreak = true
+          break
+
+        case 'p':
+        case 'table':
+        case 'tr':
+          tag.wrap = ['\n\\par\n', '\n\\par\n']
+          break
+
+        case 'div':
+          tag.wrap = ['\n\\par\n', '\n\\par\n']
+          tag.discard = true
+          break
+
+        case 'ol':
+          tag.wrap = ['\n\n\\begin{enumerate}\n', '\n\n\\end{enumerate}\n']
+          break
+
+        case 'ul':
+          tag.wrap = ['\n\n\\begin{itemize}\n', '\n\n\\end{itemize}\n']
+          break
+
+        case 'li':
+          tag.wrap = ['\n\\item ', '']
+          break
+
+        case 'span':
+          tag.discard = true
+          break
+
+        case 'address':
+          break
+
+        case 'header':
+        case 'section':
+          break
+
+        case 'td':
+        case 'th':
+          tag.wrap = [' ', ' ']
+          break
+
+        case '#document':
+        case '#document-fragment':
+          tag.discard = true
+          break
+
+        case '#comment':
+        case 'tbody':
+        case 'html':
+        case 'head':
+        case 'body':
+          break
+
+        case 'blockquote':
+          tag.wrap = ['\n\n\\begin{quotation}\n', '\n\n\\end{quotation}\n']
+          break
+
+        case 'img':
+          // latex does not support remote images
+          // if (tag.attr.src) latex = `\\includegraphics{${tag.attr.src}}`
+          tag.wrap = ['', tag.attr.title || '']
+          break
+
+        default:
+          log.error(`unexpected tag '${ tag.nodeName }' (${ Object.keys(tag) })`)
+          break
+      }
     }
 
     // Explicit attributes, classes and CSS can carry formatting flags.
@@ -265,7 +368,7 @@ export class HTMLConverter {
     // Superscripts, subscripts and protected text contribute to title-case
     // context but must not themselves be title-cased.
     const children: Fragment[] = []
-    const skipTitle = noTitle || !!tag.nocase || tag.nodeName === 'sup' || tag.nodeName === 'sub'
+    const skipTitle = noTitle || !!tag.nocase || !!tag.skipTitle
     for (const child of ('childNodes' in node ? node.childNodes : [])) {
       if (child.nodeName !== '#text' || !('value' in child)) {
         children.push(...this.parseNode(child, isNocased || !!tag.nocase, skipTitle))
@@ -355,103 +458,6 @@ export class HTMLConverter {
       })
     }
     this.titleText += text
-  }
-
-  /** Map an element to the LaTeX emitted before and after its children. */
-  private tag2latex(tag: Tag): Wrapper {
-    // HTML heading levels map to section commands
-    if (tag.nodeName.match(/^h\d+$/)) {
-      return [`\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{`, '}\n\n']
-    }
-    switch (tag.nodeName) {
-      case 'i':
-      case 'em':
-      case 'italic':
-      case 'emphasis':
-        // BibLaTeX uses its bibliography-aware emphasis command.
-        if (this.translation.BetterBibTeX) {
-          return ['\\emph{', '}']
-        }
-        else {
-          return ['\\mkbibemph{', '}']
-        }
-
-      case 'b':
-      case 'strong':
-        return ['\\textbf{', '}']
-
-      case 'tt':
-      case 'code':
-        return ['\\texttt{', '}']
-
-      case 'a':
-        /* zotero://open-pdf/0_5P2KA4XM/7 is actually a reference. */
-        if (tag.attr?.href && tag.attr.href.length) {
-          return [`\\href{${ tag.attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{`, '}']
-        }
-        else {
-          return ['', '']
-        }
-
-      case 'sup':
-        return ['\\textsuperscript{', '}']
-
-      case 'sub':
-        return ['\\textsubscript{', '}']
-
-      case 'br':
-        return ['\n', '']
-
-      case 'p':
-      case 'div':
-      case 'table':
-      case 'tr':
-        return ['\n\\par\n', '\n\\par\n']
-
-      case 'ol':
-        return ['\n\n\\begin{enumerate}\n', '\n\n\\end{enumerate}\n']
-      case 'ul':
-        return ['\n\n\\begin{itemize}\n', '\n\n\\end{itemize}\n']
-      case 'li':
-        return ['\n\\item ', '']
-
-      case 'span':
-      case 'sc':
-      case 'nc':
-        return ['', ''] // ignore, handled by the relax/nocase/smallcaps handler below
-
-      case 'address':
-        return ['', ''] // take only contents
-
-      case 'header':
-      case 'section':
-        return ['', ''] // not really a good analogue for this
-
-      case 'td':
-      case 'th':
-        return [' ', ' ']
-
-      case '#comment':
-      case '#document':
-      case '#document-fragment':
-      case 'tbody':
-      case 'html':
-      case 'head':
-      case 'body':
-        return ['', ''] // ignore
-
-      case 'blockquote':
-        return ['\n\n\\begin{quotation}\n', '\n\n\\end{quotation}\n']
-
-      case 'img':
-        // latex does not support remote images
-        // if (tag.attr.src) latex = `\\includegraphics{${tag.attr.src}}`
-        return ['', tag.attr.title || '']
-
-      default:
-        log.error(`unexpected tag '${ tag.nodeName }' (${ Object.keys(tag) })`)
-        return ['', '']
-    }
   }
 
   /** Apply the export mode's outer brace-protection rules to a LaTeX wrapper. */
