@@ -33,20 +33,19 @@ const quotePatterns = new Map<string, { re: RegExp; repl: string }>
 
 type Wrapper = [prefix: string, suffix: string]
 
-type Tag = {
-  nodeName: string
-  attr: Record<string, string>
-  discard?: boolean
-  lineBreak?: boolean
-  smallcaps?: boolean
-  protectCase?: boolean
-  relax?: boolean
-  enquote?: boolean
-}
-
 // Keep structured LaTeX output pieces separate until title casing and case-protection hoisting are complete.
 type Fragment =
-  | { kind: 'element'; tag: Tag; wrap: Wrapper; children: Fragment[] }
+  | {
+    kind: 'element'
+    wrap: Wrapper
+    protectCase: boolean
+    discard: boolean
+    lineBreak: boolean
+    smallcaps: boolean
+    relax: boolean
+    enquote: boolean
+    children: Fragment[]
+  }
   | {
     kind: 'text'
     value: string
@@ -178,8 +177,13 @@ export class HTMLConverter {
     if (fragments.length === 1) return fragments[0]
     return {
       kind: 'element',
-      tag: { nodeName: 'span', attr: {} },
       wrap: ['', ''],
+      protectCase: false,
+      discard: false,
+      lineBreak: false,
+      smallcaps: false,
+      relax: false,
+      enquote: false,
       children: fragments,
     }
   }
@@ -196,20 +200,20 @@ export class HTMLConverter {
     }
 
     // Suppress redundant protection inside an already protected ancestor.
-    const tag = this.options.exportCaseProtection && isCaseProtected && fragment.tag.protectCase ? { ...fragment.tag, protectCase: false } : fragment.tag
+    const protectCase = fragment.protectCase && !(this.options.exportCaseProtection && isCaseProtected)
     // Discard redundant structural wrappers rather than emitting extra LaTeX
     // around their only child. Derived flags are not checked here.
-    const discard = tag.discard && Object.keys(tag.attr).length === 0 && !tag.protectCase && fragment.children.length === 1
+    const discard = fragment.discard && !protectCase && fragment.children.length === 1
     let [prefix, suffix] = ['', '']
     if (!discard) {
       [prefix, suffix] = fragment.wrap
       // Line breaks on an empty line make LaTeX unhappy.
-      if (tag.lineBreak && this.latex && !this.latex.endsWith('\n')) prefix = `\\\\${prefix}`
+      if (fragment.lineBreak && this.latex && !this.latex.endsWith('\n')) prefix = `\\\\${prefix}`
       if (prefix || suffix) [prefix, suffix] = this.embrace([prefix, suffix], /^\\[a-z]+{$/.test(prefix) && suffix === '}')
-      if (tag.smallcaps) [prefix, suffix] = this.embrace([`\\textsc{${prefix}`, `${suffix}}`], true)
-      if (tag.protectCase) [prefix, suffix] = [`{{${prefix}`, `${suffix}}}`]
-      if (tag.relax) [prefix, suffix] = [`{\\relax ${prefix}`, `${suffix}}`]
-      if (tag.enquote) {
+      if (fragment.smallcaps) [prefix, suffix] = this.embrace([`\\textsc{${prefix}`, `${suffix}}`], true)
+      if (protectCase) [prefix, suffix] = [`{{${prefix}`, `${suffix}}}`]
+      if (fragment.relax) [prefix, suffix] = [`{\\relax ${prefix}`, `${suffix}}`]
+      if (fragment.enquote) {
         // BibLaTeX provides its own bibliography-aware quotation command.
         if (this.translation.BetterBibTeX) {
           prefix = `\\enquote{${prefix}`
@@ -224,7 +228,7 @@ export class HTMLConverter {
     }
 
     for (const child of fragment.children) {
-      this.walk(child, title, isCaseProtected || !!tag.protectCase)
+      this.walk(child, title, isCaseProtected || protectCase)
     }
 
     this.latex += suffix
@@ -236,26 +240,32 @@ export class HTMLConverter {
    */
   private fragments(node: DefaultTreeAdapterTypes.Node, isCaseProtected: boolean, applyTitleCase: boolean): Fragment[] {
     // Document fragments and non-element nodes do not have attrs.
-    const tag: Tag = { nodeName: node.nodeName, attr: {} }
+    const attr: Record<string, string> = {}
     if ('attrs' in node) {
-      for (const { name, value } of node.attrs) tag.attr[name] = value
+      for (const { name, value } of node.attrs) attr[name] = value
     }
     let wrap: Wrapper = ['', '']
+    let protectCase = false
+    let discard = false
+    let lineBreak = false
+    let smallcaps = false
+    let relax = false
+    let enquote = false
     let childrenApplyTitleCase = applyTitleCase
-    const classes = (tag.attr.class || '').trim().split(/\s+/)
-    if (tag.nodeName.match(/^h\d+$/)) {
-      wrap = [`\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{`, '}\n\n']
+    const classes = (attr.class || '').trim().split(/\s+/)
+    if (node.nodeName.match(/^h\d+$/)) {
+      wrap = [`\n\n\\${ 'sub'.repeat(parseInt(node.nodeName[1]) - 1) }section{`, '}\n\n']
     }
     else {
-      switch (tag.nodeName) {
+      switch (node.nodeName) {
         case 'script':
           // Raw LaTeX bypasses text conversion and title casing.
-          return this.raw(serialize(node as DefaultTreeAdapterTypes.Element))
+          return this.raw(serialize(node))
 
         case 'pre':
           // Pseudo-HTML pre and math pre are raw; other HTML pre is monospaced.
           if (!this.options.html || classes.includes('math')) {
-            return this.raw(serialize(node as DefaultTreeAdapterTypes.Element))
+            return this.raw(serialize(node))
           }
           wrap = ['\\texttt{', '}']
           break
@@ -266,11 +276,11 @@ export class HTMLConverter {
           break
 
         case 'nc':
-          tag.attr.nocase = 'nocase'
+          attr.nocase = 'nocase'
           break
 
         case 'sc':
-          tag.attr.smallcaps = 'smallcaps'
+          attr.smallcaps = 'smallcaps'
           break
 
         case 'i':
@@ -288,7 +298,7 @@ export class HTMLConverter {
 
         case 'a':
           /* zotero://open-pdf/0_5P2KA4XM/7 is actually a reference. */
-          if (tag.attr.href) wrap = [`\\href{${ tag.attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{`, '}']
+          if (attr.href) wrap = [`\\href{${ attr.href.replace(/[{}]/g, '').replace(/([\\%#])/g, '\\$1') }}{`, '}']
           break
 
         case 'sup':
@@ -303,7 +313,7 @@ export class HTMLConverter {
 
         case 'br':
           wrap = ['\n', '']
-          tag.lineBreak = true
+          lineBreak = true
           break
 
         case 'p':
@@ -314,7 +324,7 @@ export class HTMLConverter {
 
         case 'div':
           wrap = ['\n\\par\n', '\n\\par\n']
-          tag.discard = true
+          discard = true
           break
 
         case 'ol':
@@ -330,7 +340,7 @@ export class HTMLConverter {
           break
 
         case 'span':
-          tag.discard = true
+          discard = true
           break
 
         case 'address':
@@ -347,7 +357,7 @@ export class HTMLConverter {
 
         case '#document':
         case '#document-fragment':
-          tag.discard = true
+          discard = true
           break
 
         case '#comment':
@@ -363,30 +373,30 @@ export class HTMLConverter {
 
         case 'img':
           // latex does not support remote images
-          // if (tag.attr.src) latex = `\\includegraphics{${tag.attr.src}}`
-          wrap = ['', tag.attr.title || '']
+          // if (attr.src) latex = `\\includegraphics{${attr.src}}`
+          wrap = ['', attr.title || '']
           break
 
         default:
-          log.error(`unexpected tag '${ tag.nodeName }' (${ Object.keys(tag) })`)
+          log.error(`unexpected tag '${ node.nodeName }' (${ Object.keys(node) })`)
           break
       }
     }
 
     // Explicit attributes, classes and CSS can carry formatting flags.
-    if (tag.attr.nocase || classes.includes('nocase')) tag.protectCase = !isCaseProtected
-    if (tag.protectCase) childrenApplyTitleCase = false
-    if (tag.attr.relax || classes.includes('relax')) tag.relax = true
-    if (classes.includes('enquote') || tag.attr.enquote) tag.enquote = true
-    if (!tag.attr.smallcaps && (tag.attr.style || '').match(/small-caps/i)) tag.attr.smallcaps = 'smallcaps'
-    if (classes.includes('smallcaps') || tag.attr.smallcaps) tag.smallcaps = true
+    if (attr.nocase || classes.includes('nocase')) protectCase = !isCaseProtected
+    if (protectCase) childrenApplyTitleCase = false
+    if (attr.relax || classes.includes('relax')) relax = true
+    if (classes.includes('enquote') || attr.enquote) enquote = true
+    if (!attr.smallcaps && (attr.style || '').match(/small-caps/i)) attr.smallcaps = 'smallcaps'
+    if (classes.includes('smallcaps') || attr.smallcaps) smallcaps = true
 
     // Superscripts, subscripts and protected text contribute to title-case
     // context but must not themselves be title-cased.
     const children: Fragment[] = []
     for (const child of ('childNodes' in node ? node.childNodes : [])) {
       if (child.nodeName !== '#text' || !('value' in child)) {
-        children.push(...this.fragments(child, isCaseProtected || !!tag.protectCase, childrenApplyTitleCase))
+        children.push(...this.fragments(child, isCaseProtected || protectCase, childrenApplyTitleCase))
         continue
       }
 
@@ -420,8 +430,13 @@ export class HTMLConverter {
           const value = match[0]
           children.push({
             kind: 'element',
-            tag: { nodeName: 'span', attr: {}, protectCase: true },
             wrap: ['', ''],
+            protectCase: true,
+            discard: false,
+            lineBreak: false,
+            smallcaps: false,
+            relax: false,
+            enquote: false,
             children: [{ kind: 'text', value, offset: this.titleText.length, applyTitleCase: false }],
           })
           this.titleText += value
@@ -437,18 +452,30 @@ export class HTMLConverter {
       }
     }
 
+    const element: Fragment = {
+      kind: 'element',
+      wrap,
+      protectCase,
+      discard: discard && Object.keys(attr).length === 0,
+      lineBreak,
+      smallcaps,
+      relax,
+      enquote,
+      children,
+    }
+
     // Move protected children outside this wrapper, splitting the wrapper
     // around its siblings so case protection surrounds formatting commands.
-    if (this.options.exportCaseProtection && !tag.protectCase && children.some(child => child.kind === 'element' && child.tag.protectCase)) {
+    if (this.options.exportCaseProtection && !protectCase && children.some(child => child.kind === 'element' && child.protectCase)) {
       return children.map(child => {
-        if (child.kind === 'element' && child.tag.protectCase) {
-          const inner: Fragment = { kind: 'element', tag, wrap, children: child.children }
-          return { kind: 'element', tag: child.tag, wrap: child.wrap, children: [inner] }
+        if (child.kind === 'element' && child.protectCase) {
+          const inner: Fragment = { ...element, children: child.children }
+          return { ...child, children: [inner] }
         }
-        return { kind: 'element', tag, wrap, children: [child] }
+        return { ...element, children: [child] }
       })
     }
-    return [{ kind: 'element', tag, wrap, children }]
+    return [element]
   }
 
   /** Preserve serialized raw content while retaining its position in title-case context. */
