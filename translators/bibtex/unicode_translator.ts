@@ -179,9 +179,31 @@ export class HTMLConverter {
     // span nodes with no attributes or case protection; skipping a div also
     // suppresses its paragraph template. Derived flags are not checked here.
     const spurious = spuriousNodes.has(tag.nodeName) && Object.keys(tag.attr).length === 0 && !tag.nocase && fragment.children.length === 1
-    const postfix = spurious ? '' : this.open(tag, this.latexForTag(tag))
+    let [prefix, suffix] = ['', '']
+    if (!spurious) {
+      [prefix, suffix] = this.tag2latex(tag)
+      // Line breaks on an empty line make LaTeX unhappy.
+      if (tag.nodeName === 'br' && this.latex && !this.latex.endsWith('\n')) prefix = `\\\\${prefix}`
+      if (prefix || suffix) [prefix, suffix] = this.embrace([prefix, suffix], /^\\[a-z]+{$/.test(prefix) && suffix === '}')
+      if (tag.smallcaps) [prefix, suffix] = this.embrace([`\\textsc{${prefix}`, `${suffix}}`], true)
+      if (tag.tt) [prefix, suffix] = this.embrace([`\\texttt{${prefix}`, `${suffix}}`], true)
+      if (tag.nocase) [prefix, suffix] = [`{{${prefix}`, `${suffix}}}`]
+      if (tag.relax) [prefix, suffix] = [`{\\relax ${prefix}`, `${suffix}}`]
+      if (tag.enquote) {
+        // BibLaTeX provides its own bibliography-aware quotation command.
+        if (this.translation.BetterBibTeX) {
+          prefix = `\\enquote{${prefix}`
+        }
+        else {
+          prefix = `\\mkbibquote{${prefix}`
+        }
+        suffix += '}'
+      }
+
+      this.latex += prefix
+    }
     for (const child of fragment.children) this.walk(child, title, nocased || !!tag.nocase)
-    this.latex += postfix
+    this.latex += suffix
   }
 
   /** Create normalized tag metadata from a parse5 node or a synthetic tag name. */
@@ -336,7 +358,7 @@ export class HTMLConverter {
   }
 
   /** Map an element to the LaTeX emitted before and after its children. */
-  private latexForTag(tag: Tag): Wrapper {
+  private tag2latex(tag: Tag): Wrapper {
     // HTML heading levels map to section commands
     if (tag.nodeName.match(/^h\d+$/)) {
       return [`\n\n\\${ 'sub'.repeat(parseInt(tag.nodeName[1]) - 1) }section{`, '}\n\n']
@@ -430,30 +452,6 @@ export class HTMLConverter {
         log.error(`unexpected tag '${ tag.nodeName }' (${ Object.keys(tag) })`)
         return ['', '']
     }
-  }
-
-  /** Apply formatting flags, emit the prefix and return the suffix. */
-  private open(tag: Tag, [prefix, suffix]: Wrapper): string {
-    // Line breaks on an empty line make LaTeX unhappy.
-    if (tag.nodeName === 'br' && this.latex !== '' && this.latex.at(-1) !== '\n') prefix = `\\\\${prefix}`
-    if (prefix || suffix) [prefix, suffix] = this.embrace([prefix, suffix], /^\\[a-z]+{$/.test(prefix) && suffix === '}')
-    if (tag.smallcaps) [prefix, suffix] = this.embrace([`\\textsc{${prefix}`, `${suffix}}`], true)
-    if (tag.tt) [prefix, suffix] = this.embrace([`\\texttt{${prefix}`, `${suffix}}`], true)
-    if (tag.nocase) [prefix, suffix] = [`{{${prefix}`, `${suffix}}}`]
-    if (tag.relax) [prefix, suffix] = [`{\\relax ${prefix}`, `${suffix}}`]
-    if (tag.enquote) {
-      // BibLaTeX provides its own bibliography-aware quotation command.
-      if (this.translation.BetterBibTeX) {
-        prefix = `\\enquote{${prefix}`
-      }
-      else {
-        prefix = `\\mkbibquote{${prefix}`
-      }
-      suffix += '}'
-    }
-
-    this.latex += prefix
-    return suffix
   }
 
   /** Apply the export mode's outer brace-protection rules to a LaTeX wrapper. */
