@@ -13,7 +13,7 @@ import { titleCase } from '../../content/text'
 
 import { log } from '../../content/logger'
 import { regex as escapeRE } from '../../content/escape'
-import { decodeHTMLAttribute } from 'entities'
+// import { decodeHTMLAttribute } from 'entities'
 import { Transform } from '@retorquere/bibtex-parser'
 import { parseFragment, serialize } from 'parse5'
 import type { DefaultTreeAdapterTypes } from 'parse5'
@@ -522,7 +522,7 @@ export class HTMLConverter {
   /** Convert text to LaTeX, collecting packages and preserving command spacers. */
   private chars(text, isCaseProtected) {
     // Full HTML mode decodes an additional layer of entities after parse5.
-    if (this.options.html) text = decodeHTMLAttribute(text)
+    // if (this.options.html) text = decodeHTMLAttribute(text)
     this.latex += this.tx.tolatex(text, { bracemath: !isCaseProtected, preservemacrospacers: true, packages: this.packages })
   }
 }
