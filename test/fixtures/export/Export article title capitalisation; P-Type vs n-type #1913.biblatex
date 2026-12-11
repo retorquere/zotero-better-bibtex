@@ -1,10 +1,9 @@
-
 @article{Fri60,
   title = {Design Parameters for Optimizing the Efficiency of Thermoelectric Generators Utilizing P-Type and n-Type Lead Telluride},
   author = {Fritts, R. W.},
   date = {1960-01},
   journaltitle = {Transactions of the American Institute of Electrical Engineers, Part I: Communication and Electronics},
-  shortjournal = {Trans. Am. Inst. Electr. Eng. Part Commun. Electron.},
+  shortjournal = {Trans. Am. Inst. Electr. Eng. Part I Commun. Electron.},
   volume = {78},
   number = {6},
   pages = {817--820},
@@ -14,5 +13,3 @@
 }
 % == BibLaTeX quality report for Fri60:
 % Unexpected field 'eventtitle'
-
-
