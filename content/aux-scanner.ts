@@ -101,7 +101,7 @@ export const AUXScanner = new class {
 
     if (missing && parsed.bib) {
       if (missing.length) {
-        const items = await Translators.importString(`@comment{zotero-better-bibtex:whitelist:${missing.join(',')}}\n${parsed.bib}`)
+        const items = await Translators.importString(`@comment{zotero-better-bibtex:whitelist:${missing.join(',')}}\n${parsed.bib}`, libraryID)
         for (const item of items) {
           itemIDs.push(item.id)
         }

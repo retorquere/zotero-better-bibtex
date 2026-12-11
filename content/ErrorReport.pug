@@ -22,7 +22,7 @@ window(xmlns='http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul' xml
     wizardpage(hidden pageid='page-enable-debug' label=' ')
       description(class='header' style='white-space: pre-wrap;') &better-bibtex_error-report_enable-debug;
       vbox
-        button(label='&better-bibtex_error-report_restart-with-logging-enabled.label;' oncommand='window.ErrorReport.restartWithDebugEnabled()')
+        button(data-bbt-command='restart-with-debug' label='&better-bibtex_error-report_restart-with-logging-enabled.label;')
     wizardpage(hidden pageid='page-upgrade' label=' ')
       html:div
         html:p(id='better-bibtex-report-upgrade-bbt' data-l10n-id='better-bibtex_error-report_upgrade')
@@ -43,7 +43,7 @@ window(xmlns='http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul' xml
       label(id='better-bibtex-report-cache' data-l10n-id='better-bibtex_error-report_better-bibtex_cache' flex='1' readonly='true')
       hbox(id='better-bibtex-error-report-stop-profiling' hidden align='center')
         label &better-bibtex_error-report_profiling-active;
-        button(label='&better-bibtex_error-report_stop-profiling.label;' oncommand='window.ErrorReport.stopRuntimeProfiling()')
+        button(data-bbt-command='stop-profiling' label='&better-bibtex_error-report_stop-profiling.label;')
       checkbox(class='better-bibtex-error-report-facet' id='better-bibtex-error-report-include-errors' checked label='&better-bibtex_error-report_include-errors.label;')
       checkbox(class='better-bibtex-error-report-facet' id='better-bibtex-error-report-include-log' checked label='&better-bibtex_error-report_include-log.label;')
       html:fieldset
@@ -67,7 +67,7 @@ window(xmlns='http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul' xml
           tabpanel(flex='1' orient='vertical')
             html:textarea(id='better-bibtex-error-items' class='plain' readonly='true' multiline='true' flex='10' style='min-height: 8em;' tooltip='better-bibtex-error-report-info' cols='40' rows='5')
       hbox
-        button(label='&better-bibtex_error-report_save.label;' oncommand='window.ErrorReport.save()')
+        button(data-bbt-command='save-report' label='&better-bibtex_error-report_save.label;')
         hbox(flex='1')
       html:div(id='better-bibtex-error-send-reminder' data-l10n-id='better-bibtex-error-send-reminder')
     wizardpage(pageid='page-send' label=' ')
@@ -79,9 +79,6 @@ window(xmlns='http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul' xml
           | &better-bibtex_error-report_report-id; 
           html:input(id='better-bibtex-report-id' class='plain' class='textbox-emph' flex='1' size=40 readonly='true' type='text')
       html:div(data-l10n-id='better-bibtex_error-report_post-to-github')
-      html:a(href='https://github.com/retorquere/zotero-better-bibtex/issues' onclick='Zotero.launchURL("https://github.com/retorquere/zotero-better-bibtex/issues/new/choose")') https://github.com/retorquere/zotero-better-bibtex/issues
+      html:a(data-bbt-action='open-issues' href='https://github.com/retorquere/zotero-better-bibtex/issues') https://github.com/retorquere/zotero-better-bibtex/issues
     script(src='chrome://zotero/content/include.js')
-    script.
-      window.addEventListener('load', function() {
-        Zotero.BetterBibTeX.ErrorReport.load(window).catch(err => Zotero.debug(`BBT.ErrorReport: error: ${err}\n${err.stack}`))
-      })
+    script(src='chrome://zotero-better-bibtex/content/ErrorReport/ui.js')

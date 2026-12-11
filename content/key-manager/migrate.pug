@@ -9,8 +9,7 @@
 window(xmlns='http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul'
        xmlns:html='http://www.w3.org/1999/xhtml'
        title='Better BibTeX citation key migration'
-       width='450' height='320'
-       onload='init()')
+       width='450' height='320')
   html:style.
     body { font: message-box; padding: 20px; background-color: Dialog; color: DialogText; line-height: 1.4; }
     .option-container { margin-top: 15px; display: flex; flex-direction: column; gap: 10px; }
@@ -32,15 +31,15 @@ window(xmlns='http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul'
 
     html:div.option-container
       html:label
-        html:input(type='radio' name='migrate' value='all' onchange='migrate(this)')
+        html:input(type='radio' name='migrate' value='all')
         |  Migrate all Better BibTeX citation keys to Zotero citation keys
 
       html:label#pinned
-        html:input(type='radio' name='migrate' value='pinned' onchange='migrate(this)')
+        html:input(type='radio' name='migrate' value='pinned')
         |  Migrate only pinned Better BibTeX citation keys to Zotero citation keys, and discard the dynamic (non-pinned) Better BibTeX citation keys
 
       html:label
-        html:input(type='radio' name='migrate' value='none' onchange='migrate(this)')
+        html:input(type='radio' name='migrate' value='none')
         |  Discard all Better BibTeX citation keys
 
     html:div.divider
@@ -50,10 +49,10 @@ window(xmlns='http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul'
 
     html:div.option-container
       html:label
-        html:input(type='radio' name='overwrite' value='yes' onchange='overwrite(this)')
+        html:input(type='radio' name='overwrite' value='yes')
         |  Overwrite existing key in the library
       html:label
-        html:input(type='radio' name='overwrite' value='no' onchange='overwrite(this)')
+        html:input(type='radio' name='overwrite' value='no')
         |  Discard Better BibTeX citation key
     html:div.divider
 
@@ -62,10 +61,10 @@ window(xmlns='http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul'
 
     html:div.option-container
       html:label
-        html:input(type='radio' name='dynamic' value='yes' onchange='dynamic(this)')
+        html:input(type='radio' name='dynamic' value='yes')
         |  Update citation keys when the item changes
       html:label
-        html:input(type='radio' name='dynamic' value='no' onchange='dynamic(this)')
+        html:input(type='radio' name='dynamic' value='no')
         |  Once set, keep the citation key unchanged
 
     html:div.divider
@@ -77,59 +76,7 @@ window(xmlns='http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul'
       | BibTeX citation keys are unavailable.
 
     html:div.footer
-      html:button#postpone(onclick='finish("postpone")') Do not migrate; ask me again at next start
-      html:button#ok(disabled='true' style='font-weight: bold;' onclick='finish()') Migrate
+      html:button#postpone Do not migrate; ask me again at next start
+      html:button#ok(disabled='true' style='font-weight: bold;') Migrate
 
-  script(type='application/javascript').
-    const choice = {}
-
-    function gate() {
-      const ok = document.getElementById('ok')
-
-      document.querySelectorAll('input[type="radio"][name="overwrite"]').forEach(radio => {
-        radio.disabled = choice.migrate === 'none'
-      })
-
-      const dynamic = typeof choice.dynamic === 'boolean'
-      const overwrite = typeof choice.overwrite === 'boolean'
-      switch (choice.migrate || '') {
-        case '':
-          ok.disabled = true
-          break
-        case 'none':
-          ok.disabled = !dynamic
-          break
-        default:
-          ok.disabled = !overwrite || !dynamic
-          break
-      }
-    }
-
-    function migrate(el) {
-      choice.migrate = el.value
-      gate()
-    }
-
-    function overwrite(el) {
-      choice.overwrite = el.value === 'yes'
-      gate()
-    }
-
-    function dynamic(el) {
-      choice.dynamic = el.value === 'yes'
-      gate()
-    }
-    function finish(val) {
-      choice.migrate = val || choice.migrate
-      Object.assign(window.arguments[0], choice)
-      window.close()
-    }
-    function init() {
-      window.sizeToContent()
-      const params = window.arguments[0]
-      if (!params.pinned) document.getElementById('pinned')?.style.setProperty('display', 'none')
-
-      document.querySelectorAll('.header').forEach(header => {
-        header.innerHTML = header.innerHTML.replace(/[{]([a-z]+)[}]/g, (_, p) => `${params[p]}`)
-      })
-    }
+  script(src='chrome://zotero-better-bibtex/content/key-manager/migrate.js')

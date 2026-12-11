@@ -38,5 +38,5 @@ hbox(flex='0')
   groupbox.bbt-prefs-subsection
     label
       html:h2(data-l10n-id='better-bibtex_preferences_advanced_import_migrate')
-    button(data-l10n-id='better-bibtex_preferences_advanced_import_export-prefs', oncommand='Zotero.BetterBibTeX.PrefPane.exportPrefs()')
-    button(data-l10n-id='better-bibtex_preferences_advanced_import_prefs', oncommand='Zotero.BetterBibTeX.PrefPane.importPrefs()')
+    button(data-bbt-command='export-prefs', data-l10n-id='better-bibtex_preferences_advanced_import_export-prefs')
+    button(data-bbt-command='import-prefs', data-l10n-id='better-bibtex_preferences_advanced_import_prefs')

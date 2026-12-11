@@ -644,20 +644,23 @@ export class ErrorReport {
     return this.unhome(context)
   }
 
-  public async open(items?: string): Promise<void> {
+  public async open(items?: string, selected?: ExportScope): Promise<void> {
     await profiler.split('runtime')
 
     let scope: ExportScope | null = null
     switch (items) {
       case 'collection':
       case 'library':
-        scope = { type: 'collection', collection: selectedCollection() }
-        if (!scope.collection) scope = { type: 'library', id: selectedLibraryID()! }
+        if (selected) scope = selected
+        else {
+          scope = { type: 'collection', collection: selectedCollection() }
+          if (scope.type === 'collection' && !scope.collection) scope = { type: 'library', id: selectedLibraryID()! }
+        }
         break
 
       case 'items':
         try {
-          scope = { type: 'items', items: Zotero.getActiveZoteroPane()?.getSelectedItems() || [] }
+          scope = selected || { type: 'items', items: Zotero.getActiveZoteroPane()?.getSelectedItems() || [] }
         }
         catch (err) { // ZoteroPane.getSelectedItems() doesn't test whether there's a selection and errors out if not
           log.error('Could not get selected items:', err)

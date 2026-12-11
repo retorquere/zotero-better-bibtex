@@ -24,9 +24,11 @@ Events.on('preference-changed', ({ data: pref }) => {
     case 'postscript':
       Zotero.BetterBibTeX.PrefPane.checkPostscript()
       break
-    case 'chinese':
-      Zotero.BetterBibTeX.PrefPane.window?.document?.getElementById('bbt-chinese-splitname')?.setAttribute('disabled', Preference.chinese ? '' : 'true')
+    case 'chinese': {
+      const splitName = Zotero.BetterBibTeX.PrefPane.window?.document?.getElementById('bbt-chinese-splitname')
+      if (splitName) splitName.toggleAttribute('disabled', !Preference.chinese)
       break
+    }
   }
 })
 
@@ -423,7 +425,7 @@ export const PrefPane = new class $PrefPane {
     postscript.setAttribute('style', (error ? '-moz-appearance: none !important; background-color: DarkOrange' : ''))
     postscript.setAttribute('title', error)
     postscript.setAttribute('tooltip', 'html-tooltip')
-    this.document!.getElementById('bbt-cache-warn-postscript')!.setAttribute('hidden', `${ !Preference.postscript.includes('Translator.options.exportPath') }`)
+    this.document!.getElementById('bbt-cache-warn-postscript')!.hidden = !Preference.postscript.includes('Translator.options.exportPath')
   }
 
   public async cacheReset(): Promise<void> {
@@ -434,6 +436,44 @@ export const PrefPane = new class $PrefPane {
   public load(win: Window): void {
     this.#window = win
 
+    win.document.addEventListener('command', event => {
+      const element = event.target as Element
+      switch (element.getAttribute('data-bbt-command')) {
+        case 'check-citekey-format':
+          this.checkCitekeyFormat()
+          break
+        case 'export-prefs':
+          void this.exportPrefs()
+          break
+        case 'import-prefs':
+          void this.importPrefs()
+          break
+        case 'refresh-autoexport':
+          this.autoexport.refresh()
+          break
+        case 'edit-autoexport':
+          void this.autoexport.edit(element)
+          break
+        case 'remove-autoexport':
+          void this.autoexport.remove()
+          break
+        case 'run-autoexport':
+          this.autoexport.run()
+          break
+        case 'reset-cache':
+          void this.cacheReset()
+          break
+      }
+    })
+    win.document.addEventListener('input', event => {
+      if ((event.target as Element).id === 'bbt-postscript') this.checkPostscript()
+    })
+    win.document.addEventListener('click', event => {
+      if ((event.target as Element).closest('[data-bbt-action="eta-template-link"]')) {
+        Zotero.launchURL('https://retorque.re/zotero-better-bibtex/installation/preferences/export/#eta-template')
+      }
+    })
+
     win.addEventListener('unload', _event => {
       this.#window = undefined
       if (typeof this.timer !== 'undefined') {
@@ -442,13 +482,13 @@ export const PrefPane = new class $PrefPane {
       }
     })
 
-    this.document!.getElementById('bbt-chinese-splitname')!.setAttribute('disabled', Preference.chinese ? '' : 'true')
+    this.document!.getElementById('bbt-chinese-splitname')!.toggleAttribute('disabled', !Preference.chinese)
 
     // startup is always profiled on non-release builds, regardless of the preference
     if (!release) {
       const profileStartup = this.document!.getElementById('bbt-preferences-profile-startup') as HTMLInputElement
       profileStartup.checked = true
-      profileStartup.setAttribute('disabled', 'true')
+      profileStartup.disabled = true
     }
 
     this.autoexport.load()

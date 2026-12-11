@@ -3,7 +3,7 @@ html:div.bbt-prefs-1col
   html:textarea#bbt-preferences-citekeyFormatEditing(cols='80', preference='extensions.zotero.translators.better-bibtex.citekeyFormatEditing', rows='10')
 
   hbox
-    button(label='⟳', oncommand='Zotero.BetterBibTeX.PrefPane.checkCitekeyFormat()', size='3', style='padding: 0px 5px;')
+    button(data-bbt-command='check-citekey-format', label='⟳', size='3', style='padding: 0px 5px;')
     label.bbt-prefs-preview#bbt-citekey-preview(size='80')
 
   label.bbt-prefs-error#bbt-citekeyFormat-error(

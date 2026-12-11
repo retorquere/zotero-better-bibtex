@@ -122,6 +122,7 @@ export async function startup({ resourceURI, rootURI = resourceURI.spec }: { res
     Services.scriptloader.loadSubScriptWithOptions(`${rootURI}content/better-bibtex.js`, {
       charset: 'utf-8',
       target: sandbox,
+      allowUnsafeURL: true,
     })
 
     // @ts-expect-error TS2339

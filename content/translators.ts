@@ -162,7 +162,7 @@ export const Translators = new class {
     throw new Error(`getTranslatorId: ${JSON.stringify(name)} could not be resolved to a translator`)
   }
 
-  public async importString(str) {
+  public async importString(str, targetLibraryID?: number) {
     await Zotero.BetterBibTeX.ready
     const translation = new Zotero.Translate.Import
     translation.setString(str)
@@ -178,7 +178,7 @@ export const Translators = new class {
 
     if (!translators.length) throw new Error('No translators found')
 
-    const libraryID = selectedLibraryID()
+    const libraryID = targetLibraryID ?? selectedLibraryID()
     if (typeof libraryID === 'number') await zp.collectionsView.selectLibrary(libraryID)
 
     translation.setTranslator(translators[0])
