@@ -1,3 +1,58 @@
+## v9.0.79
+
+- maintenance update
+
+## v9.0.78
+
+- Brace protection now correctly escapes words containing braces in exported BibTeX and BibLaTeX files, preventing malformed entries.
+- The tokenizer has been refined to handle complex field content more reliably, reducing parsing errors with special characters or nested structures.
+- Raw LaTeX tags (rawLaTag) can now be embedded in exported fields without automatic escaping, allowing unprocessed LaTeX in output.
+- Exported notes are now processed correctly, ensuring that attached notes appear in the appropriate format and do not cause export failures.
+- The table formatter includes new options that give users finer control over how tabular data is rendered in exported bibliography entries.
+- Selective report generation now respects user preferences, allowing reports to include only the chosen subsets of items.
+- Raw imports preserve the original order of fields and avoid unintended reordering during import.
+- Field order is preserved during export so that the sequence of fields in the output matches the order defined in the source item.
+- QR code reports now include the missing field number, fixing previously incomplete QR output.
+- Interviewee information is now exported as the author for relevant item types, improving citation accuracy for interview sources.
+- New UI translations have been added for French, German, Italian, Chinese Simplified, Portuguese (Brazilian), Serbian (Latin) and other languages.
+- Importing items now correctly preserves the date field, fixing cases where imported entries lost their date information.
+- Import from the clipboard has been restored after a regression that caused it to fail.
+- Film entry import has been improved to handle common film metadata more reliably.
+- When the "importJabrefAbbreviations" preference is disabled, abbreviation handling now respects this setting instead of applying them incorrectly.
+- Exporting from Zotero to BibTeX now leaves Zotero’s own data untouched, preventing unintended modifications during export.
+- BibTeX files that previously could not be imported into Zotero are now accepted and processed correctly.
+- Importing a simple online BibTeX file now creates entries without errors, fixing earlier import failures for minimal records.
+- The error‑report dialog UI now uses data‑bbt‑command attributes for actions such as restarting with debug enabled, stopping profiling, and saving reports.
+- The postscript preference textarea no longer validates on blur, input, or keypress events, simplifying its UI handling.
+- The Quick‑Copy ETA template link now uses a built‑in BBT action attribute instead of a direct onclick handler.
+- Import and export preference buttons in the Advanced Import section now use data‑bbt‑command attributes for their actions.
+- A new "rawImports" preference allows imported entries to keep fields containing a backslash or at least two dollar signs as raw TeX in the Extra field, alongside their normal values.
+- The default list of verbatim fields during import has been updated to remove the "verb?" entry, changing which fields are treated verbatim by default.
+- The Server URL dialog now loads its JavaScript from a separate file and updates its URL fields via event listeners, improving script organization and dynamic resizing.
+- When scanning auxiliary files, missing citations are now imported with the library ID passed to the import routine, ensuring proper library context.
+- Merging items now correctly aggregates citation‑key aliases from all merged items by looking up their current citekeys via the KeyManager.
+- The Zotero API now recognises citekey prefixes ("bbt:" or "@") in item keys and translates them to the underlying Zotero item key for API calls.
+- Citekey‑prefixed library keys are now resolved throughout Zotero’s data‑object parsing, allowing URLs and other references that use these prefixes to locate the correct item.
+- Exported items with a numeric Zotero ID are now passed through a fixExportFormat step, improving consistency of the exported JSON/CSL format.
+- Extra fields that begin with the internal BBT marker are stripped out during import, preventing the marker from appearing in the item’s extra field.
+- The Better‑BibTeX sandbox no longer provides a parseHTML helper; HTML parsing now uses the built‑in parser with export‑brace‑protection, csquotes and title‑case options applied automatically.
+- Export operations now record the last five export configurations and correctly handle file‑data exports by setting exportDir, exportPath and disabling caching when a directory is chosen.
+- Auto‑export now supports a single collection or library; attempting to auto‑export multiple collections shows a warning and does not register the export.
+- When the "worker" display option is enabled but the background exporter is not ready, a flash message "failed to start a chromeworker" is shown and the export falls back to the main process.
+- The AUX scanner API now accepts an optional selection argument to limit scans to a specific library ID or collection, with a flash error shown if the required library cannot be determined.
+- During startup the Better BibTeX WASM parser is explicitly initialized from its chrome URL before other initialization steps.
+- All Zotero pane menu commands now receive the list of selected items via the context object instead of using a global selection, improving reliability of visibility checks and actions.
+- A new "Migrate TeX to extra" menu item runs the migration on selected items and reports any errors with a flash message.
+- The "Patch dates" and "Sentence case" menu actions now operate on the items passed in the context rather than on a global selection.
+- The TeXstudio export menu item is now only shown when at least one item is selected and TeXstudio integration is enabled, and it receives the selected items explicitly.
+- Error reporting dialogs now accept a scope argument, allowing reports to be generated for a specific library or collection based on the current selection.
+- Pull Export URLs and the AUX scanner commands now receive the current library or collection context, enabling them to operate on the selected scope rather than the whole library.
+- The "Replace collection" AUX scanner option now runs on the currently selected collection instead of a generic context.
+- The "Tag duplicates" menu item now correctly determines its visibility based on the library‑wide key scope setting and the current library context.
+- When using the Cite‑as‑You‑Write picker with the "select" option, the extension now remembers the active Zotero pane and re‑selects the picked items in that pane.
+- Citation formatting for CAYW now lazily creates the LaTeX transformer, reducing unnecessary initialization overhead.
+- Journal abbreviation handling now correctly detects Zotero items via the public objectType property, improving abbreviation lookup for items exported by Better BibTeX.
+
 ## v9.0.77
 
 - The progress window for citation‑key generation now reports both the generation and the item‑persistence phases, using a doubled total count, showing the current phase, items processed and an estimated time remaining, briefly yields to allow Zotero to repaint, and displays a brief “Ready” message before automatically closing after two seconds.
