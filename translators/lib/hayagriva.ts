@@ -33,10 +33,10 @@ const WordBracing = new class WordBrace {
       .map(token => {
         if (token.type !== 'word') return token.text
 
-        const sentenceStart = token.sentenceStart || token.subSentenceStart
+        const segmentStart = token.segmentStart
 
-        if (sentenceStart && token.shape.includes('xX')) return this.nocase(token.text)
-        if (!sentenceStart && token.shape.includes('X')) return this.nocase(token.text)
+        if (segmentStart && token.shape.includes('xX')) return this.nocase(token.text)
+        if (!segmentStart && token.shape.includes('X')) return this.nocase(token.text)
 
         return token.text
       })

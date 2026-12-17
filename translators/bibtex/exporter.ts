@@ -10,7 +10,8 @@ import { simplifyForExport } from '../../content/item-schema'
 import { Postfix } from './postfix'
 import * as Extra from '../../content/extra'
 import type { ExportedItem } from '../../content/worker/cache'
-import { HTMLConverter, ConverterOptions, TeX } from './unicode_translator'
+import { HTMLConverter } from '@retorquere/bibtex-parser'
+import type { HTMLConverterOptions, HTMLConverterResult } from '@retorquere/bibtex-parser'
 
 export class Exporter {
   private static strings: Record<string, string> = {}
@@ -38,7 +39,6 @@ export class Exporter {
   constructor(translation: Translation) {
     this.translation = translation
     this.jabref = new JabRef(translation)
-    // this.htmlconverterMode = translation.unicode ? 'minimal' : (translation.BetterBibTeX ? 'bibtex' : 'biblatex')
 
     if (translation.BetterTeX && translation.collected.preferences.exportBibTeXStrings.startsWith('match')) {
       this.strings = Exporter.strings
@@ -102,9 +102,20 @@ export class Exporter {
     }
   }
 
-  text2latex(text: string, options: ConverterOptions = {}): TeX {
-    if (typeof options.html === 'undefined') options.html = false
-    this.tx = this.tx ?? new HTMLConverter(this.translation)
+  text2latex(text: string, options: HTMLConverterOptions = {}): HTMLConverterResult {
+    this.tx = this.tx ?? new HTMLConverter({
+      mode: this.translation.unicode ? 'minimal' : (this.translation.BetterBibTeX ? 'bibtex' : 'biblatex'),
+      bibtex: !!this.translation.BetterBibTeX,
+      braceProtection: this.translation.collected.preferences.exportBraceProtection,
+      quotes: this.translation.collected.preferences.csquotes,
+      mappings: {
+        math: this.translation.collected.preferences.mapMath,
+        text: this.translation.collected.preferences.mapText,
+        charmap: this.translation.charmap,
+        ascii: this.translation.collected.preferences.ascii,
+        packages: this.translation.collected.preferences.packages.trim().split(/\s*,\s*/),
+      },
+    })
     return this.tx.tolatex(text, options)
   }
 

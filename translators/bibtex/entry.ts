@@ -49,7 +49,7 @@ import { log } from '../../content/logger'
 import { langCode, titleCase } from '../../content/text'
 import BabelTag from '../../gen/babel/tag.json' with { type: 'json' }
 import { datefield } from './datefield'
-import { replace_command_spacers } from './unicode_translator'
+import { replace_control_sequence_spacers as replace_command_spacers } from '@retorquere/bibtex-parser'
 
 import { arXiv } from '../../content/arXiv'
 import { uri } from '../../content/escape'
@@ -1458,7 +1458,7 @@ export class Entry {
   private _enc_creator_part(part: string | String): string {
     const { latex, packages } = this.translation.bibtex.text2latex(part as string, {
       creator: true,
-      commandspacers: true,
+      controlsequencespacers: true,
     })
     for (const pkg of packages) {
       this.packages[pkg] = true

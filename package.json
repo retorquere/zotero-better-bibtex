@@ -77,7 +77,7 @@
     "@idxdb/promised": "^4.1.0",
     "@insomnia-dev/words-to-numbers": "^2.2.0",
     "@lifeparticle/ap-style-title-case": "^1.5.0",
-    "@retorquere/bibtex-parser": "^14.0.8",
+    "@retorquere/bibtex-parser": "^15.0.0",
     "@stdlib/string-format": "^0.2.3",
     "@stdlib/utils-escape-regexp-string": "^0.2.3",
     "@stefanstefanovski/transliterate-cyrillic": "^1.0.0",
@@ -211,6 +211,6 @@
   "allowScripts": {
     "es5-ext@0.10.64": true,
     "esbuild@0.28.2": true,
-    "dprint@0.65.0": true
+    "dprint@0.66.3": true
   }
 }
