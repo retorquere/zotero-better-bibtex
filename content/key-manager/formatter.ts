@@ -637,9 +637,9 @@ export class PatternFormatter {
     }
 
     let creators = this.item.creators
-      .filter(cr => !include.length || include.includes(cr.creatorType as CreatorType))
-      .filter(cr => !exclude.length || !exclude.includes(cr.creatorType as CreatorType))
-      .map(cr => this.name(cr, name as string))
+      .filter(cr => !include.length || include.includes(cr.creatorType))
+      .filter(cr => !exclude.length || !exclude.includes(cr.creatorType))
+      .map(cr => this.name(cr, name))
 
     if ((min && creators.length < min) || (max && creators.length > max)) skip()
 
