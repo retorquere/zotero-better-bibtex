@@ -46,10 +46,10 @@ import type { Fields as ParsedExtraFields, TeXString } from '../../content/extra
 import { zoteroCreator as ExtraZoteroCreator } from '../../content/extra'
 import { Schema } from '../../content/item-schema'
 import { log } from '../../content/logger'
-import { langCode, titleCase } from '../../content/text'
+import { langCode } from '../../content/text'
 import BabelTag from '../../gen/babel/tag.json' with { type: 'json' }
 import { datefield } from './datefield'
-import { replace_control_sequence_spacers as replace_command_spacers } from '@retorquere/bibtex-parser'
+import { replace_control_sequence_spacers as replace_command_spacers, toTitleCase } from '@retorquere/bibtex-parser'
 
 import { arXiv } from '../../content/arXiv'
 import { uri } from '../../content/escape'
@@ -1621,7 +1621,7 @@ export class Entry {
       }
 
       if (this.has.title && this.titlecaseFields.has('title')) {
-        const titleCased = titleCase(this.has.title.value) === this.has.title.value
+        const titleCased = toTitleCase(this.has.title.value) === this.has.title.value
         if (this.has.title.value.match(/\s/)) {
           if (titleCased) report.push('? Title looks like it was stored in title-case in Zotero')
         }

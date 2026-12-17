@@ -2,44 +2,21 @@ import { toWordsOrdinal, toOrdinal } from 'number-to-words'
 
 import { toSentenceCase } from '@retorquere/bibtex-parser'
 
-import { titleCased } from './csl-titlecase'
-
 import Language from '../gen/babel/langmap.json' with { type: 'json' }
 // import Tag from '../gen/babel/tag.json'
 const LanguagePrefixes = Object.keys(Language).sort().reverse().filter(prefix => prefix.length > 3)
 
 const RE = new class {
-  public titleCaseKeep: RegExp
   public singleLetter: RegExp
   public notAlphaNum: RegExp
 
   constructor() {
-    const P = /\.\u002D\u2000-\u206F\u2E00-\u2E7F\\'!"#\$%&\(\)\*\+,\/:;<=>\?@\[\]^_`{\|}~/.source
     const whitespace = ' \t\n\r\u00A0'
     const L = '\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}'
 
-    this.titleCaseKeep = new RegExp(`(?:(?:[>:?]?[${whitespace}]+)[${L}][${P}]?(?:[${whitespace}]|$))|(?:(?:<span class="nocase">.*?</span>)|(?:<nc>.*?</nc>))`, 'ugi')
     this.notAlphaNum = new RegExp(`[^${L}\\p{Nd}\\p{Nl}]`, 'u')
     this.singleLetter = new RegExp(`^([>:?])?[${whitespace}]+(.)`)
   }
-}
-
-export function titleCase(text: string): string {
-  let titlecased: string = titleCased(text)
-
-  // restore single-letter "words". Shame firefox doesn't do lookbehind, but this will work
-  text.replace(RE.titleCaseKeep, (match: string, offset: number) => {
-    if (match[0] !== '<') {
-      const [ , punc, l ] = match.match(RE.singleLetter) as RegExpMatchArray
-      if (punc && (l === 'a' || l === 'A')) {
-        match = match.toUpperCase()
-      }
-    }
-    titlecased = titlecased.substr(0, offset) + match + titlecased.substr(offset + match.length)
-    return match
-  })
-
-  return titlecased
 }
 
 export function sentenceCase(text: string): string {
