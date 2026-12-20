@@ -420,6 +420,11 @@ Feature: Export
       | 5    | Hayagriva format bugs #3579 |
 
   @hayagriva
+  Scenario: Hayagriva preprint repositories survive library catalog metadata #3675
+    When I import 3 references from "export/*.json"
+    Then an export using "Better Hayagriva" should match "export/*.hayagriva.yml"
+
+  @hayagriva
   @postscript
   Scenario: Hayagriva Postscript invocation #3627
     Given I import 2 references from "export/*.json"

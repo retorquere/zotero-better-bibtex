@@ -115,7 +115,7 @@ const hayagrivaType: Record<Serialized.RegularItem['itemType'], hg.EntryType> = 
   newspaperArticle: 'article',
   patent: 'patent',
   podcast: 'audio',
-  preprint: 'report',
+  preprint: 'article',
   presentation: 'article',
   radioBroadcast: 'audio',
   report: 'report',
@@ -303,7 +303,7 @@ function makeParent(item: Serialized.RegularItem): hg.ParentEntry | undefined {
       }
 
     case 'preprint':
-      if (item.libraryCatalog) return { title: item.libraryCatalog }
+      if (item.publisher) return { type: 'repository', title: item.publisher, location: item.place }
       break
   }
 
@@ -355,6 +355,7 @@ function serialNumber(item: Serialized.RegularItem): SerialNumberObject {
   }
 
   switch (item.itemType) {
+    case 'preprint':
     case 'report':
     case 'standard':
     case 'patent':
@@ -508,9 +509,12 @@ export const Hayagriva = new class {
     if (item.volume && deepHas(entry.parent, 'volume')) delete entry.volume
 
     if (!entry.publisher && !entry.parent && (item.publisher || item.place)) {
-      entry.publisher = item.place
-        ? { name: item.publisher, location: item.place }
-        : item.publisher
+      if (item.itemType === 'preprint') entry.location = item.place
+      else {
+        entry.publisher = item.place
+          ? { name: item.publisher, location: item.place }
+          : item.publisher
+      }
     }
 
     const serial = serialNumber(item)
