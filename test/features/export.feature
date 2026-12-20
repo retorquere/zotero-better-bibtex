@@ -400,6 +400,7 @@ Feature: Export
       | refs | file |
       | 1    | Export year ranges from Original Date #3482 |
       | 1    | YAML exports every list item of mappings starts with a bare - line #3615 |
+      | 2    | Preserve math and autolinks in CSL YAML abstracts #3670 |
 
   @hayagriva
   Scenario Outline: Export <refs> references for Better Hayagriva to <file>

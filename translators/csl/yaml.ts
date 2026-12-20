@@ -9,12 +9,23 @@ import { RichDate, century } from '../../content/dateparser'
 import { parseFragment } from 'parse5'
 import type { Element, TextNode } from 'parse5/dist/tree-adapters/default.js'
 
+const autolinks = /<[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^<>\s]+>/g
+const markdownTokens = new RegExp([
+  /\\[\\<$]/, // escaped delimiters and backslashes
+  /\$\$(?:\\[^\r\n]|[^\\$\r\n]|\$(?!\$)|\r?\n(?![ \t]*\r?\n))+\$\$/, // display math
+  /(?<!\$)\$(?![\s$])(?:\\[^\r\n]|[^\\$\r\n])+(?<!\s)\$(?![\d$])/, // inline math
+  autolinks,
+  /([[*~^])/, // Markdown punctuation in ordinary text
+].map(pattern => pattern.source).join('|'), 'g')
+
 const htmlConverter = new class HTML {
   private markdown = ''
 
   public convert(html: string): string {
     this.markdown = ''
-    const doc = parseFragment(html, { sourceCodeLocationInfo: true })
+    // Keep Markdown autolinks as text when parsing embedded HTML.
+    const text = html.replace(autolinks, url => `&lt;${ url.slice(1, -1) }&gt;`)
+    const doc = parseFragment(text, { sourceCodeLocationInfo: true })
     this.walk(doc as Element)
     return this.markdown
   }
@@ -23,7 +34,7 @@ const htmlConverter = new class HTML {
     if (!tag) return
 
     if ([ '#text', 'pre', 'script' ].includes(tag.nodeName)) {
-      this.markdown += (tag as TextNode).value.replace(/([[*~^])/g, '\\$1')
+      this.markdown += (tag as TextNode).value.replace(markdownTokens, (token, punctuation?: string) => punctuation ? `\\${ punctuation }` : token)
       return
     }
 
