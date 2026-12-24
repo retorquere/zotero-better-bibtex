@@ -39,16 +39,19 @@ pub(crate) enum Command {
 
 #[derive(Args)]
 pub(crate) struct GetArgs {
+    /// Debug log ID to download.
     debug_log: String,
 }
 
 #[derive(Args)]
 pub(crate) struct CleanArgs {
+    /// Path to a debug-log library in JSON or YAML format.
     debug_log: String,
 }
 
 #[derive(Args)]
 pub(crate) struct FixtureArgs {
+    /// Path to the base fixture to diff or apply a patch to.
     filename: PathBuf,
 }
 
@@ -58,7 +61,7 @@ pub(crate) struct AddArgs {
     #[arg(short = 't', long, value_enum, default_value_t = Translator::Biblatex)]
     translator: Translator,
 
-    /// Debug log ID, for items
+    /// Debug log ID for an export library; it must include `-refs`.
     #[arg(short = 'd', long)]
     debug_log: String,
 
