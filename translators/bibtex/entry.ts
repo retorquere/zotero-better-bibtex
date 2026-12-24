@@ -1234,11 +1234,11 @@ export class Entry {
 
     const titlecase = f.titleCase ?? this.titlecaseFields.has(f.name)
     const exportCaseProtection = f.caseProtection ?? this.caseProtectionFields.has(f.name)
-    const { latex, packages, raw } = this.translation.bibtex
+    const { latex, packages } = this.translation.bibtex
       .text2latex(String(f.value), {
         html: f.name === 'note',
         applyCaseProtection: exportCaseProtection && this.english,
-        applyTitleCase: titlecase,
+        applyTitleCase: titlecase && this.english,
         creator: options.creator,
       })
     for (const pkg of packages) {
@@ -1256,7 +1256,7 @@ export class Entry {
     */
     if (exportCaseProtection && this.translation.BetterBibTeX && !this.english && this.translation.collected.preferences.exportBraceProtection) value = `{${value}}`
 
-    if (f.value instanceof String && !raw) value = new String(`{${value}}`)
+    if (f.value instanceof String) value = new String(`{${value}}`)
     return value as string | undefined
   }
 

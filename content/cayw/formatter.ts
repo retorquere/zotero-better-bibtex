@@ -58,21 +58,21 @@ function shortLabel(label: string, options): string {
 
 let latextx: Transform | undefined
 function citation2latex(citation, options) {
-  latextx ??= new Transform('minimal')
+  latextx ??= new Transform({ mode: 'biblatex-minimal' })
   let formatted = ''
   // despite Mozilla's claim that trimStart === trimLeft, and that trimStart should be preferred, trimStart does not seem to exist in FF chrome code.
   const label = (`${ shortLabel(citation.label, { page: '', ...options }) } `).trimLeft()
 
-  if (citation.prefix) formatted += `[${ latextx.tolatex(citation.prefix) }]`
+  if (citation.prefix) formatted += `[${ latextx.tolatex(citation.prefix).latex }]`
 
   if (citation.locator && citation.suffix) {
-    formatted += `[${ latextx.tolatex(label) }${ latextx.tolatex(citation.locator) }, ${ latextx.tolatex(citation.suffix) }]`
+    formatted += `[${ latextx.tolatex(label).latex }${ latextx.tolatex(citation.locator).latex }, ${ latextx.tolatex(citation.suffix).latex }]`
   }
   else if (citation.locator) {
-    formatted += `[${ latextx.tolatex(label) }${ latextx.tolatex(citation.locator) }]`
+    formatted += `[${ latextx.tolatex(label).latex }${ latextx.tolatex(citation.locator).latex }]`
   }
   else if (citation.suffix) {
-    formatted += `[${ latextx.tolatex(citation.suffix) }]`
+    formatted += `[${ latextx.tolatex(citation.suffix).latex }]`
   }
   else if (citation.prefix) {
     formatted += '[]'

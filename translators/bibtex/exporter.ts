@@ -10,8 +10,8 @@ import { simplifyForExport } from '../../content/item-schema'
 import { Postfix } from './postfix'
 import * as Extra from '../../content/extra'
 import type { ExportedItem } from '../../content/worker/cache'
-import { HTMLConverter } from '@retorquere/bibtex-parser'
-import type { HTMLConverterOptions, HTMLConverterResult } from '@retorquere/bibtex-parser'
+import { Transform } from '@retorquere/bibtex-parser'
+import type { TransformOptions, TransformResult } from '@retorquere/bibtex-parser'
 
 export class Exporter {
   private static strings: Record<string, string> = {}
@@ -33,7 +33,7 @@ export class Exporter {
   public citekeys: Record<string, number> = {}
 
   private translation: Translation
-  private tx!: HTMLConverter
+  private tx!: Transform
 
   /** Use the shared maps only when this export enables string matching. */
   constructor(translation: Translation) {
@@ -102,9 +102,11 @@ export class Exporter {
     }
   }
 
-  text2latex(text: string, options: HTMLConverterOptions = {}): HTMLConverterResult {
-    this.tx = this.tx ?? new HTMLConverter({
-      mode: this.translation.unicode ? 'minimal' : (this.translation.BetterBibTeX ? 'bibtex' : 'biblatex'),
+  text2latex(text: string, options: TransformOptions = {}): TransformResult {
+    this.tx = this.tx ?? new Transform({
+      mode: this.translation.unicode
+        ? (this.translation.BetterBibTeX ? 'bibtex-minimal' : 'biblatex-minimal')
+        : (this.translation.BetterBibTeX ? 'bibtex' : 'biblatex'),
       bibtex: !!this.translation.BetterBibTeX,
       braceProtection: this.translation.collected.preferences.exportBraceProtection,
       quotes: this.translation.collected.preferences.csquotes,
