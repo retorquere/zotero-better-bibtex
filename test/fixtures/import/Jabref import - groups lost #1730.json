@@ -38,12 +38,7 @@
         "coll:00002",
         "coll:00007"
       ],
-      "items": [
-        1,
-        3,
-        5,
-        7
-      ],
+      "items": [],
       "key": "coll:00003",
       "name": "Jabref import - groups lost #1730-3"
     },
@@ -53,12 +48,7 @@
         "coll:00001",
         "coll:00010"
       ],
-      "items": [
-        2,
-        4,
-        6,
-        8
-      ],
+      "items": [],
       "key": "coll:00004",
       "name": "Jabref import - groups lost #1730-5"
     },
