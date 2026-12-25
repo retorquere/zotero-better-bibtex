@@ -1,0 +1,35 @@
+repoonly:
+  type: article
+  title: Repository only
+  parent:
+    type: repository
+    title: SocArXiv
+    location: College Park
+  serial-number:
+    serial: '00123'
+  author:
+    - Jones, Alex
+both:
+  type: article
+  title: Repository and catalog
+  language: en
+  url:
+    value: https://osf.io/preprints/socarxiv/abcde_v1/
+    date: 2026-12-18
+  parent:
+    type: repository
+    title: SocArXiv
+  date: 2026-12-17
+  serial-number:
+    doi: 10.31235/osf.io/abcde_v1
+    serial: abcde_v1
+  author:
+    - Jones, Alex
+    - Smith, Dave
+catalogonly:
+  type: article
+  title: Catalog only
+  serial-number:
+    serial: local-19
+  author:
+    - Jones, Alex
