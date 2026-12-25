@@ -15,7 +15,7 @@ const markdownTokens = new RegExp([
   /\$\$(?:\\[^\r\n]|[^\\$\r\n]|\$(?!\$)|\r?\n(?![ \t]*\r?\n))+\$\$/, // display math
   /(?<!\$)\$(?![\s$])(?:\\[^\r\n]|[^\\$\r\n])+(?<!\s)\$(?![\d$])/, // inline math
   autolinks,
-  /([[*~^])/, // Markdown punctuation in ordinary text
+  /([[*~^])/, // Markdown markup in ordinary text
 ].map(pattern => pattern.source).join('|'), 'g')
 
 const htmlConverter = new class HTML {
@@ -34,7 +34,7 @@ const htmlConverter = new class HTML {
     if (!tag) return
 
     if ([ '#text', 'pre', 'script' ].includes(tag.nodeName)) {
-      this.markdown += (tag as TextNode).value.replace(markdownTokens, (token, punctuation?: string) => punctuation ? `\\${ punctuation }` : token)
+      this.markdown += (tag as TextNode).value.replace(markdownTokens, (token, markup?: string) => markup ? `\\${ markup }` : token)
       return
     }
 
