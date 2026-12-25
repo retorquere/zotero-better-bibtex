@@ -31,89 +31,89 @@
 }
 
 @article{bugreports_ApostropheOnParticle,
-  title = {bugreports\_{{ApostropheOnParticle}}},
+  title = {Bugreports\_{{ApostropheOnParticle}}},
   author = {d' Jones, John},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{bugreports_AsmJournals,
-  title = {bugreports\_{{AsmJournals}}},
+  title = {Bugreports\_{{AsmJournals}}},
   author = {Doe Co.},
   keywords = {imported}
 }
 
 @article{bugreports_DemoPageFullCiteCruftOnSubsequent,
-  title = {bugreports\_{{DemoPageFullCiteCruftOnSubsequent}}},
+  title = {Bugreports\_{{DemoPageFullCiteCruftOnSubsequent}}},
   author = {{U.S. Bureau of the Census}},
   keywords = {imported}
 }
 
 @article{bugreports_DuplicateSpaces,
-  title = {bugreports\_{{DuplicateSpaces}}},
+  title = {Bugreports\_{{DuplicateSpaces}}},
   author = {D'Arcus, Bruce},
   keywords = {imported}
 }
 
 @article{bugreports_DuplicateSpaces3,
-  title = {bugreports\_{{DuplicateSpaces3}}},
+  title = {Bugreports\_{{DuplicateSpaces3}}},
   author = {Family Name, N},
   keywords = {imported}
 }
 
 @article{bugreports_GreekStyleProblems,
-  title = {bugreports\_{{GreekStyleProblems}}},
+  title = {Bugreports\_{{GreekStyleProblems}}},
   author = {Καρυωτάκης, Κώστας},
   keywords = {imported}
 }
 
 @article{bugreports_parseName,
-  title = {bugreports\_{{parseName}}},
+  title = {Bugreports\_{{parseName}}},
   author = {van Happel, Eduard and von Hoppel, Gustav},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{bugreports_ProcessorHang1,
-  title = {bugreports\_{{ProcessorHang1}}},
+  title = {Bugreports\_{{ProcessorHang1}}},
   author = {Reynoso-Santos, R. and Soto-Pinto, L. and Tejeda-Cruz, C. and Williams-Linera, G.},
   keywords = {imported}
 }
 
 @article{bugreports_YearSuffixInHarvard1,
-  title = {bugreports\_{{YearSuffixInHarvard1}}},
+  title = {Bugreports\_{{YearSuffixInHarvard1}}},
   author = {{Africa News}},
   keywords = {imported}
 }
 
 @article{decorations_AndTermUnaffectedByNameDecorations,
-  title = {decorations\_{{AndTermUnaffectedByNameDecorations}}},
+  title = {Decorations\_{{AndTermUnaffectedByNameDecorations}}},
   author = {Doe, III, John and van Roe, Jane},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{disambiguate_CitationLabelInData,
-  title = {disambiguate\_{{CitationLabelInData}}},
+  title = {Disambiguate\_{{CitationLabelInData}}},
   author = {von Dipheria, Doug},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{disambiguate_FailWithYearSuffix,
-  title = {disambiguate\_{{FailWithYearSuffix}}},
+  title = {Disambiguate\_{{FailWithYearSuffix}}},
   author = {{Caritas Europa} and {JRS-Europe}},
   keywords = {imported}
 }
 
 @article{disambiguate_YearCollapseWithInstitution,
-  title = {disambiguate\_{{YearCollapseWithInstitution}}},
+  title = {Disambiguate\_{{YearCollapseWithInstitution}}},
   author = {Smith Co},
   keywords = {imported}
 }
 
 @article{display_SecondFieldAlignMigratePunctuation,
-  title = {display\_{{SecondFieldAlignMigratePunctuation}}},
+  title = {Display\_{{SecondFieldAlignMigratePunctuation}}},
   author = {Bennett, Jr., Frank G.},
   keywords = {imported}
 }
@@ -133,13 +133,13 @@
 }
 
 @article{group_ComplexNesting,
-  title = {group\_{{ComplexNesting}}},
+  title = {Group\_{{ComplexNesting}}},
   author = {Doe Inc.},
   keywords = {imported}
 }
 
 @article{integration_DuplicateItem,
-  title = {integration\_{{DuplicateItem}}},
+  title = {Integration\_{{DuplicateItem}}},
   author = {la Berge, S. P},
   options = {useprefix=true},
   keywords = {imported}
@@ -155,203 +155,203 @@
 }
 
 @article{magic_CapitalizeFirstOccurringNameParticle,
-  title = {magic\_{{CapitalizeFirstOccurringNameParticle}}},
+  title = {Magic\_{{CapitalizeFirstOccurringNameParticle}}},
   author = {de Simone, Samuel},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{magic_NameParticle,
-  title = {magic\_{{NameParticle}}},
+  title = {Magic\_{{NameParticle}}},
   author = {von Doe, John},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{magic_SuppressDuplicateVariableRendering,
-  title = {magic\_{{SuppressDuplicateVariableRendering}}},
+  title = {Magic\_{{SuppressDuplicateVariableRendering}}},
   author = {{Blob}},
   keywords = {imported}
 }
 
 @article{name_ArticularNameAsSortOrder,
-  title = {name\_{{ArticularNameAsSortOrder}}},
+  title = {Name\_{{ArticularNameAsSortOrder}}},
   author = {Doe, III, James},
   keywords = {imported}
 }
 
 @article{name_ArticularShortFormCommaSuffix,
-  title = {name\_{{ArticularShortFormCommaSuffix}}},
+  title = {Name\_{{ArticularShortFormCommaSuffix}}},
   author = {Doe, Jr, James},
   keywords = {imported}
 }
 
 @article{name_ArticularWithComma,
-  title = {name\_{{ArticularWithComma}}},
+  title = {Name\_{{ArticularWithComma}}},
   author = {Doe, Jr., Jeffrey},
   keywords = {imported}
 }
 
 @article{name_Delimiter,
-  title = {name\_{{Delimiter}}},
+  title = {Name\_{{Delimiter}}},
   author = {Noakes Inc.},
   keywords = {imported}
 }
 
 @article{name_FormattingOfParticles,
-  title = {name\_{{FormattingOfParticles}}},
+  title = {Name\_{{FormattingOfParticles}}},
   author = {van der Meer, Gerard},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_HyphenatedNonDroppingParticle1,
-  title = {name\_{{HyphenatedNonDroppingParticle1}}},
+  title = {Name\_{{HyphenatedNonDroppingParticle1}}},
   author = {al- One, Alan},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_Institution,
-  title = {name\_{{Institution}}},
+  title = {Name\_{{Institution}}},
   author = {{Multi-National United}},
   keywords = {imported}
 }
 
 @article{name_InstitutionDecoration,
-  title = {name\_{{InstitutionDecoration}}},
+  title = {Name\_{{InstitutionDecoration}}},
   author = {{São Paulo (Estado)}},
   keywords = {imported}
 }
 
 @article{name_MixedFormatsInitialSortOrderAllWithDecorationsEtAl,
-  title = {name\_{{MixedFormatsInitialSortOrderAllWithDecorationsEtAl}}},
+  title = {Name\_{{MixedFormatsInitialSortOrderAllWithDecorationsEtAl}}},
   author = {van Winkle, Rip and Thucydides, III, Carl},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_MultipleLiteral,
-  title = {name\_{{MultipleLiteral}}},
+  title = {Name\_{{MultipleLiteral}}},
   author = {{Alfred Benzon Foundation} and {James Benson Foundation} and {John Candy Foundation}},
   keywords = {imported}
 }
 
 @article{name_namepartAffixes,
-  title = {name\_{{namepartAffixes}}},
+  title = {Name\_{{namepartAffixes}}},
   author = {de La Fontaine, III, Jean},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_ParsedDroppingParticleWithAffixes,
-  title = {name\_{{ParsedDroppingParticleWithAffixes}}},
+  title = {Name\_{{ParsedDroppingParticleWithAffixes}}},
   author = {de La Fontaine, Jean},
   keywords = {imported}
 }
 
 @article{name_ParsedNonDroppingParticleWithAffixes,
-  title = {name\_{{ParsedNonDroppingParticleWithAffixes}}},
+  title = {Name\_{{ParsedNonDroppingParticleWithAffixes}}},
   author = {de la Fontaine, Jean},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_ParsedNonDroppingParticleWithApostrophe,
-  title = {name\_{{ParsedNonDroppingParticleWithApostrophe}}},
+  title = {Name\_{{ParsedNonDroppingParticleWithApostrophe}}},
   author = {d' Aubignac, abbé d', François Hédelin},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_ParseNames,
-  title = {name\_{{ParseNames}}},
+  title = {Name\_{{ParseNames}}},
   author = {van der Vlist, Eric and van Gogh, Vincent},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_ParticleCaps1,
-  title = {name\_{{ParticleCaps1}}},
+  title = {Name\_{{ParticleCaps1}}},
   author = {van One, Onename and van Two, Twoname and van Three, Threename and Van Four, Fourname},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_ParticleCaps3,
-  title = {name\_{{ParticleCaps3}}},
+  title = {Name\_{{ParticleCaps3}}},
   author = {{Van Dyke}, Dick},
   keywords = {imported}
 }
 
 @article{name_ParticleFormatting,
-  title = {name\_{{ParticleFormatting}}},
+  title = {Name\_{{ParticleFormatting}}},
   author = {de la Doe, John},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_ParticlesDemoteNonDroppingNever,
-  title = {name\_{{ParticlesDemoteNonDroppingNever}}},
+  title = {Name\_{{ParticlesDemoteNonDroppingNever}}},
   author = {de Las Familyname, Givenname and del Familyname, Givenname and Di Familyname, Givenname and Da Familyname, Givenname and Do Familyname, Givenname and Des Familyname, Givenname and Lou Familyname, Givenname and Pietro Familyname, Givenname and de Familyname, Givenname and de La Familyname, Givenname and Le Familyname, Givenname and La Familyname, Givenname and L'Familyname, Givenname and Saint Familyname, Givenname and Sainte Familyname, Givenname and St. Familyname, Givenname and Ste. Familyname, Givenname and van Familyname, Givenname and van de Familyname, Givenname and van der Familyname, Givenname and van den Familyname, Givenname and vander Familyname, Givenname and v.d. Familyname, Givenname and vd Familyname, Givenname and van het Familyname, Givenname and ver Familyname, Givenname},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{name_WesternArticularLowercase,
-  title = {name\_{{WesternArticularLowercase}}},
+  title = {Name\_{{WesternArticularLowercase}}},
   author = {van Doe, Jacques},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{nameorder_Long,
-  title = {nameorder\_{{Long}}},
+  title = {Nameorder\_{{Long}}},
   author = {de la Martinière, III, Gérard},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{position_IbidWithSuffix,
-  title = {position\_{{IbidWithSuffix}}},
+  title = {Position\_{{IbidWithSuffix}}},
   author = {Al-Khatib Organization},
   keywords = {imported}
 }
 
 @article{sort_ChangeInNameSort,
-  title = {sort\_{{ChangeInNameSort}}},
+  title = {Sort\_{{ChangeInNameSort}}},
   author = {{De Quincey}, Alan},
   keywords = {imported}
 }
 
 @article{sort_ChicagoYearSuffix1,
-  title = {sort\_{{ChicagoYearSuffix1}}},
+  title = {Sort\_{{ChicagoYearSuffix1}}},
   author = {Beijing Zoo and {Beijing Zoo}},
   keywords = {imported}
 }
 
 @article{sort_FamilyOnly,
-  title = {sort\_{{FamilyOnly}}},
+  title = {Sort\_{{FamilyOnly}}},
   author = {ANZ Group},
   keywords = {imported}
 }
 
 @article{sort_LeadingApostropheOnNameParticle,
-  title = {sort\_{{LeadingApostropheOnNameParticle}}},
+  title = {Sort\_{{LeadingApostropheOnNameParticle}}},
   author = {'t Horvath, Peter A.C. and in 't Horvath, Peter A.D.},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{sort_NameParticleInNameSortFalse,
-  title = {sort\_{{NameParticleInNameSortFalse}}},
+  title = {Sort\_{{NameParticleInNameSortFalse}}},
   author = {di Noakes, John},
   options = {useprefix=true},
   keywords = {imported}
 }
 
 @article{sort_NameVariable,
-  title = {sort\_{{NameVariable}}},
+  title = {Sort\_{{NameVariable}}},
   author = {[F]linders, Jacob},
   keywords = {imported}
 }
