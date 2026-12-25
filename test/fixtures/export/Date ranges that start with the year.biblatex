@@ -1,0 +1,63 @@
+@article{caldwellClinicalTrialsChildren2004,
+  title = {Clinical Trials in Children},
+  author = {Caldwell, Patrina H Y and Murphy, Sharon B and Butow, Phyllis N and Craig, Jonathan C},
+  date = {2004-08-28/2004-09-03},
+  journaltitle = {Lancet (London, England)},
+  volume = {364},
+  number = {9436},
+  pages = {803--811},
+  issn = {0140-6736},
+  doi = {10.1016/S0140-6736(04)16942-0},
+  langid = {english}
+}
+
+@article{coarZoteroHarnessingPower2010,
+  title = {Zotero: Harnessing the Power of a Personal Bibliographic Manager},
+  author = {Coar, Jaekea T. and Sewell, Jeanne P.},
+  date = {2010-09/2010-10},
+  journaltitle = {Nurse Educator},
+  volume = {35},
+  number = {5},
+  pages = {205--207},
+  issn = {1538-9855},
+  doi = {10.1097/NNE.0b013e3181ed81e4},
+  langid = {english}
+}
+
+@article{kwonCustomizedReconstructionLower2024,
+  title = {Customized {{Reconstruction}} of {{Lower Eyelid Defects}}},
+  author = {Kwon, Hyeokjae and Song, Bokeun and Ha, Yooseok and Kim, Sunje and Oh, Sang-Ha and Seo, Young-Joon and Song, Seung Han},
+  date = {2024-01/2024-02},
+  journaltitle = {The Journal of Craniofacial Surgery},
+  volume = {35},
+  number = {1},
+  pages = {233--236},
+  issn = {1536-3732},
+  doi = {10.1097/SCS.0000000000009807},
+  langid = {english}
+}
+
+@article{petersonTakeTenNeedtoKnow2010,
+  title = {Take {{Ten}}: {{Need}}-to-{{Know Facts About Breast Cancer}}},
+  author = {Peterson, James A.},
+  date = {2010-01/2010-02},
+  journaltitle = {ACSM'S Health \& Fitness Journal},
+  volume = {14},
+  number = {1},
+  issn = {1091-5397},
+  doi = {10.1249/FIT.0b013e3181c6723d},
+  langid = {english}
+}
+
+@article{yusufEffectPotentiallyModifiable2004,
+  title = {Effect of Potentially Modifiable Risk Factors Associated with Myocardial Infarction in 52 Countries (the {{INTERHEART}} Study): Case-Control Study},
+  author = {Yusuf, Salim and Hawken, Steven and Ounpuu, Stephanie},
+  date = {2004-09-11/2004-09-17},
+  journaltitle = {Lancet (London, England)},
+  volume = {364},
+  number = {9438},
+  pages = {937--952},
+  issn = {0140-6736},
+  doi = {10.1016/S0140-6736(04)17018-9},
+  langid = {english}
+}
