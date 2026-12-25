@@ -1,0 +1,13 @@
+---
+references:
+- id: sphere
+  abstract: x $10^{-6}$ y <https://example.org/~a>
+  citation-key: sphere
+  title: Sphere $\mathbb{S}^{2}$
+  type: book
+- id: richtext
+  abstract: '*$a* and *b$*'
+  citation-key: richtext
+  title: Rich Text
+  type: book
+...

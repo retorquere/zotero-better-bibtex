@@ -1,0 +1,15 @@
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+collections: {}
+items:
+- itemID: 1
+  itemType: book
+  title: Sphere $\mathbb{S}^{2}$
+  citationKey: sphere
+  abstractNote: x $10^{-6}$ y <https://example.org/~a>
+- itemID: 2
+  itemType: book
+  title: Rich Text
+  citationKey: richtext
+  abstractNote: <em>$a</em> and <em>b$</em>
