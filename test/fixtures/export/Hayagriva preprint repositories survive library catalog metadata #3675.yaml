@@ -1,0 +1,45 @@
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+collections: {}
+items:
+- itemID: 1
+  itemType: preprint
+  citationKey: repoonly
+  title: Repository only
+  repository: SocArXiv
+  place: College Park
+  archiveID: '00123'
+  creators:
+  - creatorType: author
+    lastName: Jones
+    firstName: Alex
+- itemID: 2
+  itemType: preprint
+  citationKey: both
+  title: Repository and catalog
+  repository: SocArXiv
+  libraryCatalog: OSF Preprints
+  archiveID: abcde_v1
+  DOI: 10.31235/osf.io/abcde_v1
+  url: https://osf.io/preprints/socarxiv/abcde_v1/
+  accessDate: '2026-12-18'
+  date: '2026-12-17'
+  language: en
+  creators:
+  - creatorType: author
+    lastName: Jones
+    firstName: Alex
+  - creatorType: author
+    lastName: Smith
+    firstName: Dave
+- itemID: 3
+  itemType: preprint
+  citationKey: catalogonly
+  title: Catalog only
+  libraryCatalog: OSF Preprints
+  archiveID: local-19
+  creators:
+  - creatorType: author
+    lastName: Jones
+    firstName: Alex
