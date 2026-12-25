@@ -1,0 +1,36 @@
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  preferences:
+    citekeyFormat: auth.lower + shorttitle(3, 3) + year
+  options: {}
+collections: {}
+items:
+  - itemType: blogPost
+    title: More of the Most American Games of All Time
+    date: 2014-07-04 17:44
+    blogTitle: GameSpot
+    url: https://www.gamespot.com/articles/more-of-the-most-american-games-of-all-time/1100-6420916/
+    language: en-US
+    creators:
+      - firstName: Shaun
+        lastName: McInnis
+        creatorType: author
+    tags: []
+    notes: []
+    attachments: []
+    itemID: 1
+  - itemType: blogPost
+    title: Zotero 官方安卓测试版来了
+    date: 2023年12月26日 11:57
+    blogTitle: 学术废物收容所
+    websiteType: 微信公众号
+    url: https://mp.weixin.qq.com/s/NYENhzx7kF7OX_d4DTD4fA
+    language: zh-CN
+    creators:
+      - name: 学术废物收容所
+        creatorType: author
+    tags: []
+    notes: []
+    attachments: []
+    itemID: 2

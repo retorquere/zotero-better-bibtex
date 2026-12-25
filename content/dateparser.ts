@@ -322,7 +322,7 @@ const re = {
 
   withtime: /(?:(?:\s*|T)(?<hour>\d{2}):(?<minute>\d{2})(?::(?<seconds>\d{2}(?:[.]\d+)?)\s*(?:Z|((?<offsetH>[+-]\d{2})|[+-][A-Z]+):?(?<offsetM>\d{2})?)?)?)?(?<doubt>[~?]*)$/,
 
-  edtf: /^(?<year>\d+)[^\d]+(?<month>\d+)[^\d]+(?<day>\d+)[^\d]+(?<time>\d{2}:\d{2}:\d{2}(?:[.]\d+)?)(?<tz>.*?)/,
+  edtf: /^(?<year>\d{3,})[^\d]+(?<month>\d+)[^\d]+(?<day>\d+)[^\d]+(?<time>\d{2}:\d{2}(?::\d{2}(?:[.]\d+)?|$))(?<tz>.*?)/,
 }
 
 class DateParser {
