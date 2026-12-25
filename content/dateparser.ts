@@ -303,8 +303,14 @@ const re = {
   // #746: 22-26 June 2015, 29 June-1 July 2011
   d_M_d_M_y: new RegExp(`^(?<day1>\\d+)\\s*(?<month1>${Month.english})?(?:--|-|\u2013)\\s*(?<day2>\\d+)\\s+(?<month2>${Month.english})\\s+(?<year>\\d+)$`, 'ui'),
 
-  // July-October 1985
-  M_M_y: new RegExp(`^(?<month1>${Month.english})(?:--|-|\u2013)(?<month2>${Month.english})(?:--|-|\u2013|\\s+)(?<year>\\d+)$`, 'ui'),
+  // July-October 1985, September/October 2010
+  M_M_y: new RegExp(`^(?<month1>${Month.english})(?:--|-|\u2013|/)(?<month2>${Month.english})(?:--|-|\u2013|\\s+)(?<year>\\d+)$`, 'ui'),
+
+  // PubMed: 2004 Sep 11-17
+  y_M_d_d: new RegExp(`^(?<year>\\d{3,})\\s+(?<month>${Month.english})\\s+(?<day1>\\d{1,2})(?:--|-|\u2013)(?<day2>\\d{1,2})$`, 'ui'),
+
+  // PubMed: 2004 Aug 28-Sep 3, 2010 Sep-Oct, 2024 Jan-Feb 01, Ovid: 2010 January/February
+  y_M_d_M_d: new RegExp(`^(?<year>\\d{3,})\\s+(?<month1>${Month.english})(?:\\s+(?<day1>\\d{1,2}))?(?:--|-|\u2013|/)(?<month2>${Month.english})(?:\\s+(?<day2>\\d{1,2}))?$`, 'ui'),
 
   // https://github.com/retorquere/zotero-better-bibtex/issues/1112
   pubmed: /^(?<day>\d{1,2})\s+(?<month>\d{1,2})\s*,\s*(?<year>\d{4,})$/,
@@ -480,6 +486,29 @@ class DateParser {
         type: 'interval',
         from: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month1) }),
         to: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month2) }),
+      }
+    }
+
+    // PubMed: 2004 Sep 11-17
+    if (m = english.match(re.y_M_d_d)) {
+      const { year, month, day1, day2 } = m.groups!
+
+      return {
+        type: 'interval',
+        from: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month), day: parseInt(day1) }),
+        to: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month), day: parseInt(day2) }),
+      }
+    }
+
+    // PubMed: 2004 Aug 28-Sep 3, 2010 Sep-Oct. In 2024 Jan-Feb 01 the lone day is a placeholder
+    if (m = english.match(re.y_M_d_M_d)) {
+      const { year, month1, day1, month2, day2 } = m.groups!
+      const days = day1 && day2
+
+      return {
+        type: 'interval',
+        from: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month1), day: days ? parseInt(day1) : undefined }),
+        to: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month2), day: days ? parseInt(day2) : undefined }),
       }
     }
 
