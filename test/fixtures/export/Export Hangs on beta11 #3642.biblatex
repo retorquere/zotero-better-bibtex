@@ -62,7 +62,7 @@
 }
 
 @article{aharoniElongatedSingledomainFerromagnetic1988,
-  title = {Elongated Single‐domain Ferromagnetic Particles},
+  title = {Elongated Single‐Domain Ferromagnetic Particles},
   author = {Aharoni, Amikam},
   date = {1988-06-15},
   journaltitle = {Journal of Applied Physics},
@@ -719,7 +719,7 @@
 }
 
 @online{BilateralMeanSkimage,
-  title = {Bilateral Mean — Skimage v0.8.0 Docs},
+  title = {Bilateral Mean — Skimage V0.8.0 Docs},
   url = {https://scikit-image.org/docs/0.8.0/auto_examples/plot_16bitbilateral.html},
   urldate = {2022-02-03}
 }
@@ -1208,7 +1208,7 @@
 }
 
 @article{careySmartSurfaceEntropic1996,
-  title = {A {{Smart Surface}}:\, {{Entropic Control}} of {{Composition}} at a {{Polymer}}/{{Water Interface}}},
+  title = {A {{Smart Surface}}:  {{Entropic Control}} of {{Composition}} at a {{Polymer}}/{{Water Interface}}},
   shorttitle = {A {{Smart Surface}}},
   author = {Carey, Deborah H. and Ferguson, Gregory S.},
   date = {1996-01-01},
@@ -1677,7 +1677,7 @@
 }
 
 @article{corteseSuperhydrophobicityDueHierarchical2008,
-  title = {Superhydrophobicity Due to the Hierarchical Scale Roughness of {{PDMS}} Surfaces},
+  title = {Superhydrophobicity due to the Hierarchical Scale Roughness of {{PDMS}} Surfaces},
   author = {Cortese, Barbara and D'Amone, Stefania and Manca, Michele and Viola, Ilenia and Cingolani, Roberto and Gigli, Giuseppe},
   date = {2008-01-01T00:00:00},
   journaltitle = {Langmuir},
@@ -2062,7 +2062,7 @@
 }
 
 @standard{DINISO5271,
-  title = {{{DIN	EN	ISO}}	527-1:2012-06, {{Kunststoffe	Bestimmung}}	der	{{Zugeigenschaften	Teil}}	1:	{{Allgemeine	Grundsätze}}	({{ISO}}	527-1:2019); {{Deutsche	Fassung	EN	ISO}}	527-1:2019}
+  title = {{{DIN	EN	ISO}}	527-1:2012-06, {{Kunststoffe	Bestimmung}}	Der	{{Zugeigenschaften	Teil}}	1:	{{Allgemeine	Grundsätze}}	({{ISO}}	527-1:2019); {{Deutsche	Fassung	EN	ISO}}	527-1:2019}
 }
 
 @standard{DINISO5272,
@@ -2082,7 +2082,7 @@
 }
 
 @standard{DINISO5275,
-  title = {{{DIN	EN	ISO}}	527-5:2012-06, {{Kunststoffe	Bestimmung}}	der	{{Zugeigenschaften	Teil}}	5:	{{Prüfbedingungen}}	für	unidirektional	faserverstärkte	 {{Kunststoffverbundwerkstoffe}}	({{ISO}}	527-5:2021); {{Deutsche	Fassung	EN	ISO}}	527-5:2021}
+  title = {{{DIN	EN	ISO}}	527-5:2012-06, {{Kunststoffe	Bestimmung}}	Der	{{Zugeigenschaften	Teil}}	5:	{{Prüfbedingungen}}	Für	Unidirektional	Faserverstärkte	 {{Kunststoffverbundwerkstoffe}}	({{ISO}}	527-5:2021); {{Deutsche	Fassung	EN	ISO}}	527-5:2021}
 }
 
 @article{dominikbrandlUntersuchungenOberflachenmusterMagnetoaktiven,
@@ -2516,7 +2516,7 @@
 }
 
 @article{fengPetalEffectSuperhydrophobic2008,
-  title = {Petal {{Effect}}:\, {{A Superhydrophobic State}} with {{High Adhesive Force}}},
+  title = {Petal {{Effect}}:  {{A Superhydrophobic State}} with {{High Adhesive Force}}},
   shorttitle = {Petal {{Effect}}},
   author = {Feng, Lin and Zhang, Yanan and Xi, Jinming and Zhu, Ying and Wang, Nü and Xia, Fan and Jiang, Lei},
   date = {2008-04-01},
@@ -2634,7 +2634,7 @@
 }
 
 @online{foundationBlenderFreeOpen,
-  title = {Blender - {{The Free}} and {{Open Source 3D Creation Software}} — Blender.Org},
+  title = {Blender - {{The Free}} and {{Open Source 3D Creation Software}} — blender.org},
   author = {Foundation, Blender},
   url = {https://www.blender.org/},
   urldate = {2026-10-19},
@@ -3302,7 +3302,7 @@
 }
 
 @misc{HarvardApparatusMicroliter,
-  title = {Harvard {{Apparatus Microliter Syringe Pump Manual}}.Pdf}
+  title = {Harvard {{Apparatus Microliter Syringe Pump Manual}}.pdf}
 }
 
 @inproceedings{hatzfeldReconfigurableHapticJoystick2016,
@@ -3838,7 +3838,7 @@
 }
 
 @article{jianguowangguopingmaochristopherk.oberandedwardj.kramerLiquidCrystallineSemifluorinated,
-  title = {Liquid {{Crystalline}}, {{Semifluorinated Side Group Block Copolymers}} with {{Stable Low Energy Surfaces}}:\, {{Synthesis}}, {{Liquid Crystalline Structure}}, and {{Critical Surface Tension}}},
+  title = {Liquid {{Crystalline}}, {{Semifluorinated Side Group Block Copolymers}} with {{Stable Low Energy Surfaces}}:  {{Synthesis}}, {{Liquid Crystalline Structure}}, and {{Critical Surface Tension}}},
   author = {Jianguo Wang, Guoping Mao, Christopher K. Ober, {and} Edward J. Kramer},
   pagetotal = {9}
 }
@@ -4450,7 +4450,7 @@
 }
 
 @software{krieglDroplet_fit2022,
-  title = {Droplet\_fit},
+  title = {Droplet\_Fit},
   author = {Kriegl, Raphael},
   date = {2022-12-14},
   doi = {10.5281/zenodo.7464097},
@@ -4492,7 +4492,7 @@
 }
 
 @software{krieglSessile_droplet_fitting2022,
-  title = {Sessile\_droplet\_fitting},
+  title = {Sessile\_Droplet\_Fitting},
   author = {Kriegl, Raphael},
   date = {2022-12-20T14:04:44Z},
   doi = {10.5281/zenodo.7464097},
@@ -5429,7 +5429,7 @@
 }
 
 @article{marmurWettingHydrophobicRough2003,
-  title = {Wetting on {{Hydrophobic Rough Surfaces}}:\, {{To Be Heterogeneous}} or {{Not To Be}}?},
+  title = {Wetting on {{Hydrophobic Rough Surfaces}}:  {{To Be Heterogeneous}} or {{Not To Be}}?},
   shorttitle = {Wetting on {{Hydrophobic Rough Surfaces}}},
   author = {Marmur, Abraham},
   date = {2003-09-01},
@@ -6448,7 +6448,7 @@
 }
 
 @online{PlotlyPlotlypyInteractive,
-  title = {Plotly/Plotly.Py: {{The}} Interactive Graphing Library for {{Python}} :Sparkles:},
+  title = {Plotly/plotly.py: {{The}} Interactive Graphing Library for {{Python}} :Sparkles:},
   url = {https://github.com/plotly/plotly.py},
   urldate = {2026-10-19}
 }
@@ -6782,7 +6782,7 @@
 }
 
 @article{royDropletsSoftSurfaces2020,
-  title = {Droplets on {{Soft Surfaces Exhibit}} a {{Reluctance}} to {{Coalesce}} Due to an {{Intervening Wetting Ridge}}},
+  title = {Droplets on {{Soft Surfaces Exhibit}} a {{Reluctance}} to {{Coalesce}} due to an {{Intervening Wetting Ridge}}},
   author = {Roy, Rishav and Seiler, Robert L. and Weibel, Justin A. and Garimella, Suresh V.},
   date = {2020},
   journaltitle = {Advanced Materials Interfaces},
@@ -7018,7 +7018,7 @@
 }
 
 @software{ScikitimageV0220EllipseModel,
-  title = {Scikit-Image v0.22.0 {{EllipseModel}}},
+  title = {Scikit-Image V0.22.0 {{EllipseModel}}},
   url = {https://github.com/scikit-image/scikit-image/blob/441fe68b95a86d4ae2a351311a0c39a4232b6521/skimage/measure/fit.py#L380},
   urldate = {2026-09-25}
 }
@@ -7076,7 +7076,7 @@
 }
 
 @online{Sessile_droplet_fittingCITATIONcffMain,
-  title = {Sessile\_droplet\_fitting/{{CITATION}}.Cff at Main · Rk-Exxec/Sessile\_droplet\_fitting},
+  title = {Sessile\_Droplet\_Fitting/{{CITATION}}.cff at Main · Rk-Exxec/Sessile\_Droplet\_Fitting},
   url = {https://github.com/rk-exxec/sessile_droplet_fitting},
   urldate = {2022-12-20},
   langid = {english},
