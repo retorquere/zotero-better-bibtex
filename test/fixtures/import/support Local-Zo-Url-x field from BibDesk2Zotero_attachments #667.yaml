@@ -1,9 +1,8 @@
+---
+collections: {}
 config:
   id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
   label: BetterBibTeX JSON
-  preferences:
-    citekeyFormat: auth + year
-    fillKeyAfter: 1
   options:
     Items: true
     Normalize: true
@@ -13,49 +12,47 @@ config:
     exportNotes: true
     keepUpdated: false
     worker: true
-version:
-  zotero: 10.0.6
-  bbt: 9.0.71.emile.kiku.local
-collections: {}
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
 items:
-  -
-    key: Q3PY4HE4
-    version: 0
-    itemType: report
-    place: Brussels, Belgium
-    date: '2007'
-    extra: "tex.class: States & Markets 2009, Diss Tax & Democracy 2010ff\ntex.date-modified: 2014-06-14 15:13:01 +0000"
-    title: Are developing countries deterred from using the WTO dispute settlement system? - Participation of developing countries in the DSM in the years 1995-2005
+  - attachments:
+      - dateAdded: "2026-12-27T15:37:07Z"
+        dateModified: "2026-12-27T15:37:08Z"
+        itemType: attachment
+        path: /Users/emile/.BBTTEST/zotero/storage/TX7FGUZA/1.pdf
+        relations: {}
+        tags: []
+        title: "1"
+        uri: "http://zotero.org/users/8230813/items/TX7FGUZA"
+    autoJournalAbbreviation: ""
     citationKey: Abbott-2007-aa
     creators:
-      -
+      - creatorType: author
         firstName: Roderick
         lastName: Abbott
-        creatorType: author
-    tags:
-      -
-        tag: Finance
-      -
-        tag: Markets
-      -
-        tag: Political Economy
-    relations: {}
-    dateAdded: 2026-10-14T12:55:20Z
-    dateModified: 2026-10-14T12:55:20Z
-    uri: http://zotero.org/users/8230813/items/Q3PY4HE4
-    itemID: 220
-    attachments:
-      -
-        itemType: attachment
-        title: '1'
-        tags: []
-        relations: {}
-        dateAdded: 2026-10-14T12:55:20Z
-        dateModified: 2026-10-14T12:55:20Z
-        uri: http://zotero.org/users/8230813/items/ART88JN8
-        path: /Users/emile/.BBTTEST/zotero/storage/ART88JN8/1.pdf
-    notes: []
-    autoJournalAbbreviation: ''
-    itemKey: Q3PY4HE4
+    date: "2007"
+    dateAdded: "2026-12-27T15:37:07Z"
+    dateModified: "2026-12-27T15:37:07Z"
+    extra: |-
+      tex.class: States & Markets 2009, Diss Tax & Democracy 2010ff
+      tex.date-modified: 2014-06-14 15:13:01 +0000
+    itemID: 135
+    itemKey: KAZPKSD8
+    itemType: report
+    key: KAZPKSD8
     libraryID: 1
+    notes: []
+    place: "Brussels, Belgium"
     publisher: European Center for International Political Economy
+    relations: {}
+    tags:
+      - tag: Finance
+      - tag: Markets
+      - tag: Political Economy
+    title: Are developing countries deterred from using the WTO dispute settlement system? - participation of developing countries in the DSM in the years 1995-2005
+    uri: "http://zotero.org/users/8230813/items/KAZPKSD8"
+    version: 0
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

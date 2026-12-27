@@ -14,3 +14,7 @@
 }
 % == BibLaTeX quality report for jonesEndangeredAfricanLanguages2020:
 % ? Title looks like it was stored in title-case in Zotero
+
+
+% The following packages could be loaded to get more precise latex output:
+% * tipa

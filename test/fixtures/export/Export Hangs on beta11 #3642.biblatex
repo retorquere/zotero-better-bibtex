@@ -167,7 +167,7 @@
 }
 
 @software{almarkleinImageioImageioV23812026,
-  title = {Imageio/Imageio: V2.38.1},
+  title = {Imageio/Imageio: v2.38.1},
   shorttitle = {Imageio/Imageio},
   author = {Almar Klein and Sebastian Wallkötter and West Rynes and family=user, prefix=actions-, useprefix=true and Paul Müller and Juan Nunez-Iglesias and Mark Harfouche and Pandede and Lukas Schrangl and Dennis and Antony Lee and Matt McCormick and Ariel Ladegaard and Arash Rai and OrganicIrradiation and Hugo van Kemenade and Tim D. Smith and Ghislain Vaillant and {jackwalker64} and Joel Nises and Miloš Komarčević and {rreilink} and Chris Barnes and Zulko and Thomas Tempelmann and Po-Chuan Hsieh and Niklas Rosenstein and Michał Górny and {scivision}},
   date = {2026-10-08},
@@ -460,7 +460,7 @@
 }
 
 @misc{BASF_CarbonylIronPowder,
-  title = {{{BASF}}\_{{Carbonyl Iron Powder}} - {{Product Portfolio}} 2021.Pdf}
+  title = {{{BASF}}\_{{Carbonyl Iron Powder}} - {{Product Portfolio}} 2021.pdf}
 }
 
 @online{basfCarbonylIronPowder,
@@ -598,7 +598,7 @@
 }
 
 @article{berdichevskyUVOzoneModification2004,
-  title = {{{UV}}/Ozone Modification of Poly(Dimethylsiloxane) Microfluidic Channels},
+  title = {{{UV}}/Ozone Modification of Poly(dimethylsiloxane) Microfluidic Channels},
   author = {Berdichevsky, Yevgeny and Guttman, Andras and Lo, Yu-Hwa},
   date = {2004-02-01},
   journaltitle = {SENSORS AND ACTUATORS B-CHEMICAL},
@@ -650,7 +650,7 @@
 }
 
 @article{bhushanBiomimeticsLessonsNature2009,
-  title = {Biomimetics: Lessons from Nature–an Overview},
+  title = {Biomimetics: Lessons from Nature–An Overview},
   shorttitle = {Biomimetics},
   author = {Bhushan, Bharat},
   date = {2009-04-28},
@@ -719,7 +719,7 @@
 }
 
 @online{BilateralMeanSkimage,
-  title = {Bilateral Mean — Skimage V0.8.0 Docs},
+  title = {Bilateral Mean — Skimage v0.8.0 Docs},
   url = {https://scikit-image.org/docs/0.8.0/auto_examples/plot_16bitbilateral.html},
   urldate = {2022-02-03}
 }
@@ -983,7 +983,7 @@
 }
 
 @article{bouteauContributionComprehensionContact2010,
-  title = {Contribution toward Comprehension of Contact Angle Values on Single Polydimethylsiloxane and Poly(Ethylene Oxide) Polymer Networks},
+  title = {Contribution toward Comprehension of Contact Angle Values on Single Polydimethylsiloxane and Poly(ethylene Oxide) Polymer Networks},
   author = {Bouteau, Murielle and Cantin, Sophie and Fichet, Odile and Perrot, Françoise and Teyssié, Dominique},
   date = {2010-01-01T00:00:00},
   journaltitle = {Langmuir : the ACS journal of surfaces and colloids},
@@ -1585,7 +1585,7 @@
 }
 
 @software{christophgohlkeCgohlkeTifffileV202610152026,
-  title = {Cgohlke/Tifffile: V2026.10.15},
+  title = {Cgohlke/Tifffile: v2026.10.15},
   shorttitle = {Cgohlke/Tifffile},
   author = {Christoph Gohlke},
   date = {2026-10-16},
@@ -2615,7 +2615,7 @@
   volume = {21},
   pages = {253-257 vol.1},
   doi = {10.1109/ICPR.1996.546029},
-  eventtitle = {Pattern {{Analysis}} and {{Machine Intelligence}}, {{IEEE Transactions}} On},
+  eventtitle = {Pattern {{Analysis}} and {{Machine Intelligence}}, {{IEEE Transactions}} on},
   isbn = {978-0-8186-7282-8}
 }
 
@@ -4191,7 +4191,7 @@
 }
 
 @article{kimShapeDeformedMushroomlikeReentrant2021,
-  title = {Shape-{{Deformed Mushroom}}-like {{Reentrant Structures}} for {{Robust Liquid-Repellent Surfaces}}},
+  title = {Shape-{{Deformed Mushroom}}-Like {{Reentrant Structures}} for {{Robust Liquid-Repellent Surfaces}}},
   author = {Kim, Do Hyeog and Kim, Seok and Park, Seo Rim and Fang, Nicholas X. and Cho, Young Tae},
   date = {2021-07-21},
   journaltitle = {ACS Applied Materials \& Interfaces},
@@ -4450,7 +4450,7 @@
 }
 
 @software{krieglDroplet_fit2022,
-  title = {Droplet\_Fit},
+  title = {Droplet\_fit},
   author = {Kriegl, Raphael},
   date = {2022-12-14},
   doi = {10.5281/zenodo.7464097},
@@ -4492,7 +4492,7 @@
 }
 
 @software{krieglSessile_droplet_fitting2022,
-  title = {Sessile\_Droplet\_Fitting},
+  title = {Sessile\_droplet\_fitting},
   author = {Kriegl, Raphael},
   date = {2022-12-20T14:04:44Z},
   doi = {10.5281/zenodo.7464097},
@@ -4691,7 +4691,7 @@
 }
 
 @article{leeSolventCompatibilityPolydimethylsiloxanebased2003,
-  title = {Solvent Compatibility of Poly(Dimethylsiloxane)-Based Microfluidic Devices},
+  title = {Solvent Compatibility of Poly(dimethylsiloxane)-Based Microfluidic Devices},
   author = {Lee, Jessamine Ng and Park, Cheolmin and Whitesides, George M.},
   date = {2003-01-01T00:00:00},
   journaltitle = {Analytical chemistry},
@@ -4974,7 +4974,7 @@
 }
 
 @article{liStudySlidingFriction2021,
-  title = {Study on Sliding Friction Characteristics of Magnetorheological Elastomer—Copper Pair Affected by Magnetic-Controlled Surface Roughness and Elastic Modulus},
+  title = {Study on Sliding Friction Characteristics of Magnetorheological Elastomer-Copper Pair Affected by Magnetic-Controlled Surface Roughness and Elastic Modulus},
   author = {Li, Rui and Wang, Di and Li, Xinyan and Liao, Changrong and Yang, Ping-an and Ruan, Haibo and Shou, Mengjie and Luo, Jiufei and Wang, Xiaojie},
   date = {2021-12},
   journaltitle = {Smart Materials and Structures},
@@ -5028,7 +5028,7 @@
 }
 
 @article{liuMechanicalHandlikeFunctional2022,
-  title = {A Mechanical Hand-like Functional Surface Capable of Efficiently Grasping and Non-Destructively Releasing Droplets},
+  title = {A Mechanical Hand-Like Functional Surface Capable of Efficiently Grasping and Non-Destructively Releasing Droplets},
   author = {Liu, Ming and Li, Chenghao and Peng, Zhilong and Yao, Yin and Chen, Shaohua},
   date = {2022-02},
   journaltitle = {Chemical Engineering Journal},
@@ -5834,7 +5834,7 @@
 }
 
 @article{multanenPlasmaTreatmentSilicone2018,
-  title = {Plasma Treatment of Silicone Oil- Infused Surfaces Switches Impact of Water Droplets from Bouncing to Tanner-like Spreading},
+  title = {Plasma Treatment of Silicone Oil- Infused Surfaces Switches Impact of Water Droplets from Bouncing to Tanner-Like Spreading},
   author = {Multanen, Victor and Whyman, Gene and Shulzinger, Evgeny and Valtsifer, Viktor and Bormashenko, Edward},
   date = {2018-02-05},
   journaltitle = {Colloids and Surfaces A: Physicochemical and Engineering Aspects},
@@ -6448,7 +6448,7 @@
 }
 
 @online{PlotlyPlotlypyInteractive,
-  title = {Plotly/plotly.py: {{The}} Interactive Graphing Library for {{Python}} :Sparkles:},
+  title = {Plotly/plotly.py: {{The}} Interactive Graphing Library for {{Python}} :sparkles:},
   url = {https://github.com/plotly/plotly.py},
   urldate = {2026-10-19}
 }
@@ -7018,7 +7018,7 @@
 }
 
 @software{ScikitimageV0220EllipseModel,
-  title = {Scikit-Image V0.22.0 {{EllipseModel}}},
+  title = {Scikit-Image v0.22.0 {{EllipseModel}}},
   url = {https://github.com/scikit-image/scikit-image/blob/441fe68b95a86d4ae2a351311a0c39a4232b6521/skimage/measure/fit.py#L380},
   urldate = {2026-09-25}
 }
@@ -7076,7 +7076,7 @@
 }
 
 @online{Sessile_droplet_fittingCITATIONcffMain,
-  title = {Sessile\_Droplet\_Fitting/{{CITATION}}.cff at Main · Rk-Exxec/Sessile\_Droplet\_Fitting},
+  title = {Sessile\_droplet\_fitting/{{CITATION}}.cff at Main · Rk-Exxec/Sessile\_droplet\_fitting},
   url = {https://github.com/rk-exxec/sessile_droplet_fitting},
   urldate = {2022-12-20},
   langid = {english},
@@ -7257,7 +7257,7 @@
 }
 
 @article{shiSpontaneousAdsorptionInducedSalvinialike2021,
-  title = {Spontaneous {{Adsorption-Induced Salvinia}}-like {{Micropillars}} with {{High Adhesion}}},
+  title = {Spontaneous {{Adsorption-Induced Salvinia}}-Like {{Micropillars}} with {{High Adhesion}}},
   author = {Shi, Zhen and Zhang, Zejun and Huang, Wei and Zeng, Hang and Mandić, Vilko and Hu, Xin and Zhao, Lizhong and Zhang, Xuefeng},
   date = {2021-06-08},
   journaltitle = {Langmuir},
@@ -8309,7 +8309,7 @@
 }
 
 @article{wangDynamicMagneticResponsive2015,
-  title = {Dynamic {{Magnetic Responsive Wall Array}} with {{Droplet Shedding}}-off {{Properties}}},
+  title = {Dynamic {{Magnetic Responsive Wall Array}} with {{Droplet Shedding}}-Off {{Properties}}},
   author = {Wang, Lei and Zhang, Miaoxin and Shi, Weiwei and Hou, Yongping and Liu, Chengcheng and Feng, Shile and Guo, Zhenyu and Zheng, Yongmei},
   date = {2015-06-10},
   journaltitle = {Scientific Reports},
