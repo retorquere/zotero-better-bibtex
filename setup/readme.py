@@ -36,9 +36,9 @@ for line in readme.split('\n'):
   line = re.sub(r'\(https:\/\/(retorquere\.github\.io|retorque\.re)\/zotero-better-bibtex(\/.*?)\/?\)', "({{< ref \"\\2\" >}})", line)
   appendto.append(line)
 
-with open('site/content/_index.md', 'w') as f:
+with open('site/docs-source/index.md', 'w') as f:
   print("\n".join(page), file=f)
-with open('site/content/sponsoring.md', 'w') as f:
+with open('site/docs-source/sponsoring.md', 'w') as f:
   print("\n".join(sponsoring), file=f)
 
 with open('CHANGELOG.md') as f:
@@ -52,5 +52,5 @@ weight: 500
 {warning}
 {page}
 """
-with open('site/content/changelog.md', 'w') as f:
+with open('site/docs-source/changelog.md', 'w') as f:
   print(page, file=f)

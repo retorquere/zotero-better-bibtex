@@ -4,6 +4,10 @@ title: Changelog
 weight: 500
 ---
 <!-- WARNING: GENERATED FROM https://github.com/retorquere/zotero-better-bibtex/blob/master/CHANGELOG.md. EDITS WILL BE OVERWRITTEN -->
+## v9.0.81
+
+- Exported BibTeX titles now retain proper title case, preserving capitalized words such as “No”, “Pet”, “Pathology”, “Spotlight”, “Sensory‑Specific”, “Preattentive”, “Effective”, “Prepare”, “Evaluative”, “Thought”, “Generic”, and others, correcting previous automatic lower‑casing of these words during export.
+
 ## v9.0.80
 
 - BibLaTeX export now uses updated shortjournal abbreviations for many journals, correcting series names such as changing “J. Phys. Math. Gen.” to “J. Phys. A Math. Gen.” and adjusting other shortjournal strings to their current standard forms.

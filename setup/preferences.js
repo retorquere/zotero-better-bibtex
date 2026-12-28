@@ -323,7 +323,8 @@ The Better BibTeX hidden preferences are preceded by “extensions.zotero.transl
     }
 
     for (const page of glob.sync(path.join(dir, '*.md'))) {
-      const slug = path.basename(page, '.md')
+      const filename = path.basename(page, '.md')
+      const slug = filename === 'index' && this.pages._index ? '_index' : filename
       if (!this.pages[slug]) error('no page data for', path.basename(page))
       this.pages[slug].path = page
       this.pages[slug].matter = frontmatter(fs.readFileSync(page, 'utf-8'))
@@ -501,7 +502,7 @@ pug.renderFile('content/Preferences.pug', {
     preCodeGen(ast, _options) { // eslint-disable-line prefer-arrow/prefer-arrow-functions
       const docs = walk(Docs, ast, true)
 
-      docs.savePages('site/content/preferences')
+      docs.savePages('site/docs-source/preferences')
       docs.saveDefaults('build/defaults/preferences/defaults.js')
       docs.saveDefaults('build/prefs.js')
       docs.saveTypescript()

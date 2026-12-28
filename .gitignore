@@ -48,6 +48,8 @@ test/fixtures/profile/zotero/zotero/zotero-12k.sqlite
 test/fixtures/loaded.json
 test/db
 site/public
+site/.astro
+site/src/content/docs
 logs
 pandoc/docx
 pandoc/*.docx

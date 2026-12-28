@@ -238,7 +238,7 @@ jobs:
             const base = previous ? git('rev-parse', '--verify', `refs/tags/${previous}^{commit}`).trim()
               : execFileSync('git', ['hash-object', '-t', 'tree', '--stdin'], { input: '', encoding: 'utf8' }).trim();
             const range = previous ? `${base}..${current}` : current;
-            const paths = ['.', ':!CHANGELOG.md', ':!site/content/changelog.md', ':!package-lock.json', ':!yarn.lock', ':!pnpm-lock.yaml'];
+            const paths = ['.', ':!CHANGELOG.md', ':!site/src/content/docs/changelog.md', ':!package-lock.json', ':!yarn.lock', ':!pnpm-lock.yaml'];
             const boundedGit = (limit, ...args) => new Promise((resolve, reject) => {
               const child = spawn('git', args, { stdio: ['ignore', 'pipe', 'inherit'] });
               let text = '';
@@ -439,19 +439,6 @@ jobs:
         node-version: 26.x
     - name: install node packages
       run: npm install --no-audit --no-package-lock && npm ls
-    - name: Install Latest Hugo
-      run: |
-        python3 -c '
-        import urllib.request, json
-        with urllib.request.urlopen("https://api.github.com/repos/gohugoio/hugo/releases/latest") as r:
-          assets = json.loads(r.read())["assets"]
-        target = next(a["browser_download_url"] for a in assets if all(x in a["name"] for x in ["hugo_extended", "linux-amd64", ".tar.gz"]))
-        print(f"Downloading {target}...")
-        urllib.request.urlretrieve(target, "hugo.tar.gz")
-        '
-        tar -xzf hugo.tar.gz hugo
-        sudo mv hugo /usr/local/bin/
-        hugo version
     - name: prepare docs for deploy
       run: npm run docs:deploy
     - name: deploy site

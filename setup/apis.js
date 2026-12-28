@@ -786,7 +786,8 @@ function compile(method) {
       api[method] = compile(declaration)
     }
   }
-  fs.writeFileSync('site/layouts/shortcodes/json-rpc.md', page.sort().join('\n'))
+  fs.mkdirSync('build/docs', { recursive: true })
+  fs.writeFileSync('build/docs/json-rpc.md', page.sort().join('\n'))
   const js = [
     '/* eslint-disable quote-props, comma-dangle */',
     `export const methods = ${stringify(api)}`,

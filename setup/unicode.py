@@ -20,13 +20,13 @@ def maketable(pkg):
     table += "| " + (" | ".join(row)) + " |\n"
   return table
 
-with open("site/content/exporting/unicode.md") as f:
+with open("site/docs-source/exporting/unicode.md") as f:
   page = f.readlines()
   page = page[:next((i for i, x in enumerate(page) if '<!--' in x), None) + 1]
   page = ''.join(page)
   for pkg in unicode['package'].keys():
     page += maketable(pkg)
 
-with open("site/content/exporting/unicode.md", 'w') as f:
+with open("site/docs-source/exporting/unicode.md", 'w') as f:
   print(page, file=f)
 
