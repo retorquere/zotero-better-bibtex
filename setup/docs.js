@@ -99,6 +99,10 @@ function htmlTable(rows) {
   return `<table>\n<tbody>\n${rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('\n')}\n</tbody>\n</table>`
 }
 
+function htmlList(rows) {
+  return `<ul class="citekey-fields">\n${rows.flat().map(field => `<li>${field}</li>`).join('\n')}\n</ul>`
+}
+
 function formatters(name) {
   return JSON.parse(fs.readFileSync(`site/data/citekeyformatters/${name}.json`, 'utf8'))
     .map(entry => `<h3>${entry.summary}</h3><p>${entry.description}</p>${entry.parameters}`)
@@ -114,7 +118,7 @@ function expandShortcodes(content, file) {
     [/\{\{<\s*citekey-formatters\/functions\s*>\}\}/g, formatters('functions')],
     [/\{\{<\s*citekey-formatters\/filters\s*>\}\}/g, formatters('filters')],
     [/\{\{<\s*citekey-formatters\/fields\s*>\}\}/g,
-      htmlTable(JSON.parse(fs.readFileSync('site/data/citekeyformatters/fields.json', 'utf8')))],
+      htmlList(JSON.parse(fs.readFileSync('site/data/citekeyformatters/fields.json', 'utf8')))],
     [/\{\{<\s*postscript\/fields\s*>\}\}/g,
       htmlTable(JSON.parse(fs.readFileSync('site/data/postscript/fields.json', 'utf8')))],
     [/\{\{<\s*postscript\/itemtypes\s*>\}\}/g,

@@ -1,0 +1,26 @@
+ul.citekey-fields {
+  columns: 4;
+  column-gap: 2rem;
+  column-rule: 1px solid rgba(127, 127, 127, 0.35);
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+
+ul.citekey-fields li {
+  break-inside: avoid;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.2);
+  padding: 0.3rem 0.5rem;
+}
+
+@media (max-width: 70rem) {
+  ul.citekey-fields { columns: 3; }
+}
+
+@media (max-width: 52rem) {
+  ul.citekey-fields { columns: 2; }
+}
+
+@media (max-width: 34rem) {
+  ul.citekey-fields { columns: 1; }
+}

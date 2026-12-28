@@ -20,6 +20,7 @@ export default defineConfig({
     starlight({
       title: 'Better BibTeX for Zotero',
       favicon: '/better-bibtex.ico',
+      customCss: ['./src/styles/citekey-fields.css'],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/retorquere/zotero-better-bibtex' },
       ],
