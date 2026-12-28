@@ -726,7 +726,7 @@ function compile(method) {
 
     if (name !== '$field') {
       doc[section].push({
-        summary: `<b>${section === '_' ? '.' : ''}${escapeHTML(name.substring(1))}</b>${escapeHTML(printParameters(declaration))}`,
+        summary: `<b>${section === '_' ? '.' : ''}${escapeHTML(name.substring(1))}</b>${declaration.parameters.length ? `(${declaration.parameters.map(p => escapeHTML(p.name) + (p.isRest ? '...' : '')).join(', ')})` : ''}`,
         description: declaration.doc ? Markdown.render(declaration.doc) : '',
         parameters: declaration.parameters.length
           ? `<div class="citekey-parameters">${

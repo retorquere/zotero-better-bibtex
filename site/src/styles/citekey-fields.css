@@ -26,89 +26,100 @@ ul.citekey-fields li {
 }
 
 .sl-markdown-content .citekey-function {
-  margin: 2rem 0 2.5rem;
-  padding: 1.25rem clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid var(--sl-color-gray-5);
-  border-radius: 0.75rem;
-  background: var(--sl-color-bg);
-  color: var(--sl-color-text);
+  margin: 2rem 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--sl-color-gray-5);
 }
 
 .sl-markdown-content .citekey-function > h3 {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-family: var(--sl-font-mono);
-  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  font-size: 1.1rem;
   font-weight: 600;
-  line-height: 1.55;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-.sl-markdown-content .citekey-function > h3 b {
-  color: var(--sl-color-text-accent);
-}
-
 .sl-markdown-content .citekey-function > p {
-  max-width: 70ch;
-  margin: 0 0 1.25rem;
+  margin: 0.4rem 0 0;
   line-height: 1.6;
 }
 
 .sl-markdown-content .citekey-parameters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  align-items: start;
-  gap: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .sl-markdown-content .citekey-parameter {
-  min-width: 0;
-  padding: 1rem;
-  border: 1px solid var(--sl-color-gray-5);
-  border-radius: 0.5rem;
-  background: var(--sl-color-bg-nav);
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+  column-gap: 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--sl-color-gray-6);
+}
+
+.sl-markdown-content .citekey-parameter + .citekey-parameter {
+  margin-top: 0;
 }
 
 .sl-markdown-content .citekey-parameter > h4 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
+  grid-row: 1 / span 2;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .sl-markdown-content .citekey-parameter > p {
-  margin: 0 0 0.9rem;
+  grid-column: 2;
+  margin: 0;
   line-height: 1.5;
 }
 
-.sl-markdown-content .citekey-parameter dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: 0.65rem 1rem;
-  margin: 0;
+.sl-markdown-content .citekey-parameter > dl {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.25rem;
+  margin: 0.15rem 0 0;
+  color: var(--sl-color-gray-2);
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 .sl-markdown-content .citekey-parameter dl > div {
   min-width: 0;
-}
-
-.sl-markdown-content .citekey-parameter dl > div:last-child {
-  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .sl-markdown-content .citekey-parameter dt {
-  margin-bottom: 0.2rem;
-  color: var(--sl-color-gray-2);
-  font-size: 0.78rem;
+  display: inline;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+}
+
+.sl-markdown-content .citekey-parameter dt::after {
+  content: ': ';
 }
 
 .sl-markdown-content .citekey-parameter dd {
+  display: inline;
   margin: 0;
-  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .sl-markdown-content .citekey-parameter code {
+  padding: 0;
+  border: 0;
+  background: transparent;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 35rem) {
+  .sl-markdown-content .citekey-parameter {
+    display: block;
+  }
+
+  .sl-markdown-content .citekey-parameter > h4 {
+    margin-bottom: 0.15rem;
+  }
 }
