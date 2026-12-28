@@ -1,9 +1,7 @@
-<table>
+<ul class="citekey-fields">
   {{ range $row := .Site.Data.citekeyformatters.fields }}
-    <tr>
-      {{ range $field := $row }}
-        <td>{{ $field | safeHTML }}</td>
-      {{ end }}
-    </tr>
+    {{ range $field := $row }}
+      <li>{{ $field | safeHTML }}</li>
+    {{ end }}
   {{ end }}
-</table>
+</ul>

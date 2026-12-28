@@ -11,6 +11,22 @@
 </style>
 {{ end }}
 <style>
+  ul.citekey-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.35rem 0.5rem;
+    list-style: none;
+    margin: 1rem 0;
+    padding: 0;
+  }
+
+  ul.citekey-fields li {
+    background: rgba(127, 127, 127, 0.08);
+    border: 1px solid rgba(127, 127, 127, 0.35);
+    border-radius: 0.25rem;
+    padding: 0.35rem 0.6rem;
+  }
+
   details.details > summary.summary::before {
     content: '▶️';
   }
