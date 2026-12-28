@@ -20,10 +20,6 @@ with open('submodules/zotero/resource/schema/global/schema.json') as f:
 with open('submodules/citation-style-language-schema/schemas/input/csl-data.json') as f:
   CSL = munchify(json.load(f))
 
-with open('site/layouts/shortcodes/citekey-formatters/creatortypes.html', 'w') as f:
-  creators = [f'`{cr}`' for cr in Zotero.locales['en-US'].creatorTypes.keys()]
-  f.write(', '.join(creators))
-
 def template(tmpl):
   return Template(filename=os.path.join('setup/templates', tmpl))
 
@@ -50,7 +46,12 @@ with open('submodules/translators/BibTeX.js') as fin, open('gen/ZoteroBibTeX.mjs
   )
   fout.write('\nexport { buildCiteKey, detectImport }\n')
 
-with open('site/layouts/shortcodes/extra-fields.md', 'w') as f:
+os.makedirs('build/docs', exist_ok=True)
+with open('build/docs/creatortypes.md', 'w') as f:
+  creators = [f'`{creator}`' for creator in Zotero.locales['en-US'].creatorTypes.keys()]
+  f.write(', '.join(creators))
+
+with open('build/docs/extra-fields.md', 'w') as f:
   def label(v):
     return re.sub(r'([a-z])([A-Z])', r'\1 \2', v).replace('-', ' ').replace('_', ' ').lower()
   doc = defaultdict(lambda: munchify({'type': 'text', 'zotero': [], 'csl': []}))

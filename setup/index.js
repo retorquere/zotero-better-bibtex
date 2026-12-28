@@ -11,6 +11,7 @@ import 'zotero-plugin/make-manifest'
 import './bibertool.js'
 import './apis.js'
 import './hayagriva.js'
+import './docs.js'
 
 fs.copyFileSync('node_modules/@retorquere/bibtex-parser/dist/data/unabbreviate/unabbreviate.json', 'build/content/resource/bibtex/unabbreviate.json')
 fs.copyFileSync('node_modules/@retorquere/bibtex-parser/dist/data/unabbreviate/strings.json', 'build/content/resource/bibtex/strings.json')
