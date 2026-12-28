@@ -422,6 +422,7 @@ Feature: Export
       | 1    | Hayagriva export puts a name suffix in the wrong place #3635 |
       | 2    | Hayagriva export retain conference name information #3593 |
       | 5    | Hayagriva format bugs #3579 |
+      | 3    | Hayagriva preprint repositories survive library catalog metadata #3675 |
 
   @hayagriva
   @postscript
