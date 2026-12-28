@@ -102,9 +102,11 @@ Feature: Export
       | 1    | Date parses incorrectly with year 1000 when source Zotero field is in datetime format. #515 |
       | 1    | Date parsing failure for 262014 #3625 |
       | 5    | date ranges #747+#746 |
+      | 5    | Date ranges that start with the year |
       | 1    | date with fractional seconds |
       | 1    | Dateparser does not recognize de in Spanish dates #1513 |
       | 1    | Dates incorrect when Zotero date field includes times #934 |
+      | 2    | Dates with a time but no seconds |
       | 1    | Define word delimiter characters #1943 |
       | 1    | Detect journal abbreviation in the publication field #1951 |
       | 1    | Direct access to Zotero Creators fields #2787 |
@@ -299,6 +301,8 @@ Feature: Export
       | 1    | Customise name-separator and list-separator #1927 |
       | 2    | date not always parsed properly into month and year with PubMed #1112 |
       | 5    | date ranges #747+#746 |
+      | 5    | Date ranges that start with the year |
+      | 2    | Dates with a time but no seconds |
       | 1    | Debugging translator issue for PhD Dissertation type #1950 |
       | 1    | DOI not escaped using postscript #1803 |
       | 1    | Double superscript in title field on export #1217 |
