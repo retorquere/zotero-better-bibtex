@@ -105,7 +105,12 @@ function htmlList(rows) {
 
 function formatters(name) {
   return JSON.parse(fs.readFileSync(`site/data/citekeyformatters/${name}.json`, 'utf8'))
-    .map(entry => `<h3>${entry.summary}</h3><p>${entry.description}</p>${entry.parameters}`)
+    .map(entry => [
+      `<article class="citekey-function"><h3>${entry.summary}</h3>`,
+      entry.description ? `<p>${entry.description}</p>` : '',
+      entry.parameters,
+      '</article>',
+    ].join(''))
     .join('\n')
 }
 

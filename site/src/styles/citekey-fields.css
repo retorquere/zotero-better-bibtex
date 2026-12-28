@@ -24,3 +24,91 @@ ul.citekey-fields li {
 @media (max-width: 34rem) {
   ul.citekey-fields { columns: 1; }
 }
+
+.sl-markdown-content .citekey-function {
+  margin: 2rem 0 2.5rem;
+  padding: 1.25rem clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-text);
+}
+
+.sl-markdown-content .citekey-function > h3 {
+  margin: 0 0 0.75rem;
+  font-family: var(--sl-font-mono);
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content .citekey-function > h3 b {
+  color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content .citekey-function > p {
+  max-width: 70ch;
+  margin: 0 0 1.25rem;
+  line-height: 1.6;
+}
+
+.sl-markdown-content .citekey-parameters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.sl-markdown-content .citekey-parameter {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  background: var(--sl-color-bg-nav);
+}
+
+.sl-markdown-content .citekey-parameter > h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.sl-markdown-content .citekey-parameter > p {
+  margin: 0 0 0.9rem;
+  line-height: 1.5;
+}
+
+.sl-markdown-content .citekey-parameter dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0;
+}
+
+.sl-markdown-content .citekey-parameter dl > div {
+  min-width: 0;
+}
+
+.sl-markdown-content .citekey-parameter dl > div:last-child {
+  grid-column: 1 / -1;
+}
+
+.sl-markdown-content .citekey-parameter dt {
+  margin-bottom: 0.2rem;
+  color: var(--sl-color-gray-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sl-markdown-content .citekey-parameter dd {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content .citekey-parameter code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

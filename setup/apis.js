@@ -729,21 +729,17 @@ function compile(method) {
         summary: `<b>${section === '_' ? '.' : ''}${escapeHTML(name.substring(1))}</b>${escapeHTML(printParameters(declaration))}`,
         description: declaration.doc ? Markdown.render(declaration.doc) : '',
         parameters: declaration.parameters.length
-          ? `<table>
-              <tr>
-                <th><b>parameter</b></th>
-                <th/>
-                <th>value assumed when not provided</th>
-                <th>valid values</th>
-              </tr>${
+          ? `<div class="citekey-parameters">${
             declaration.parameters.map(p => `
-              <tr>
-                <td><code>${p.name}${p.isRest ? '...' : ''}</code></td>
-                <td>${Markdown.render(p.doc)}</td>
-                <td>${!p.isOptional && typeof p.defaultValue === 'undefined' ? 'none; must be provided' : stringify(p.defaultValue)}</td>
-                <td>${printed(p.isRest ? p.type.items : p.type)}</td>
-              </tr>`).join('')
-          }</table>`
+              <section class="citekey-parameter">
+                <h4><code>${escapeHTML(p.name)}${p.isRest ? '...' : ''}</code></h4>
+                ${p.doc ? `<p>${Markdown.render(p.doc)}</p>` : ''}
+                <dl>
+                  <div><dt>Default</dt><dd><code>${escapeHTML(typeof p.defaultValue === 'undefined' ? (p.isOptional ? 'optional' : 'required') : stringify(p.defaultValue))}</code></dd></div>
+                  <div><dt>Valid values</dt><dd><code>${escapeHTML(printed(p.isRest ? p.type.items : p.type))}</code></dd></div>
+                </dl>
+              </section>`).join('')
+          }</div>`
           : '',
       })
     }
