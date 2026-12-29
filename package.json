@@ -188,7 +188,7 @@
     "process": "^0.11.10",
     "properties-reader": "^3.0.1",
     "pug": "^3.0.4",
-    "recast": "^0.25.3",
+    "recast": "^0.25.4",
     "regenerate": "^1.5.0",
     "rimraf": "^6.1.7",
     "string-template": "^1.0.0",
