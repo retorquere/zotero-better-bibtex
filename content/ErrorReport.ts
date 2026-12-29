@@ -488,6 +488,7 @@ export class ErrorReport {
       cb.addEventListener('command', () => void this.reload())
     }
 
+    // eslint-disable-next-line no-useless-assignment
     let cache = ''
     try {
       cache = JSON.stringify(await Cache.dump(), null, 2)

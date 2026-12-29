@@ -104,7 +104,7 @@ function upgrade(root) {
 
         case 'afterbegin':
         case 'beforeend':
-          context = this // eslint-disable-line @typescript-eslint/no-this-alias
+          context = this // eslint-disable-line @typescript-eslint/no-this-alias, no-useless-assignment
           break
 
         default:
