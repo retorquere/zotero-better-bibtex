@@ -170,7 +170,7 @@ class Git {
 
     if (!this.git) return repo
 
-    let config: string | null = null
+    let config: string
 
     const disabled = () => {
       this.root[bib] = ''

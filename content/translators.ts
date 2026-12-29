@@ -228,7 +228,7 @@ export const Translators = new class {
       debugEnabled: !!Zotero.Debug.storing,
     }
 
-    let items: any[] = []
+    let items
     const scope = this.exportScope(job.scope)
     let collections: any[] = []
     switch (scope.type) {
@@ -297,7 +297,7 @@ export const Translators = new class {
 
   // dit laadt de data voor exports van de niet-huidig geselecteerde library, voor bijv auto-export
   private async preload(scope: ExportScope): Promise<void> {
-    let items: any[] = []
+    let items
 
     switch (scope.type) {
       case 'library':
@@ -324,8 +324,8 @@ export const Translators = new class {
     if (!ids.length) return
 
     // itemToExportFormat depends on data types loaded on Zotero.Item objects.
-    const topLevelItems = await Zotero.Items.getAsync(ids)
-    if (!topLevelItems.length) return
+    const topLevelItems = await Zotero.Items.getAsync(ids) as Zotero.Item[] | false
+    if (!topLevelItems || !topLevelItems.length) return
 
     await Zotero.Items.loadDataTypes(topLevelItems)
 

@@ -190,7 +190,7 @@ export const AUXScanner = new class {
     const parsed: Record<string, boolean> = { [source]: false }
     const citationKeys: Set<string> = new Set
     const bibs: Record<string, string> = {}
-    let aux: string | undefined = source
+    let aux: string | undefined
 
     while (aux = Object.keys(parsed).find(path => !parsed[path])) {
       parsed[aux] = true

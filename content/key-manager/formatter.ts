@@ -1622,12 +1622,12 @@ export class PatternFormatter {
       collaborator: [] as string[],
     }
 
+    let hasEditor = false
+    let hasSeriesEditor = false
     for (const creator of this.item.creators) {
       const name = this.name(creator, template)
       if (!name) continue
 
-      let hasEditor = false
-      let hasSeriesEditor = false
       switch (creator.creatorType) {
         case 'editor':
           hasEditor = true

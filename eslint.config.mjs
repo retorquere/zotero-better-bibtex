@@ -1,13 +1,10 @@
-import eslint from '@eslint/js'
 import tsPlugin from '@typescript-eslint/eslint-plugin'
 import globals from 'globals'
 
-import { fixupPluginRules } from '@eslint/compat'
 import { FlatCompat } from '@eslint/eslintrc'
 import js from '@eslint/js'
 import stylistic from '@stylistic/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
-import _import from 'eslint-plugin-import'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -81,7 +78,6 @@ const config = [
   {
     plugins: {
       '@stylistic': stylistic,
-      import: fixupPluginRules(_import),
       '@typescript-eslint': tsPlugin,
     },
 
@@ -404,7 +400,6 @@ const config = [
       ],
 
       'id-match': 'error',
-      'import/order': 'off',
       'linebreak-style': ['error', 'unix'],
       'max-classes-per-file': 'off',
 
