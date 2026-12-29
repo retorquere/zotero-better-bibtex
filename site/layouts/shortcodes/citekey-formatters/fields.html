@@ -1,5 +1,5 @@
 <table>
-  {{ range $row := .Site.Data.citekeyformatters.fields }}
+  {{ range $row := hugo.Data.citekeyformatters.fields }}
     <tr>
       {{ range $field := $row }}
         <td>{{ $field | safeHTML }}</td>

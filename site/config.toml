@@ -1,5 +1,5 @@
 baseURL = "/"
-languageCode = "en-US"
+locale = "en-US"
 defaultContentLanguage = "en"
 
 title = "Better BibTeX for Zotero"
@@ -26,7 +26,7 @@ home = [ "html", "rss", "print"]
 [Languages.en]
 title = "Better BibTeX for Zotero"
 weight = 1
-languageName = "English"
+label = "English"
 
 [[Languages.en.menu.shortcuts]]
 name = "<i class='fab fa-fw fa-github'></i> GitHub repo"
