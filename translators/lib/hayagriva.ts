@@ -238,7 +238,7 @@ function makePublisher(item: Serialized.RegularItem): hg.Publisher | undefined {
   }
 }
 
-function makeParent(item: Serialized.RegularItem): hg.ParentEntry | undefined {
+function makeParent(item: Serialized.RegularItem): hg.BibliographyEntry | undefined {
   switch (item.itemType) {
     case 'journalArticle':
     case 'magazineArticle':
