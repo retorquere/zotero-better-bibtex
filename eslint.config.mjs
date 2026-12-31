@@ -1,14 +1,10 @@
-import eslint from '@eslint/js'
 import tsPlugin from '@typescript-eslint/eslint-plugin'
 import globals from 'globals'
-import tseslint from 'typescript-eslint'
 
-import { fixupPluginRules } from '@eslint/compat'
 import { FlatCompat } from '@eslint/eslintrc'
 import js from '@eslint/js'
 import stylistic from '@stylistic/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
-import _import from 'eslint-plugin-import'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -52,6 +48,9 @@ const config = [
       'content/key-manager/compile.js',
       'content/key-manager/kuromoji-worker.js',
       'content/Preferences/ui.js',
+      'content/ErrorReport/ui.js',
+      'content/ServerURL.js',
+      'content/key-manager/migrate.js',
       'content/public.ts',
       'eslint.config.mjs',
       'esbuild.js',
@@ -67,6 +66,7 @@ const config = [
       'setup/**/*.{ts,js}',
       'util/*.{js,ts,mjs}',
       'minitests/**/*.{ts,js}',
+      'crates/**/*.{ts,js,mjs}',
     ],
   },
   ...compat.extends(
@@ -78,7 +78,6 @@ const config = [
   {
     plugins: {
       '@stylistic': stylistic,
-      import: fixupPluginRules(_import),
       '@typescript-eslint': tsPlugin,
     },
 
@@ -107,10 +106,6 @@ const config = [
       }],
 
       '@stylistic/block-spacing': ['error', 'always'],
-
-      '@stylistic/brace-style': ['error', 'stroustrup', {
-        allowSingleLine: true,
-      }],
 
       '@stylistic/comma-spacing': ['error', {
         after: true,
@@ -216,7 +211,6 @@ const config = [
       }],
 
       '@stylistic/no-tabs': 'error',
-      '@stylistic/no-trailing-spaces': 'error',
       '@stylistic/no-whitespace-before-property': 'error',
       '@stylistic/object-curly-spacing': 'off',
       '@stylistic/operator-linebreak': ['error', 'before'],
@@ -257,23 +251,9 @@ const config = [
         words: true,
       }],
 
-      '@stylistic/spaced-comment': ['error', 'always', {
-        block: {
-          balanced: true,
-          exceptions: ['*'],
-          markers: ['!'],
-        },
-
-        line: {
-          exceptions: ['/', '#'],
-          markers: ['/'],
-        },
-      }],
-
       '@stylistic/template-curly-spacing': 'off',
       '@stylistic/template-tag-spacing': ['error', 'never'],
       '@stylistic/type-annotation-spacing': ['error', {}],
-      '@stylistic/type-generic-spacing': 'error',
       '@stylistic/type-named-tuple-spacing': 'error',
 
       '@stylistic/wrap-iife': ['error', 'any', {
@@ -420,7 +400,6 @@ const config = [
       ],
 
       'id-match': 'error',
-      'import/order': 'off',
       'linebreak-style': ['error', 'unix'],
       'max-classes-per-file': 'off',
 

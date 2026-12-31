@@ -5,11 +5,11 @@ const pluginID = 'better-bibtex@iris-advies.com'
 
 import { Deferred } from './promise'
 const Ready = new Deferred<boolean>
-
 import { profiler } from './audit'
 
 import { DisplayOptions } from '../gen/translators'
 import type { Reason } from './bootstrap'
+import { fillTouched, startup as cacheStartup } from './cache'
 import { Elements } from './create-element'
 import { ErrorReport } from './ErrorReport'
 import * as ExportOptions from './ExportOptions'
@@ -22,7 +22,6 @@ import { Scheduler } from './scheduler'
 import { TeXstudio } from './tex-studio'
 import { Cache } from './translators/worker'
 import type { ExportedItem, ExportedItemMetadata } from './worker/cache'
-import { fillTouched, startup as cacheStartup } from './cache'
 
 import { Preference } from './prefs'
 
@@ -34,7 +33,7 @@ JSONRPCStartup()
 
 import { AUXScanner } from './aux-scanner'
 import * as Extra from './extra'
-import { HTMLParser, HTMLParserOptions, sentenceCase } from './text'
+import { sentenceCase } from './text'
 
 import { AutoExport, Job } from './auto-export'
 import { uri } from './escape'
@@ -48,16 +47,17 @@ import { CitekeyRecord, KeyManager } from './key-manager'
 import { remigrate } from './key-manager/migrate'
 import * as l10n from './l10n'
 import { TestSupport } from './test-support'
-import { Translators } from './translators'
+import { ExportScope, Translators } from './translators'
 import { Exporter } from './translators/worker'
 
+import init from '@retorquere/bibtex-parser'
 import { generateBibLaTeX } from '../translators/bibtex/biblatex'
 import { generateBibTeX, importBibTeX } from '../translators/bibtex/bibtex'
 import { generateCSLJSON } from '../translators/csl/json'
 import { generateCSLYAML } from '../translators/csl/yaml'
-import { generateHayagriva } from '../translators/lib/hayagriva'
 import { generateBBTJSON, importBBTJSON } from '../translators/lib/bbtjson'
 import type { Collected } from '../translators/lib/collect'
+import { generateHayagriva } from '../translators/lib/hayagriva'
 import * as yaml from './yaml'
 
 // MONKEY PATCHES
@@ -83,84 +83,89 @@ monkey.patch(Zotero.Utilities.Item?.itemToCSLJSON ? Zotero.Utilities.Item : Zote
 })
 */
 
-import { readonly } from './library'
 import { selectedCollection } from './collection'
+import { readonly } from './library'
 
-monkey.patch(Zotero.Item.prototype, 'clone', original => function Zotero_Item_prototype_clone(this: Zotero.Item) {
-  const clone: Zotero.Item = original.apply(this, arguments)
-  if (this.isRegularItem()) clone.setField('citationKey', '')
-  return clone
-})
+monkey.patch(Zotero.Item.prototype, 'clone', original =>
+  function Zotero_Item_prototype_clone(this: Zotero.Item) {
+    const clone: Zotero.Item = original.apply(this, arguments)
+    if (this.isRegularItem()) clone.setField('citationKey', '')
+    return clone
+  })
 
 // https://github.com/retorquere/zotero-better-bibtex/issues/1221
-monkey.patch(Zotero.Items, 'merge', original => async function Zotero_Items_merge(this: any, item: Zotero.Item, otherItems: Zotero.Item[]) {
-  try {
-    // log.verbose = true
-    const merge = {
-      citationKey: Preference.extraMergeCitekeys,
-      tex: Preference.extraMergeTeX,
-      kv: Preference.extraMergeCSL,
-    }
-
-    if (merge.citationKey || merge.tex || merge.kv) {
-      const extra = Extra.get(item.getField('extra'), 'zotero', { aliases: merge.citationKey, tex: merge.tex, kv: merge.kv })
-      // get citekeys of other items
-      if (merge.citationKey) {
-        const otherIDs = otherItems.map(i => i.id)
-        extra.extraFields.aliases = [
-          ...extra.extraFields.aliases!,
-          ...Zotero.BetterBibTeX.KeyManager.all(_ => otherIDs.includes(_.itemID)).map((key: CitekeyRecord) => key.citationKey),
-        ]
+monkey.patch(Zotero.Items, 'merge', original =>
+  async function Zotero_Items_merge(this: any, item: Zotero.Item, otherItems: Zotero.Item[]) {
+    try {
+      // log.verbose = true
+      const merge = {
+        citationKey: Preference.extraMergeCitekeys,
+        tex: Preference.extraMergeTeX,
+        kv: Preference.extraMergeCSL,
       }
 
-      // add any aliases they were already holding
-      for (const i of otherItems) {
-        const otherExtra = Extra.get(i.getField('extra'), 'zotero', { aliases: merge.citationKey, tex: merge.tex, kv: merge.kv })
-
+      if (merge.citationKey || merge.tex || merge.kv) {
+        const extra = Extra.get(item.getField('extra'), 'zotero', { aliases: merge.citationKey, tex: merge.tex, kv: merge.kv })
+        // get citekeys of other items
         if (merge.citationKey) {
-          extra.extraFields.aliases = [...extra.extraFields.aliases!, ...otherExtra.extraFields.aliases!]
+          const otherIDs = otherItems.map(i => i.id)
+          extra.extraFields.aliases = [
+            ...extra.extraFields.aliases!,
+            ...Zotero.BetterBibTeX.KeyManager.all(_ => otherIDs.includes(_.itemID)).map((key: CitekeyRecord) => key.citationKey),
+          ]
         }
 
-        if (merge.tex) {
-          for (const [name, value] of Object.entries(otherExtra.extraFields.tex!)) {
-            if (!extra.extraFields.tex![name]) extra.extraFields.tex![name] = value
+        // add any aliases they were already holding
+        for (const i of otherItems) {
+          const otherExtra = Extra.get(i.getField('extra'), 'zotero', { aliases: merge.citationKey, tex: merge.tex, kv: merge.kv })
+
+          if (merge.citationKey) {
+            extra.extraFields.aliases = [...extra.extraFields.aliases!, ...otherExtra.extraFields.aliases!]
           }
-        }
 
-        if (extra.extraFields.kv) {
-          for (const [name, value] of Object.entries(otherExtra.extraFields.kv!)) {
-            const existing = extra.extraFields.kv[name]
-            if (!existing) {
-              extra.extraFields.kv[name] = value
+          if (merge.tex) {
+            for (const [name, value] of Object.entries(otherExtra.extraFields.tex!)) {
+              if (!extra.extraFields.tex![name]) extra.extraFields.tex![name] = value
             }
-            else if (Array.isArray(existing) && Array.isArray(value)) {
-              for (const creator of value) {
-                if (!existing.includes(creator)) existing.push(creator)
+          }
+
+          if (extra.extraFields.kv) {
+            for (const [name, value] of Object.entries(otherExtra.extraFields.kv!)) {
+              const existing = extra.extraFields.kv[name]
+              if (!existing) {
+                extra.extraFields.kv[name] = value
+              }
+              else if (Array.isArray(existing) && Array.isArray(value)) {
+                for (const creator of value) {
+                  if (!existing.includes(creator)) existing.push(creator)
+                }
               }
             }
           }
         }
-      }
 
-      if (extra.extraFields.aliases) {
-        const citekey = Zotero.BetterBibTeX.KeyManager.get(item.id)?.citationKey
-        extra.extraFields.aliases = extra.extraFields.aliases.filter(alias => alias !== citekey)
-      }
+        if (extra.extraFields.aliases) {
+          const citekey = Zotero.BetterBibTeX.KeyManager.get(item.id)?.citationKey
+          extra.extraFields.aliases = extra.extraFields.aliases.filter(alias => alias !== citekey)
+        }
 
-      item.setField('extra', Extra.set(extra.extra, {
-        aliases: merge.citationKey ? extra.extraFields.aliases : undefined,
-        tex: merge.tex ? extra.extraFields.tex : undefined,
-        kv: merge.kv ? extra.extraFields.kv : undefined,
-      }))
+        item.setField(
+          'extra',
+          Extra.set(extra.extra, {
+            aliases: merge.citationKey ? extra.extraFields.aliases : undefined,
+            tex: merge.tex ? extra.extraFields.tex : undefined,
+            kv: merge.kv ? extra.extraFields.kv : undefined,
+          })
+        )
+      }
     }
-  }
-  catch (err) {
-    log.error('Zotero.Items.merge:', err)
-  }
+    catch (err) {
+      log.error('Zotero.Items.merge:', err)
+    }
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return await original.apply(this, arguments)
-})
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return await original.apply(this, arguments)
+  })
 
 // https://github.com/retorquere/zotero-better-bibtex/issues/769
 function parseLibraryKeyFromCitekey(libraryKey) {
@@ -175,39 +180,42 @@ function parseLibraryKeyFromCitekey(libraryKey) {
   return item ? { libraryID: item.libraryID, key: item.itemKey } : false
 }
 
-monkey.patch(Zotero.API, 'getResultsFromParams', original => function Zotero_API_getResultsFromParams(this: any, params: Record<string, any>) {
-  const libraryID = params.libraryID || Zotero.Libraries.userLibraryID
-  function ck(key: string): string {
-    const m = key.match(/^(bbt:|@)(.+)/)
-    if (!m) return key
-    const citekey: CitekeyRecord | undefined = Zotero.BetterBibTeX.KeyManager.any(_ => _.libraryID === libraryID && _.citationKey === m[2])
-    return citekey ? citekey.itemKey : key
-  }
+monkey.patch(Zotero.API, 'getResultsFromParams', original =>
+  function Zotero_API_getResultsFromParams(this: any, params: Record<string, any>) {
+    const libraryID = params.libraryID || Zotero.Libraries.userLibraryID
+    function ck(key: string): string {
+      const m = key.match(/^(bbt:|@)(.+)/)
+      if (!m) return key
+      const citekey: CitekeyRecord | undefined = Zotero.BetterBibTeX.KeyManager.any(_ => _.libraryID === libraryID && _.citationKey === m[2])
+      return citekey ? citekey.itemKey : key
+    }
 
-  if (params.objectType === 'item' && params.objectKey) {
-    params.objectKey = ck(params.objectKey)
-  }
-  else if (Array.isArray(params.itemKey)) {
-    params.itemKey = params.itemKey.map(ck)
-    params.url = params.url.replace(/itemKey=.*/, `itemKey=${params.itemKey.join(',')}`)
-  }
+    if (params.objectType === 'item' && params.objectKey) {
+      params.objectKey = ck(params.objectKey)
+    }
+    else if (Array.isArray(params.itemKey)) {
+      params.itemKey = params.itemKey.map(ck)
+      params.url = params.url.replace(/itemKey=.*/, `itemKey=${params.itemKey.join(',')}`)
+    }
 
-  return original.apply(this, arguments) as Record<string, any>
-})
-
-// @ts-expect-error TS2339 not defined in zotero-types
-monkey.patch(Zotero.DataObjects.prototype, 'parseLibraryKeyHash', original => function Zotero_DataObjects_prototype_parseLibraryKeyHash(this: any, libraryKey: string) {
-  const item = parseLibraryKeyFromCitekey(libraryKey)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return typeof item === 'undefined' ? original.apply(this, arguments) : item
-})
+    return original.apply(this, arguments) as Record<string, any>
+  })
 
 // @ts-expect-error TS2339 not defined in zotero-types
-monkey.patch(Zotero.DataObjects.prototype, 'parseLibraryKey', original => function Zotero_DataObjects_prototype_parseLibraryKey(this: any, libraryKey: string) {
-  const item = parseLibraryKeyFromCitekey(libraryKey)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return typeof item === 'undefined' ? original.apply(this, arguments) : item
-})
+monkey.patch(Zotero.DataObjects.prototype, 'parseLibraryKeyHash', original =>
+  function Zotero_DataObjects_prototype_parseLibraryKeyHash(this: any, libraryKey: string) {
+    const item = parseLibraryKeyFromCitekey(libraryKey)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return typeof item === 'undefined' ? original.apply(this, arguments) : item
+  })
+
+// @ts-expect-error TS2339 not defined in zotero-types
+monkey.patch(Zotero.DataObjects.prototype, 'parseLibraryKey', original =>
+  function Zotero_DataObjects_prototype_parseLibraryKey(this: any, libraryKey: string) {
+    const item = parseLibraryKeyFromCitekey(libraryKey)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return typeof item === 'undefined' ? original.apply(this, arguments) : item
+  })
 
 import * as DateParser from './dateparser'
 import type { RichDate } from './dateparser'
@@ -258,16 +266,6 @@ Zotero.Translate.Import.prototype.Sandbox.BetterBibTeX = {
   clientName: Zotero.clientName,
   clientVersion: Zotero.version,
 
-  parseHTML(_sandbox: any, text: { toString: () => any }, options: HTMLParserOptions) {
-    options = {
-      ...options,
-      exportBraceProtection: Preference.exportBraceProtection,
-      csquotes: Preference.csquotes,
-      exportTitleCase: true,
-    }
-    return HTMLParser.parse(text.toString(), options)
-  },
-
   parseDate(_sandbox: any, date: string): RichDate {
     return DateParser.parse(date)
   },
@@ -286,80 +284,100 @@ Zotero.Translate.Import.prototype.Sandbox.BetterBibTeX = {
   },
 }
 
-monkey.patch(Zotero.Utilities.Internal, 'itemToExportFormat', original => function Zotero_Utilities_Internal_itemToExportFormat(this: any, zoteroItem: any, _legacy: any, _skipChildItems: any) {
-  const serialized = original.apply(this, arguments)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return typeof zoteroItem.id === 'number' ? fixExportFormat(serialized, zoteroItem) : serialized
-})
+monkey.patch(Zotero.Utilities.Internal, 'itemToExportFormat', original =>
+  function Zotero_Utilities_Internal_itemToExportFormat(this: any, zoteroItem: any, _legacy: any, _skipChildItems: any) {
+    const serialized = original.apply(this, arguments)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return typeof zoteroItem.id === 'number' ? fixExportFormat(serialized, zoteroItem) : serialized
+  })
 
 // so BBT-JSON can be imported without extra-field meddling
-monkey.patch(Zotero.Utilities.Internal, 'extractExtraFields', original => function Zotero_Utilities_Internal_extractExtraFields(this: any, extra: string, _item: any, _additionalFields: any) {
-  if (extra && extra.startsWith('\x1BBBT\x1B')) {
-    return { itemType: null, fields: new Map, creators: [], extra: extra.replace('\x1BBBT\x1B', '') }
-  }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return original.apply(this, arguments)
-})
-
-monkey.patch(Zotero.Translate.Export.prototype, 'translate', original => function Zotero_Translate_Export_prototype_translate(this: any) {
-  let translatorID = this.translator[0]
-  if (translatorID.translatorID) translatorID = translatorID.translatorID
-  // requested translator
-  const translator = Translators.byId[translatorID]
-  if (this.noWait || !translator) {
+monkey.patch(Zotero.Utilities.Internal, 'extractExtraFields', original =>
+  function Zotero_Utilities_Internal_extractExtraFields(this: any, extra: string, _item: any, _additionalFields: any) {
+    if (extra && extra.startsWith('\x1BBBT\x1B')) {
+      return { itemType: null, fields: new Map, creators: [], extra: extra.replace('\x1BBBT\x1B', '') }
+    }
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return original.apply(this, arguments)
-  }
+  })
 
-  const displayOptions = this._displayOptions = this._displayOptions || {}
+monkey.patch(Zotero.Translate.Export.prototype, 'translate', original =>
+  function Zotero_Translate_Export_prototype_translate(this: any) {
+    let translatorID = this.translator[0]
+    if (translatorID.translatorID) translatorID = translatorID.translatorID
+    // requested translator
+    const translator = Translators.byId[translatorID]
+    if (this.noWait || !translator) {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return original.apply(this, arguments)
+    }
 
-  Zotero.BetterBibTeX.exportOptions = [ ...Zotero.BetterBibTeX.exportOptions, { translatorID, displayOptions } ].slice(-5)
+    const displayOptions = this._displayOptions = this._displayOptions || {}
 
-  if (this.location) {
-    if (displayOptions.exportFileData) { // when exporting file data, the user was asked to pick a directory rather than a file
-      displayOptions.exportDir = this.location.path
-      displayOptions.exportPath = PathUtils.join(this.location.path, `${this.location.leafName}.${translator.target}`)
-      displayOptions.cache = false
+    Zotero.BetterBibTeX.exportOptions = [...Zotero.BetterBibTeX.exportOptions, { translatorID, displayOptions }].slice(-5)
+
+    if (this.location) {
+      if (displayOptions.exportFileData) { // when exporting file data, the user was asked to pick a directory rather than a file
+        displayOptions.exportDir = this.location.path
+        displayOptions.exportPath = PathUtils.join(this.location.path, `${this.location.leafName}.${translator.target}`)
+        displayOptions.cache = false
+      }
+      else {
+        displayOptions.exportDir = this.location.parent.path
+        displayOptions.exportPath = this.location.path
+        displayOptions.cache = true
+      }
+    }
+
+    // {"type":"collections","collections":[{"key":"KZR573XL","version":0,"name":"coll2","parentCollection":false,"relations":{}}]}
+    if (this._export && displayOptions.keepUpdated) {
+      let scope: ExportScope
+      switch (this._export.type) {
+        case 'collection':
+          scope = { type: 'collection', collection: this._export.collection }
+          break
+        case 'collections':
+          if (this._export.collections.length === 1) {
+            scope = { type: 'collection', collection: this._export.collections[0] }
+          }
+          else {
+            scope = { type: 'collections', collections: this._export.collections }
+          }
+          break
+        default:
+          scope = { type: this._export.type as 'library', id: this._export.id }
+          break
+      }
+
+      if (scope.type === 'collections') {
+        flash('Auto-export of multiple collections at once is not supported')
+      }
+      else {
+        void AutoExport.register({ translatorID, displayOptions, scope, path: this.location.path })
+      }
+    }
+
+    let useWorker = typeof translator.displayOptions!.worker === 'boolean' && displayOptions.worker
+
+    if (useWorker && !Exporter.ready) {
+      // there wasn't an error starting a worker earlier
+      flash('failed to start a chromeworker')
+      useWorker = false
+    }
+
+    if (useWorker) {
+      return Translators.queueJob({
+        translatorID,
+        displayOptions: { ...displayOptions, worker: true },
+        translate: this,
+        scope: this._export,
+        path: this.location?.path,
+      })
     }
     else {
-      displayOptions.exportDir = this.location.parent.path
-      displayOptions.exportPath = this.location.path
-      displayOptions.cache = true
+      return original.apply(this, arguments) // eslint-disable-line @typescript-eslint/no-unsafe-return
     }
-  }
-
-  if (this._export && displayOptions.keepUpdated) {
-    void AutoExport.register({
-      translatorID,
-      displayOptions,
-      scope: this._export.type === 'collection'
-        ? { type: 'collection', collection: this._export.collection }
-        : { type: this._export.type as 'library', id: this._export.id },
-      path: this.location.path,
-    })
-  }
-
-  let useWorker = typeof translator.displayOptions!.worker === 'boolean' && displayOptions.worker
-
-  if (useWorker && !Exporter.ready) {
-    // there wasn't an error starting a worker earlier
-    flash('failed to start a chromeworker')
-    useWorker = false
-  }
-
-  if (useWorker) {
-    return Translators.queueJob({
-      translatorID,
-      displayOptions: { ...displayOptions, worker: true },
-      translate: this,
-      scope: { ...this._export, getter: this._itemGetter },
-      path: this.location?.path,
-    })
-  }
-  else {
-    return original.apply(this, arguments) // eslint-disable-line @typescript-eslint/no-unsafe-return
-  }
-})
+  })
 
 const scheduler = new Scheduler<'column-refresh'>(500)
 
@@ -454,7 +472,7 @@ export class BetterBibTeX {
     return Ready.pending
   }
 
-  public async scanAUX(target: string): Promise<void> {
+  public async scanAUX(target: string, selection?: { libraryID?: number; collection?: { libraryID: number; key: string } }): Promise<void> {
     await this.ready
 
     const aux = await AUXScanner.pick()
@@ -462,11 +480,30 @@ export class BetterBibTeX {
 
     switch (target) {
       case 'collection':
-        await AUXScanner.scan(aux)
+        if (selection) {
+          if (selection.collection) await AUXScanner.scan(aux, { collection: selection.collection })
+          else if (typeof selection.libraryID === 'number') await AUXScanner.scan(aux, { libraryID: selection.libraryID })
+          else {
+            flash('Could not determine library for AUX scan')
+            return
+          }
+        }
+        else await AUXScanner.scan(aux)
+        break
+
+      case 'library':
+        if (selection && typeof selection.libraryID === 'number') await AUXScanner.scan(aux, { libraryID: selection.libraryID })
+        else if (selection) {
+          flash('Could not determine library for AUX scan')
+          return
+        }
+        else await AUXScanner.scan(aux)
         break
 
       case 'collection-replace': {
-        const selected = selectedCollection()
+        const selected = selection
+          ? selection.collection && Zotero.Collections.getByLibraryAndKey(selection.collection.libraryID, selection.collection.key)
+          : selectedCollection()
         if (!selected) {
           flash('No collection selected for AUX scan')
           return
@@ -558,6 +595,7 @@ export class BetterBibTeX {
       id: 'start',
       description: 'foundation',
       startup: async () => {
+        await init({ module_or_path: 'chrome://zotero-better-bibtex/content/resource/bibtex_parser_bg.wasm' })
         await Promise.all([
           Zotero.initializationPromise,
           Zotero.unlockPromise,
@@ -643,7 +681,9 @@ export class BetterBibTeX {
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_tag_duplicates',
-                  onShowing: (event, context) => { context.setVisible(Preference.keyScope === 'global') },
+                  onShowing: (event, context) => {
+                    context.setVisible(Preference.keyScope === 'global')
+                  },
                   onCommand: (_event, _context) => void Zotero.BetterBibTeX.KeyManager.tagDuplicates(),
                 },
               ],
@@ -670,11 +710,11 @@ export class BetterBibTeX {
           ],
         })
 
-        function selectedItems() {
-          return Zotero.getActiveZoteroPane()?.getSelectedItems().filter(item => !readonly(item) && !item.isFeedItem && item.isRegularItem()) || []
+        function selectedItems(items?: Zotero.Item[]) {
+          return (items || []).filter(item => !readonly(item) && !item.isFeedItem && item.isRegularItem())
         }
         const itemsSelected = (_event, context) => {
-          context.setVisible(selectedItems().length !== 0)
+          context.setVisible(selectedItems(context.items).length !== 0)
         }
         Zotero.MenuManager.registerMenu({
           menuID: `${pluginID}-menu-item`,
@@ -690,43 +730,43 @@ export class BetterBibTeX {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_citekey_pin_inspire-hep',
                   onShowing: itemsSelected,
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.KeyManager.fill('selected', { warn: true, inspireHEP: true, replace: true }),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.KeyManager.fill((context.items || []).map(item => item.id), { warn: true, inspireHEP: true, replace: true }),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_citekey_fill',
-                  onShowing: (_event, context) => context.setVisible(!!(selectedItems().find(item => !item.getField('citationKey')))),
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.KeyManager.fill('selected'),
+                  onShowing: (_event, context) => context.setVisible(!!(selectedItems(context.items).find(item => !item.getField('citationKey')))),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.KeyManager.fill((context.items || []).map(item => item.id)),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_citekey_refresh',
                   onShowing: itemsSelected,
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.KeyManager.fill('selected', { warn: true, replace: true }),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.KeyManager.fill((context.items || []).map(item => item.id), { warn: true, replace: true }),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_citekey_move_from_extra',
-                  onShowing: (_event, context) => context.setVisible(Zotero.BetterBibTeX.MenuHelper.selectedItemsHaveCitationKeyInExtra()),
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.MenuHelper.applyCitationKeyFromExtra(true),
+                  onShowing: (_event, context) => context.setVisible(Zotero.BetterBibTeX.MenuHelper.selectedItemsHaveCitationKeyInExtra(context.items || [])),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.MenuHelper.applyCitationKeyFromExtra(true, context.items || []),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_citekey_clear_from_extra',
-                  onShowing: (_event, context) => context.setVisible(Zotero.BetterBibTeX.MenuHelper.selectedItemsHaveCitationKeyInExtra()),
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.MenuHelper.applyCitationKeyFromExtra(false),
+                  onShowing: (_event, context) => context.setVisible(Zotero.BetterBibTeX.MenuHelper.selectedItemsHaveCitationKeyInExtra(context.items || [])),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.MenuHelper.applyCitationKeyFromExtra(false, context.items || []),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_biblatex_to_clipboard',
                   onShowing: itemsSelected,
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.MenuHelper.clipSelected(Translators.bySlug.BetterBibLaTeX.translatorID),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.MenuHelper.clipSelected(Translators.bySlug.BetterBibLaTeX.translatorID, context.items || []),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_bibtex_to_clipboard',
                   onShowing: itemsSelected,
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.MenuHelper.clipSelected(Translators.bySlug.BetterBibTeX.translatorID),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.MenuHelper.clipSelected(Translators.bySlug.BetterBibTeX.translatorID, context.items || []),
                 },
                 {
                   menuType: 'separator',
@@ -736,13 +776,22 @@ export class BetterBibTeX {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_patch-dates',
                   onShowing: itemsSelected,
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.MenuHelper.patchDates(),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.MenuHelper.patchDates(context.items || []),
+                },
+                {
+                  menuType: 'menuitem',
+                  l10nID: 'better-bibtex_zotero-pane_migrate-tex',
+                  onShowing: itemsSelected,
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.MenuHelper.migrateTeX(selectedItems(context.items)).catch((err: Error) => {
+                    log.error('migrateTeX:', err)
+                    flash('Migrate TeX to extra failed', err.message)
+                  }),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_sentence-case',
                   onShowing: itemsSelected,
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.MenuHelper.sentenceCase(),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.MenuHelper.sentenceCase(context.items || []),
                 },
                 /*
                 {
@@ -754,13 +803,13 @@ export class BetterBibTeX {
                 */
                 {
                   menuType: 'separator',
-                  onShowing: (_event, context) => context.setVisible(selectedItems().length !== 0 && TeXstudio.enabled),
+                  onShowing: (_event, context) => context.setVisible(selectedItems(context.items).length !== 0 && TeXstudio.enabled),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_tex-studio',
-                  onShowing: (_event, context) => context.setVisible(selectedItems().length !== 0 && TeXstudio.enabled),
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.MenuHelper.toTeXstudio(),
+                  onShowing: (_event, context) => context.setVisible(selectedItems(context.items).length !== 0 && TeXstudio.enabled),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.MenuHelper.toTeXstudio(context.items || []),
                 },
                 {
                   menuType: 'separator',
@@ -769,7 +818,7 @@ export class BetterBibTeX {
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_report-errors',
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.ErrorReport.open('items'),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.ErrorReport.open('items', { type: 'items', items: context.items || [] }),
                 },
               ],
             },
@@ -824,6 +873,16 @@ export class BetterBibTeX {
 
           static library(context): number | undefined {
             return (new this(context)).library
+          }
+
+          static selection(context): { libraryID?: number; collection?: Zotero.Collection } {
+            const row = new this(context)
+            const found = row.type === 'collection' && row.collection ? Zotero.Collections.get(row.collection) : undefined
+            const collection = found || undefined
+            return {
+              libraryID: collection?.libraryID ?? row.library,
+              collection,
+            }
           }
 
           get type(): 'collection' | 'library' | '' {
@@ -885,7 +944,9 @@ export class BetterBibTeX {
                   onShowing: (_event, context) => Row.type(context, true),
                   onCommand: (_event, context) => {
                     const type = Row.type(context)
-                    if (type) showPullExportURLs(type)
+                    if (type) {
+                      showPullExportURLs(type, Row.selection(context))
+                    }
                   },
                 },
                 {
@@ -893,26 +954,35 @@ export class BetterBibTeX {
                   l10nID: 'better-bibtex_aux-scanner',
                   onShowing: (_event, context) => Row.type(context, true),
                   onCommand: (_event, context) => {
-                    void Zotero.BetterBibTeX.scanAUX(Row.type(context))
+                    void Zotero.BetterBibTeX.scanAUX(Row.type(context), Row.selection(context))
                   },
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_aux-scanner_replace-collection',
                   onShowing: (_event, context) => Row.replace(context, true),
-                  onCommand: (_event, _context) => void Zotero.BetterBibTeX.scanAUX('collection-replace'),
+                  onCommand: (_event, context) => void Zotero.BetterBibTeX.scanAUX('collection-replace', Row.selection(context)),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_zotero-pane_tag_duplicates',
-                  onShowing: (_event, context) => { context.setVisible(Preference.keyScope === 'library' && Row.isLibrary(context)) },
+                  onShowing: (_event, context) => {
+                    context.setVisible(Preference.keyScope === 'library' && Row.isLibrary(context))
+                  },
                   onCommand: (_event, context) => void Zotero.BetterBibTeX.KeyManager.tagDuplicates(Row.library(context)),
                 },
                 {
                   menuType: 'menuitem',
                   l10nID: 'better-bibtex_report-errors',
                   onCommand: (_event, context) => {
-                    void Zotero.BetterBibTeX.ErrorReport.open(Row.type(context))
+                    const type = Row.type(context)
+                    if (!type) return
+                    const selection = Row.selection(context)
+                    const scope = selection.collection
+                      ? { type: 'collection' as const, collection: selection.collection }
+                      : typeof selection.libraryID === 'number' ? { type: 'library' as const, id: selection.libraryID } : undefined
+                    if (!scope) return
+                    void Zotero.BetterBibTeX.ErrorReport.open(type, scope)
                   },
                 },
               ],
@@ -937,7 +1007,7 @@ export class BetterBibTeX {
               void item.saveTx()
             }
           },
-          onItemChange: ({ item, setEnabled, setEditable}) => {
+          onItemChange: ({ item, setEnabled, setEditable }) => {
             setEnabled(!item.isFeedItem && item.isRegularItem())
             setEditable(!readonly(item.libraryID))
           },

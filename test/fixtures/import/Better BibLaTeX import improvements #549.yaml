@@ -1,0 +1,216 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: 1b
+    creators:
+      - creatorType: author
+        name: 01b
+    dateAdded: "2026-12-27T00:36:55Z"
+    dateModified: "2026-12-27T00:36:55Z"
+    itemID: 132
+    itemKey: A84KCUCI
+    itemType: journalArticle
+    key: A84KCUCI
+    libraryID: 1
+    notes: []
+    relations: {}
+    tags: []
+    title: "Blah <span class=\"nocase\"><i>mkbibemph</i></span> and “<span class=\"nocase\">mkbibquote</span>”."
+    uri: "http://zotero.org/users/8230813/items/A84KCUCI"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: 1e
+    creators:
+      - creatorType: author
+        name: 01e
+    dateAdded: "2026-12-27T00:36:55Z"
+    dateModified: "2026-12-27T00:36:55Z"
+    itemID: 131
+    itemKey: RBZNS2ZV
+    itemType: journalArticle
+    key: RBZNS2ZV
+    libraryID: 1
+    notes: []
+    relations: {}
+    tags: []
+    title: "Blah <span class=\"nocase\"><i>emph</i></span> and “<span class=\"nocase\">enquote</span>”."
+    uri: "http://zotero.org/users/8230813/items/RBZNS2ZV"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: 2b
+    creators:
+      - creatorType: author
+        name: 02b
+    dateAdded: "2026-12-27T00:36:55Z"
+    dateModified: "2026-12-27T00:36:55Z"
+    itemID: 134
+    itemKey: 45RARTMI
+    itemType: book
+    key: 45RARTMI
+    libraryID: 1
+    notes: []
+    relations: {}
+    tags: []
+    title: "Blah <span class=\"nocase\"><i>mkbibemph</i></span> and “<span class=\"nocase\">mkbibquote</span>”."
+    uri: "http://zotero.org/users/8230813/items/45RARTMI"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: 2e
+    creators:
+      - creatorType: author
+        name: 02e
+    dateAdded: "2026-12-27T00:36:55Z"
+    dateModified: "2026-12-27T00:36:55Z"
+    itemID: 133
+    itemKey: RPTMYCF7
+    itemType: book
+    key: RPTMYCF7
+    libraryID: 1
+    notes: []
+    relations: {}
+    tags: []
+    title: "Blah <span class=\"nocase\"><i>emph</i></span> and “<span class=\"nocase\">enquote</span>”."
+    uri: "http://zotero.org/users/8230813/items/RPTMYCF7"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: Algar1985
+    creators:
+      - creatorType: author
+        firstName: Hamid
+        lastName: Algar
+    date: "1985"
+    dateAdded: "2026-12-27T00:36:55Z"
+    dateModified: "2026-12-27T00:36:55Z"
+    itemID: 138
+    itemKey: LU6LUCA4
+    itemType: encyclopediaArticle
+    key: LU6LUCA4
+    libraryID: 1
+    notes: []
+    pages: 172-4
+    publicationTitle: Encyclopedia iranica
+    relations: {}
+    tags: []
+    title: "Besmallah: in exegesis, jurisprudence, and cultural life"
+    uri: "http://zotero.org/users/8230813/items/LU6LUCA4"
+    version: 0
+    volume: "4"
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: Arsdall2012
+    creators:
+      - creatorType: editor
+        firstName: Anne
+        lastName: van Arsdall
+      - creatorType: editor
+        firstName: Timothy
+        lastName: Graham
+    date: "2012"
+    dateAdded: "2026-12-27T00:36:55Z"
+    dateModified: "2026-12-27T00:36:55Z"
+    itemID: 139
+    itemKey: UWZ9EWHN
+    itemType: book
+    key: UWZ9EWHN
+    libraryID: 1
+    notes: []
+    place: "Burlington, VT"
+    publisher: Ashgate
+    relations: {}
+    tags: []
+    title: "Herbs and healers from the ancient mediterranean through the medieval west: essays in honor of john M. Riddle"
+    uri: "http://zotero.org/users/8230813/items/UWZ9EWHN"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: Bennett2003
+    creators:
+      - creatorType: author
+        firstName: David Christopher
+        lastName: Bennett
+    date: "2003"
+    dateAdded: "2026-12-27T00:36:55Z"
+    dateModified: "2026-12-27T00:36:55Z"
+    itemID: 135
+    itemKey: G82W77ZF
+    itemType: thesis
+    key: G82W77ZF
+    libraryID: 1
+    notes: []
+    publisher: University of London
+    relations: {}
+    tags: []
+    title: "Xenonika: medical texts associated with xenones in the late Byzantine period"
+    type: Ph.D.
+    uri: "http://zotero.org/users/8230813/items/G82W77ZF"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: Cooper2013
+    creators:
+      - creatorType: author
+        firstName: Glen
+        lastName: Cooper
+    date: "2013"
+    dateAdded: "2026-12-27T00:36:55Z"
+    dateModified: "2026-12-27T00:36:55Z"
+    itemID: 136
+    itemKey: WD8JNB6C
+    itemType: bookSection
+    key: WD8JNB6C
+    libraryID: 1
+    notes: []
+    pages: 263-87
+    relations: {}
+    tags: []
+    title: "Byzantium between east and west: competing hellenisms in the <i>Alexiad</i> of anna komnene and her contemporaries"
+    uri: "http://zotero.org/users/8230813/items/WD8JNB6C"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: Beitr. Zur Gesch. Philos. Mittelalt.
+    citationKey: Correns1891
+    creators:
+      - creatorType: editor
+        firstName: Paul
+        lastName: Correns
+    date: "1891"
+    dateAdded: "2026-12-27T00:36:55Z"
+    dateModified: "2026-12-27T00:36:55Z"
+    itemID: 137
+    itemKey: F5TGX3I4
+    itemType: journalArticle
+    key: F5TGX3I4
+    libraryID: 1
+    notes: []
+    pages: 1-11
+    publicationTitle: Beiträge zur Geschichte der Philosophie des Mittelalters
+    relations: {}
+    tags: []
+    title: "Die dem Boethius fälschlich zugeschriebene Abhandlung des Dominicus Gundisalvi 'De unitate'"
+    uri: "http://zotero.org/users/8230813/items/F5TGX3I4"
+    version: 0
+    volume: "1"
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

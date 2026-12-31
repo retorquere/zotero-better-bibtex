@@ -101,7 +101,7 @@ export const AUXScanner = new class {
 
     if (missing && parsed.bib) {
       if (missing.length) {
-        const items = await Translators.importString(`@comment{zotero-better-bibtex:whitelist:${missing.join(',')}}\n${parsed.bib}`)
+        const items = await Translators.importString(`@comment{zotero-better-bibtex:whitelist:${missing.join(',')}}\n${parsed.bib}`, libraryID)
         for (const item of items) {
           itemIDs.push(item.id)
         }
@@ -190,12 +190,11 @@ export const AUXScanner = new class {
     const parsed: Record<string, boolean> = { [source]: false }
     const citationKeys: Set<string> = new Set
     const bibs: Record<string, string> = {}
-    let aux: string | undefined = source
+    let aux: string | undefined
 
     while (aux = Object.keys(parsed).find(path => !parsed[path])) {
       parsed[aux] = true
       if (!await File.exists(aux)) {
-        log.info('aux scanner:', aux, 'does not exist')
         continue
       }
 

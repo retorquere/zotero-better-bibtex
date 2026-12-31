@@ -1,0 +1,124 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: book
+    creators:
+      - creatorType: editor
+        firstName: Lester M.
+        lastName: Salamon
+      - creatorType: editor
+        firstName: S. Wojciech
+        lastName: Sokolowski
+    date: "2004"
+    dateAdded: "2026-12-27T00:54:34Z"
+    dateModified: "2026-12-27T00:54:34Z"
+    itemID: 123
+    itemKey: IPNLS6CJ
+    itemType: book
+    key: IPNLS6CJ
+    libraryID: 1
+    notes: []
+    place: "Bloomfield, CT"
+    publisher: Kumarian Press
+    relations: {}
+    tags: []
+    title: "Global civil society: dimensions of the nonprofit sector"
+    uri: "http://zotero.org/users/8230813/items/IPNLS6CJ"
+    version: 0
+    volume: "2"
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: inbook
+    creators:
+      - creatorType: author
+        firstName: Hashem
+        lastName: El-Husseini
+      - creatorType: author
+        firstName: Stefan
+        lastName: Toepler
+      - creatorType: author
+        firstName: Lester M.
+        lastName: Salamon
+      - creatorType: editor
+        firstName: Lester M.
+        lastName: Salamon
+      - creatorType: editor
+        firstName: S. Wojciech
+        lastName: Sokolowski
+    date: "2004"
+    dateAdded: "2026-12-27T00:54:34Z"
+    dateModified: "2026-12-27T00:54:34Z"
+    extra: "Section: 12"
+    itemID: 122
+    itemKey: P8BZA36N
+    itemType: bookSection
+    key: P8BZA36N
+    libraryID: 1
+    notes: []
+    pages: 227–32
+    publicationTitle: "Global civil society: dimensions of the nonprofit sector"
+    publisher: Kumarian Press
+    relations: {}
+    tags: []
+    title: Lebanon
+    uri: "http://zotero.org/users/8230813/items/P8BZA36N"
+    version: 0
+    volume: "2"
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: incollection
+    creators:
+      - creatorType: author
+        firstName: Hashem
+        lastName: El-Husseini
+      - creatorType: author
+        firstName: Stefan
+        lastName: Toepler
+      - creatorType: author
+        firstName: Lester M.
+        lastName: Salamon
+      - creatorType: editor
+        firstName: Lester M.
+        lastName: Salamon
+      - creatorType: editor
+        firstName: S. Wojciech
+        lastName: Sokolowski
+    date: "2004"
+    dateAdded: "2026-12-27T00:54:34Z"
+    dateModified: "2026-12-27T00:54:34Z"
+    extra: "Section: 12"
+    itemID: 124
+    itemKey: M7NCGSYP
+    itemType: bookSection
+    key: M7NCGSYP
+    libraryID: 1
+    notes: []
+    pages: 227–32
+    publicationTitle: "Global civil society: dimensions of the nonprofit sector"
+    publisher: Kumarian Press
+    relations: {}
+    tags: []
+    title: Lebanon
+    uri: "http://zotero.org/users/8230813/items/M7NCGSYP"
+    version: 0
+    volume: "2"
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

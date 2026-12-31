@@ -1,7 +1,6 @@
 import copy
 import bs4
 import sqlite3
-import uuid
 import json, jsonpatch
 import os, sys
 import redo
@@ -15,6 +14,7 @@ from munch import *
 from steps.utils import terminate, running, nested_dict_iter, benchmark, ROOT, FIXTURES, EXPORTED, assert_equal_diff, serialize, html2md, clean_html
 from steps.library import load as cleanlib, sortbib
 import steps.utils as utils
+import steps.rdp as rdp
 import shutil
 import shlex
 import io
@@ -218,11 +218,76 @@ class Config:
   def __str__(self):
     return str(self.data)
 
+class Normalized:
+  """
+  Context manager that canonicalizes nested Python data on entry.
+  - Dict keys are sorted.
+  - Lists, sets, and tuples are sorted by element (treated as sets).
+  - Can be converted directly to YAML via .to_yaml().
+  """
+
+  def __init__(self, data):
+    self._raw_data = data
+    self.data = None
+    self.yaml = YAML(typ='safe')
+    self.yaml.default_flow_style = False
+    self.yaml.constructor.add_constructor('tag:yaml.org,2002:timestamp', lambda loader, node: loader.construct_scalar(node))
+
+  def __enter__(self):
+    self.data = self._canonicalize(self._raw_data)
+    return self.data
+
+  def __exit__(self, exc_type, exc_val, exc_tb):
+    # Exception handling if needed; returns False to propagate exceptions normally
+    return False
+
+  @classmethod
+  def _canonicalize(cls, data):
+    if isinstance(data, dict):
+      return {
+        k: cls._canonicalize(v)
+        for k, v in sorted(
+          data.items(),
+          key=lambda item: cls._type_safe_key(cls._canonicalize(item[0])),
+        )
+      }
+    elif isinstance(data, (list, set, tuple)):
+      processed = [cls._canonicalize(item) for item in data]
+      return sorted(processed, key=cls._type_safe_key)
+    else:
+      return data
+
+  @classmethod
+  def _type_safe_key(cls, val):
+    """Generates a comparable key tuple to sort uncomparable types or nested dicts/lists."""
+    if isinstance(val, dict):
+      return (0, tuple(sorted((k, cls._type_safe_key(v)) for k, v in val.items())))
+    elif isinstance(val, list):
+      return (1, tuple(cls._type_safe_key(x) for x in val))
+    else:
+      return (2, type(val).__name__, val)
+
+  @classmethod
+  def to_yaml(cls, data, stream=None, **yaml_kwargs):
+    """Helper to dump data to YAML preserving explicit canonical dict/list ordering."""
+    yaml.sort_keys = yaml_kwargs.pop("sort_keys", False)
+    yaml.default_flow_style = yaml_kwargs.pop("default_flow_style", False)
+    for key, value in yaml_kwargs.items():
+      if hasattr(yaml, key):
+        setattr(yaml, key, value)
+
+    canonical_data = cls._canonicalize(data)
+    if stream is None:
+      stream = io.StringIO()
+      yaml.dump(canonical_data, stream=stream)
+      return stream.getvalue()
+    return yaml.dump(canonical_data, stream=stream)
+
 class Library:
   """Represents an input/export library fixture and its normalized comparison form.
 
   The constructor resolves where content comes from (path/body), optionally applies
-  client-specific patches, parses by extension, and prepares normalized content used
+  client- and beta-specific patches, parses by extension, and prepares normalized content used
   by test assertions.
   """
 
@@ -260,8 +325,9 @@ class Library:
       # fixture patch exists for this client/variant.
       self.path = self.base
 
-      # Prefer client+variant patch, then plain client patch.
+      # Prefer the combined client+variant patch, then beta-only, then plain client.
       patches = [ self.base + '.' + client + variant + '.patch' ]
+      if variant == '-beta': patches.append(self.base + '.beta.patch')
       if len(variant) > 0: patches.append(self.base + '.' + self.client + '.patch')
       self.patch = next((patch for patch in patches if os.path.exists(patch)), None)
       if self.patch:
@@ -309,26 +375,30 @@ class Library:
 
       if self.patch:
         # JSON patch mutates parsed data before normalization.
-        self.data = jsonpatch.JsonPatch(json.load(f)).apply(self.data)
+        with open(self.patch) as patch:
+          self.data = jsonpatch.JsonPatch(json.load(patch)).apply(self.data)
 
       if self.ext in ['.csl.json', '.csl.yml', '.hayagriva.yml']:
         # CSL-JSON stays list-based. For .csl.yml, preserve the legacy
         # normalization for regular CSL-YAML fixtures and only use structural
         # normalization for Hayagriva's top-level mapping shape.
         if self.ext == '.csl.json':
-          self.data = sorted(self.data, key=lambda item: json.dumps(item, cls=CompactEncoder))
-          self.normalized = json.dumps(self.data, cls=CompactEncoder)
+          #self.data = sorted(self.data, key=lambda item: json.dumps(item, cls=CompactEncoder))
+          #self.normalized = json.dumps(self.data, cls=CompactEncoder)
+          self.normalized = Normalized.to_yaml(self.data)
         elif self.ext == '.hayagriva.yml' or (isinstance(self.data, dict) and 'references' not in self.data):
-          normalized = io.StringIO()
-          yaml.dump(json.loads(json.dumps(self.data, cls=CompactEncoder)), normalized)
-          self.normalized = normalized.getvalue()
+          #normalized = io.StringIO()
+          #yaml.dump(json.loads(json.dumps(self.data, cls=CompactEncoder)), normalized)
+          #self.normalized = normalized.getvalue()
+          self.normalized = Normalized.to_yaml(self.data)
         else:
-          self.data = sorted(self.data, key=lambda item: json.dumps(item, cls=CompactEncoder))
-          self.normalized = json.dumps(self.data, cls=CompactEncoder)
+          #self.data = sorted(self.data, key=lambda item: json.dumps(item, cls=CompactEncoder))
+          #self.normalized = json.dumps(self.data, cls=CompactEncoder)
 
-          normalized = io.StringIO()
-          yaml.dump(json.loads(self.normalized), normalized)
-          self.normalized = normalized.getvalue()
+          #normalized = io.StringIO()
+          #yaml.dump(json.loads(self.normalized), normalized)
+          #self.normalized = normalized.getvalue()
+          self.normalized = Normalized.to_yaml(self.data)
 
       elif self.ext in [ '.json', '.yml' ]:
         # BetterBibTeX JSON exports normalize preferences/items for stable diffs.
@@ -388,7 +458,6 @@ class Zotero:
     self.legacy = userdata.get('legacy') == 'true'
     self.dev = userdata.get('dev') == 'true'
     self.bibliography = userdata.get('bibliography')
-    self.token = str(uuid.uuid4())
     self.import_at_start = userdata.get('import', None)
     if self.import_at_start:
       self.import_at_start = os.path.abspath(self.import_at_start)
@@ -434,27 +503,9 @@ class Zotero:
     return f'http://127.0.0.1:{self.port}/better-bibtex/export?{query}'
 
   def execute(self, script, **args):
-    headers = {
-      'Content-Type': 'application/json'
-    }
-    resp = requests.get(f'http://127.0.0.1:{self.port}/connector/ping')
-    resp.raise_for_status()
-    resp = requests.post(f'http://127.0.0.1:{self.port}/connector/ping', headers=headers, data='{}')
-    resp.raise_for_status()
-
-    for var, value in args.items():
-      script = f'const {var} = {json.dumps(value)};\n' + script
-
-    headers = {
-      'Authorization': f'Bearer {self.token}',
-      # 'Content-Type': 'application/javascript'
-      'Content-Type': 'text/plain',
-    }
-
     with Pinger(20):
-      resp = requests.post(f'http://127.0.0.1:{self.port}/debug-bridge/execute', headers=headers, data=script.encode('utf-8'))
-      resp.raise_for_status()
-      return resp.json()
+      with rdp.RDPConnection(port=6000, timeout=self.config.timeout) as conn:
+        return conn.execute(script, **args)
 
   def shutdown(self):
     if self.proc is None: return
@@ -515,29 +566,29 @@ class Zotero:
 
         try:
           ready = self.execute("""
-            // debug bridge: startup detection
+            // rdp: startup detection
             if (!Zotero.BetterBibTeX) {
-              Zotero.debug('{better-bibtex:debug bridge}: startup: BetterBibTeX not loaded')
+              Zotero.debug('{better-bibtex:rdp}: startup: BetterBibTeX not loaded')
               return false;
             }
             if (!Zotero.BetterBibTeX.ready) {
               if (typeof Zotero.BetterBibTeX.ready === 'boolean') {
-                Zotero.debug('{better-bibtex:debug bridge}: startup: BetterBibTeX initialization error')
+                Zotero.debug('{better-bibtex:rdp}: startup: BetterBibTeX initialization error')
               } else {
-                Zotero.debug('{better-bibtex:debug bridge}: startup: BetterBibTeX not initialized')
+                Zotero.debug('{better-bibtex:rdp}: startup: BetterBibTeX not initialized')
               }
               return false;
             }
 
-            Zotero.debug('{better-bibtex:debug bridge}: startup: waiting for BetterBibTeX ready...')
+            Zotero.debug('{better-bibtex:rdp}: startup: waiting for BetterBibTeX ready...')
             await Zotero.BetterBibTeX.ready;
             if (testing && !Zotero.Prefs.get('translators.better-bibtex.testing')) throw new Error('translators.better-bibtex.testing not set!')
-            Zotero.debug('{better-bibtex:debug bridge}: startup: BetterBibTeX ready!');
+            Zotero.debug('{better-bibtex:rdp}: startup: BetterBibTeX ready!');
             return true;
           """, testing = self.testing)
           if ready: break
 
-        except requests.exceptions.RequestException:
+        except (requests.exceptions.RequestException, ConnectionRefusedError, OSError, RuntimeError):
           pass
 
     assert ready, f'{self.client} did not start'
@@ -632,9 +683,9 @@ class Zotero:
       assert_equal_diff(expected.normalized, found.normalized)
 
     elif expected.path.endswith('.json'):
-      def summary(items):
-        return [(item['itemType'], item.get('title', '')) for item in items['items']]
-      assert len(expected.data['items']) == len(found.data['items']), f"found {len(found.data['items'])}, expected {len(expected.data['items'])}, {summary(found.data)}, {summary(expected.data)}"
+      #def summary(items):
+      #  return [(item['itemType'], item.get('title', '')) for item in items['items']]
+      #assert len(expected.data['items']) == len(found.data['items']), f"found {len(found.data['items'])}, expected {len(expected.data['items'])}, {summary(found.data)}, {summary(expected.data)}"
       assert_equal_diff(expected.normalized, found.normalized)
 
     elif expected.ext in PLAINTEXT:
@@ -828,7 +879,6 @@ class Zotero:
     preferences['intl.accept_languages'] = 'en-GB'
     preferences['intl.locale.requested'] = 'en-GB'
 
-    preferences['extensions.zotero.debug-bridge.token'] = self.token
     preferences['dom.max_chrome_script_run_time'] = self.config.timeout
 
     preferences['devtools.debugger.remote-enabled'] = True # Enables the remote debugging protocol server

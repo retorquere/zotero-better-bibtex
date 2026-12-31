@@ -428,7 +428,7 @@ export class NSItem {
   /**
    * Fetch citationkeys given item keys
    *
-   * @param item_keys  A list of [libraryID]:[itemKey] strings. If [libraryID] is omitted, assume 'My Library'
+   * @param item_keys  A list of [libraryID]:[itemKey] strings. If [libraryID] is omitted, 'My Library' is searched first; if the item key is not found there, the other libraries are searched and the citationkey is returned only when the item key matches in exactly one of them
    */
   public async citationkey(item_keys: string[] | 'selected'): Promise<Record<string, string>> {
     const keys = {}
@@ -455,13 +455,27 @@ export class NSItem {
         [ libraryIDstr, itemKey ] = key.split(':')
         libraryID = parseInt(libraryIDstr)
         if (isNaN(libraryID)) throw new Error(`Could not parse library ID from ${ key }`)
+
+        keys[key] = Zotero.BetterBibTeX.KeyManager.any(_ => _.libraryID === libraryID && _.itemKey === itemKey)?.citationKey || null
       }
       else {
-        libraryID = Zotero.Libraries.userLibraryID
         itemKey = key
-      }
 
-      keys[key] = Zotero.BetterBibTeX.KeyManager.any(_ => _.libraryID === libraryID && _.itemKey === itemKey)?.citationKey || null
+        // Unprefixed keys historically mean 'My Library', and item keys can
+        // repeat between libraries, so My Library keeps priority. Callers
+        // that cannot send a library prefix (eg RStudio's visual editor)
+        // would otherwise never resolve group-library items, so fall back
+        // to the other libraries when there is no match in My Library --
+        // but only when the key is unambiguous there.
+        const userMatch = Zotero.BetterBibTeX.KeyManager.any(_ => _.libraryID === Zotero.Libraries.userLibraryID && _.itemKey === itemKey)
+        if (userMatch) {
+          keys[key] = userMatch.citationKey || null
+        }
+        else {
+          const otherMatches = Zotero.BetterBibTeX.KeyManager.all(_ => _.libraryID !== Zotero.Libraries.userLibraryID && _.itemKey === itemKey)
+          keys[key] = otherMatches.length === 1 ? otherMatches[0].citationKey || null : null
+        }
+      }
     }
 
     return keys
@@ -653,7 +667,12 @@ export class NSItem {
         }
       }
 
-      citeproc.free()
+      try {
+        citeproc.free()
+      }
+      catch (err) {
+        log.error('pandoc_filter: soft error on citeproc.free()', err)
+      }
     }
     else {
       for (const item of items.map(i => Zotero.Utilities.Internal.itemToExportFormat(i, false, true))) {

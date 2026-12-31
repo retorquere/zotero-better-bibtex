@@ -1,0 +1,296 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+items:
+  - attachments: []
+    autoJournalAbbreviation: Estud. Filos.
+    citationKey: ducheyne_2015
+    creators:
+      - creatorType: author
+        firstName: Steffen
+        lastName: Ducheyne
+    date: "2015, Jun. 2015"
+    dateAdded: "2026-12-27T00:28:19Z"
+    dateModified: "2026-12-27T00:28:19Z"
+    extra: |-
+      tex.category: Secondary
+      tex.date-added: 2022-10-26 18:58:57 -0400
+      tex.date-modified: 2022-10-26 18:58:57 -0400
+    issue: "51"
+    itemID: 333
+    itemKey: 3QCTWEPK
+    itemType: journalArticle
+    key: 3QCTWEPK
+    libraryID: 1
+    notes:
+      - dateAdded: "2026-12-27T00:28:19Z"
+        dateModified: "2026-12-27T00:28:19Z"
+        itemType: note
+        key: RHT9E25D
+        note: "In the paper at hand, I provide an editorial history of Isaac Newton’s famous regulae philosophandi on the basis of extant manuscript material.&amp;lt;/p&amp;gt;"
+        parentItem: 3QCTWEPK
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/RHT9E25D"
+        version: 0
+    pages: 143–164
+    publicationTitle: Estudios de Filosofía
+    relations: {}
+    tags: []
+    title: An editorial history of Newton’s regulae philosophandi
+    uri: "http://zotero.org/users/8230813/items/3QCTWEPK"
+    version: 0
+  - ISBN: 0-521-53180-2
+    attachments:
+      - dateAdded: "2026-12-27T00:28:19Z"
+        dateModified: "2026-12-27T00:28:19Z"
+        itemType: attachment
+        path: /Users/emile/.BBTTEST/zotero/storage/X6BTFGJF/GarberAyers - The Cambridge History of Seventeenth-Century Philosophy (2003).pdf
+        relations: {}
+        tags: []
+        title: GarberAyers - The Cambridge History of Seventeenth-Century Philosophy (2003)
+        uri: "http://zotero.org/users/8230813/items/X6BTFGJF"
+      - dateAdded: "2026-12-27T00:28:19Z"
+        dateModified: "2026-12-27T00:28:19Z"
+        itemType: attachment
+        path: /Users/emile/.BBTTEST/zotero/storage/B8XID3K3/GarberAyers - The Cambridge History of Seventeenth-Century Philosophy (2003)a.pdf
+        relations: {}
+        tags: []
+        title: GarberAyers - The Cambridge History of Seventeenth-Century Philosophy (2003)a
+        uri: "http://zotero.org/users/8230813/items/B8XID3K3"
+    autoJournalAbbreviation: ""
+    citationKey: garberayers1998b
+    creators:
+      - creatorType: editor
+        firstName: Daniel
+        lastName: Garber
+      - creatorType: editor
+        firstName: Michael
+        lastName: Ayers
+    date: "1998"
+    dateAdded: "2026-12-27T00:28:19Z"
+    dateModified: "2026-12-27T00:28:19Z"
+    edition: 2Rev Ed
+    extra: |-
+      tex.category: Secondary
+      tex.date-added: 2022-10-26 18:58:57 -0400
+      tex.date-modified: 2022-10-26 18:58:57 -0400
+      tex.price: $80.00
+      tex.title+duplicate-1: The Cambridge History of Seventeenth-Century Philosophy
+    itemID: 326
+    itemKey: M7BLS9LF
+    itemType: book
+    key: M7BLS9LF
+    libraryID: 1
+    notes: []
+    publisher: Cambridge University Press
+    relations: {}
+    tags: []
+    title: The Cambridge history of seventeenth-century philosophy
+    uri: "http://zotero.org/users/8230813/items/M7BLS9LF"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: gocl1613
+    creators:
+      - creatorType: author
+        firstName: Rudolph
+        lastName: Goclenius
+    date: "1964"
+    dateAdded: "2026-12-27T00:28:19Z"
+    dateModified: "2026-12-27T00:28:19Z"
+    extra: "tex.category: Primary"
+    itemID: 329
+    itemKey: 2RFMSSH5
+    itemType: book
+    key: 2RFMSSH5
+    libraryID: 1
+    notes:
+      - dateAdded: "2026-12-27T00:28:19Z"
+        dateModified: "2026-12-27T00:28:19Z"
+        itemType: note
+        key: CDHNYVPX
+        note: B51 .G576 1964
+        parentItem: 2RFMSSH5
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/CDHNYVPX"
+        version: 0
+      - dateAdded: "2026-12-27T00:28:19Z"
+        dateModified: "2026-12-27T00:28:19Z"
+        itemType: note
+        key: NAY9FWBG
+        note: "Rodolphus Goclenius. Reprint (1st work). Originally published: Francofurti : M. Becker, 1613. Added title page, engr. of original edition."
+        parentItem: 2RFMSSH5
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/NAY9FWBG"
+        version: 0
+    originalDate: "1613"
+    place: Hildesheim
+    publisher: G. Olms
+    relations: {}
+    tags:
+      - tag: Dictionaries
+      - tag: Scholasticism
+    title: "Lexicon philosophicum, quo tanquam clave philosophicae fores aperiuntur"
+    uri: "http://zotero.org/users/8230813/items/2RFMSSH5"
+    version: 0
+  - ISSN: 0039-3681
+    attachments: []
+    autoJournalAbbreviation: Stud. Hist. Philos. Sci.
+    citationKey: sakellariou202228
+    creators:
+      - creatorType: author
+        firstName: Vassilis
+        lastName: Sakellariou
+      - creatorType: author
+        firstName: User
+        lastName: Test
+    date: "2022"
+    dateAdded: "2026-12-27T00:28:19Z"
+    dateModified: "2026-12-27T00:28:19Z"
+    extra: |-
+      tex.category: Secondary
+      tex.date-added: 2022-10-26 18:58:57 -0400
+      tex.date-modified: 2022-10-26 18:58:57 -0400
+    itemID: 336
+    itemKey: 22L6D2AN
+    itemType: journalArticle
+    key: 22L6D2AN
+    libraryID: 1
+    notes: []
+    pages: 28-36
+    publicationTitle: Studies in History and Philosophy of Science
+    relations: {}
+    tags:
+      - tag: Constitutive
+      - tag: Dynamical laws
+      - tag: Historicised
+      - tag: Synthesis
+    title: "Constituting the ‘object’ of science in newton's principia: the many faces of janus"
+    uri: "http://zotero.org/users/8230813/items/22L6D2AN"
+    url: "https://doi.org/10.1016/j.shpsa.2022.07.002"
+    version: 0
+    volume: "95"
+  - ISSN: "00368075, 10959203"
+    accessDate: 2022-09-27
+    attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: westfall1973a
+    creators:
+      - creatorType: author
+        firstName: Richard S.
+        lastName: Westfall
+    date: "1973"
+    dateAdded: "2026-12-27T00:28:19Z"
+    dateModified: "2026-12-27T00:28:19Z"
+    extra: |-
+      tex.category: Secondary
+      tex.date-added: 2022-10-26 18:58:57 -0400
+      tex.date-modified: 2022-10-26 18:58:57 -0400
+    issue: "4075"
+    itemID: 335
+    itemKey: IMZJ7DQY
+    itemType: journalArticle
+    key: IMZJ7DQY
+    libraryID: 1
+    notes: []
+    pages: 751–758
+    publicationTitle: Science
+    publisher: American Association for the Advancement of Science
+    relations: {}
+    tags: []
+    title: Newton and the fudge factor
+    uri: "http://zotero.org/users/8230813/items/IMZJ7DQY"
+    version: 0
+    volume: "179"
+  - ISBN: 0-521-65177-8
+    attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: zcosm02
+    creators:
+      - creatorType: editor
+        firstName: I. Bernard
+        lastName: Cohen
+      - creatorType: editor
+        firstName: George E.
+        lastName: Smith
+    date: "2002"
+    dateAdded: "2026-12-27T00:28:19Z"
+    dateModified: "2026-12-27T00:28:19Z"
+    edition: "2"
+    extra: |-
+      tex.category: Secondary
+      tex.date-added: 2022-10-26 18:58:57 -0400
+      tex.date-modified: 2022-10-26 18:58:57 -0400
+      tex.price: $85.00
+    itemID: 332
+    itemKey: SSC8IGLM
+    itemType: bookSection
+    key: SSC8IGLM
+    libraryID: 1
+    notes: []
+    place: Cambridge
+    publicationTitle: The Cambridge companion to Newton
+    publisher: Cambridge University Press
+    relations: {}
+    tags: []
+    title: The cambridge companion to Newton
+    uri: "http://zotero.org/users/8230813/items/SSC8IGLM"
+    version: 0
+  - ISBN: 0415170540 (hardcover)
+    attachments:
+      - dateAdded: "2026-12-27T00:28:19Z"
+        dateModified: "2026-12-27T00:28:19Z"
+        itemType: attachment
+        path: /Users/emile/.BBTTEST/zotero/storage/DZUM3766/Gaukroger - The Soft Underbelly of Reason  The Passions in the Seventeenth (1998).pdf
+        relations: {}
+        tags: []
+        title: Gaukroger - The Soft Underbelly of Reason  The Passions in the Seventeenth (1998)
+        uri: "http://zotero.org/users/8230813/items/DZUM3766"
+    autoJournalAbbreviation: ""
+    citationKey: ZGaukroger1998a
+    creators:
+      - creatorType: editor
+        firstName: Stephen
+        lastName: Gaukroger
+    date: "1998"
+    dateAdded: "2026-12-27T00:28:19Z"
+    dateModified: "2026-12-27T00:28:19Z"
+    extra: |-
+      tex.category: Secondary
+      tex.date-added: 2015-09-09 17:10:49 +0000
+      tex.date-modified: 2019-04-20 15:19:21 -0400
+      tex.library-id: 97024517
+    itemID: 324
+    itemKey: EGZTLQ7N
+    itemType: book
+    key: EGZTLQ7N
+    libraryID: 1
+    notes: []
+    place: London
+    publisher: Routledge
+    relations: {}
+    tags:
+      - tag: Emotions
+    title: "The soft underbelly of reason : the passions in the seventeenth century"
+    uri: "http://zotero.org/users/8230813/items/EGZTLQ7N"
+    version: 0
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

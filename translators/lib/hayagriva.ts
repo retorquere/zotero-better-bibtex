@@ -2,16 +2,77 @@ declare const Zotero: any
 
 import * as hg from '../../gen/typings/hayagriva'
 
+import clean from 'clean-deep'
 import * as dateparser from '../../content/dateparser'
-import { Serialized } from '../../gen/typings/serialized'
-import type { Collected } from './collect'
-import { Translation } from './translator'
+import { Fields as ParsedExtraFields, get as getExtra } from '../../content/extra'
 import { Schema, simplifyForExport } from '../../content/item-schema'
 import { log } from '../../content/logger'
-import { Fields as ParsedExtraFields, get as getExtra } from '../../content/extra'
-import { Postscript, postscript as compile, noop } from '../lib/postscript'
 import { clone } from '../../content/object'
-import clean from 'clean-deep'
+import { Serialized } from '../../gen/typings/serialized'
+import { noop, Postscript, postscript as compile } from '../lib/postscript'
+import type { Collected } from './collect'
+import { Translation } from './translator'
+
+import { tokenize } from '@retorquere/bibtex-parser'
+
+const WordBracing = new class WordBrace {
+  private nocase(s: string): string {
+    return `<span class="nocase">${s}</span>`
+  }
+
+  private braced(s: string): string {
+    return s
+      .replace(/<span class="nocase">/ig, '{')
+      .replace(/<\/span>/ig, '}')
+  }
+
+  private title(s: string | undefined): string | undefined {
+    if (!s) return s
+
+    s = tokenize(s)
+      .map(token => {
+        if (token.type !== 'word') return token.text
+
+        const segmentStart = token.segmentStart
+
+        if (segmentStart && token.shape.includes('xX')) return this.nocase(token.text)
+        if (!segmentStart && token.shape.includes('X')) return this.nocase(token.text)
+
+        return token.text
+      })
+      .join('')
+    return this.braced(s)
+  }
+
+  public apply(obj: unknown): unknown {
+    if (obj === null || typeof obj !== 'object') return obj
+
+    if (Array.isArray(obj)) return obj.map(e => this.apply(e))
+
+    const entry = obj as Record<string, unknown>
+    const english = typeof entry.language === 'string' ? Boolean(entry.language.match(/^en[-g]/i)) : true
+
+    for (const [k, v] of Object.entries(entry)) {
+      if (k === 'title' && !english) {
+        if (typeof v === 'string') {
+          entry[k] = this.title(v)
+        }
+        else if (typeof v === 'object' && v !== null && typeof (v as { value?: unknown }).value === 'string') {
+          const formattable = v as { value: string; [key: string]: unknown }
+          entry[k] = { ...formattable, value: this.title(formattable.value) }
+        }
+        else {
+          entry[k] = this.apply(v)
+        }
+      }
+      else {
+        entry[k] = this.apply(v)
+      }
+    }
+
+    return entry
+  }
+}
 
 function deepHas(obj, targetProp, visited = new WeakSet) {
   if (obj === null || typeof obj !== 'object') return false
@@ -63,7 +124,7 @@ const hayagrivaType: Record<Serialized.RegularItem['itemType'], hg.EntryType> = 
   newspaperArticle: 'article',
   patent: 'patent',
   podcast: 'audio',
-  preprint: 'report',
+  preprint: 'article',
   presentation: 'article',
   radioBroadcast: 'audio',
   report: 'report',
@@ -108,8 +169,9 @@ const zoteroType: Record<hg.EntryType, Serialized.RegularItem['itemType']> = {
   web: 'webpage',
 }
 
+/** Preserve Unicode letters and numbers while replacing unsupported key characters. */
 function sanitizeKey(id: string): string {
-  return (id || 'item').replace(/[^a-zA-Z0-9:_-]/g, '_')
+  return (id || 'item').replace(/[^\p{L}\p{N}:_-]/gu, '_')
 }
 
 function normalizeScalar(v: unknown): string {
@@ -185,7 +247,7 @@ function makePublisher(item: Serialized.RegularItem): hg.Publisher | undefined {
   }
 }
 
-function makeParent(item: Serialized.RegularItem): hg.ParentEntry | undefined {
+function makeParent(item: Serialized.RegularItem): hg.BibliographyEntry | undefined {
   switch (item.itemType) {
     case 'journalArticle':
     case 'magazineArticle':
@@ -250,7 +312,7 @@ function makeParent(item: Serialized.RegularItem): hg.ParentEntry | undefined {
       }
 
     case 'preprint':
-      if (item.libraryCatalog) return { title: item.libraryCatalog }
+      if (item.publisher) return { type: 'repository', title: item.publisher, location: item.place }
       break
   }
 
@@ -291,6 +353,7 @@ function parseExtraSerialNumbers(extra: unknown): SerialNumberObject {
   return serial
 }
 
+/** Map Zotero identifiers and item-specific numbers to Hayagriva's serial-number object. */
 function serialNumber(item: Serialized.RegularItem): SerialNumberObject {
   const serial: SerialNumberObject = {
     doi: item.DOI,
@@ -301,7 +364,9 @@ function serialNumber(item: Serialized.RegularItem): SerialNumberObject {
   }
 
   switch (item.itemType) {
+    case 'preprint':
     case 'report':
+    case 'standard':
     case 'patent':
     case 'case':
       serial.serial = item.number
@@ -350,6 +415,7 @@ function parseAffiliated(entry: hg.BibliographyEntry): Array<{ creatorType: stri
   })
 }
 
+/** Convert Hayagriva's separated name parts to Zotero's comma-encoded creator fields. */
 function parsePerson(person: hg.Person): { firstName?: string; lastName?: string; name?: string; fieldMode?: number } {
   if (typeof person === 'string') {
     const parts = person.split(',').map(part => part.trim()).filter(Boolean)
@@ -357,7 +423,12 @@ function parsePerson(person: hg.Person): { firstName?: string; lastName?: string
     if (parts.length === 1) return { name: parts[0], fieldMode: 1 }
   }
   else {
-    if (person['given-name']) return { lastName: person.name || '', firstName: person['given-name'] || '' }
+    if (person['given-name']) {
+      return {
+        lastName: person.name || '',
+        firstName: [person['given-name'], person.suffix].filter(Boolean).join(', '),
+      }
+    }
     if (person.name) return { name: person.name, fieldMode: 1 }
   }
 
@@ -404,7 +475,7 @@ function makeAffiliates(item): hg.AffiliatedPeople | undefined {
   if (item.assignee) {
     affiliates.push({
       role: 'holder',
-      names: [ item.assignee ],
+      names: [item.assignee],
     })
   }
   return affiliates.length ? affiliates as hg.AffiliatedPeople : undefined
@@ -412,24 +483,24 @@ function makeAffiliates(item): hg.AffiliatedPeople | undefined {
 
 export const Hayagriva = new class {
   public fromZotero(item: Serialized.RegularItem, skipField: RegExp): hg.TopLevelEntry {
+    const parent = makeParent(item)
     const entry: hg.BibliographyEntry = {
       type: hayagrivaType[item.itemType] || 'misc',
-      title: item.title,
+      // Hayagriva represents shortened titles as FormattableString.short
+      title: item.title && item.shortTitle
+        ? { value: item.title, short: item.shortTitle }
+        : item.title,
       language: item.language,
-      volume: item.volume,
-      issue: item.issue,
+      volume: asNumber(item.volume),
+      issue: asNumber(item.issue),
+      edition: asNumber(item.edition),
       'page-range': normalizePageRange(item.pages),
-      url: {
-        value: item.url,
-        date: dateOnly(item.accessDate),
-      },
-      parent: makeParent(item),
+      url: item.accessDate ? { value: item.url, date: dateOnly(item.accessDate) } : item.url,
       publisher: makePublisher(item),
       genre: item.type,
       affiliated: makeAffiliates(item),
+      parent,
     }
-    const parent = makeParent(item)
-    if (parent) entry.parent = parent
 
     if (item.date) {
       entry.date = dateOnly(item.date, item.originalDate)
@@ -437,36 +508,49 @@ export const Hayagriva = new class {
     else if (item.itemType === 'webpage' && item.accessDate) {
       entry.date = dateOnly(item.accessDate)
     }
-    if (item.language) entry.language = item.language
-    if (item.volume && deepHas(entry.parent, 'volume')) delete entry.volume
-    else if (item.volume) entry.volume = asNumber(item.volume)
-    if (item.issue) entry.issue = asNumber(item.issue)
-    if (item.pages) entry['page-range'] = normalizePageRange(item.pages)
 
-    if (item.url || item.accessDate) {
-      entry.url = item.accessDate
-        ? { value: item.url, date: dateOnly(item.accessDate) }
-        : item.url
+    if (item.volume && deepHas(entry.parent, 'volume')) {
+      delete entry.volume
+    }
+    else if (item.volume) {
+      entry.volume = asNumber(item.volume)
     }
 
+    if (item.pages) entry['page-range'] = normalizePageRange(item.pages)
+
+    if (item.volume && deepHas(entry.parent, 'volume')) delete entry.volume
+
     if (!entry.publisher && !entry.parent && (item.publisher || item.place)) {
-      entry.publisher = item.place
-        ? { name: item.publisher, location: item.place }
-        : item.publisher
+      if (item.itemType === 'preprint') entry.location = item.place
+      else {
+        entry.publisher = item.place
+          ? { name: item.publisher, location: item.place }
+          : item.publisher
+      }
     }
 
     const serial = serialNumber(item)
     if (hasContent(serial)) entry['serial-number'] = serial
 
     const primary = Schema.primaryCreator[item.itemType] || 'author'
-    const creators: Record<string, string[]> = {
+    const creators: Record<string, hg.Person[]> = {
       author: [],
       editor: [],
       translator: [],
       collaborator: [],
     }
     for (const creator of item.creators || []) {
-      const name = creator.name || [creator.lastName, creator.firstName].filter(part => part).join(', ')
+      const firstName = creator.firstName || ''
+      const [givenName, ...suffix] = firstName.split(',')
+      let name: hg.Person = creator.name || [creator.lastName, creator.firstName].filter(part => part).join(', ')
+      // Zotero stores suffixes after a comma in firstName; represent those parts explicitly in Hayagriva.
+      if (!creator.name && creator.lastName && suffix.some(part => part.trim())) {
+        name = {
+          name: creator.lastName,
+          'given-name': givenName.trim(),
+          suffix: suffix.join(',').trim(),
+        }
+      }
       if (!name) continue
 
       switch (creator.creatorType) {
@@ -486,18 +570,17 @@ export const Hayagriva = new class {
       }
     }
 
-    for (const [ role, persons ] of Object.entries(creators)) {
+    for (const [role, persons] of Object.entries(creators)) {
       if (persons.length) entry[role] = persons
     }
 
-    if (item.type) entry.genre = item.type
     if (skipField) {
       for (const field of Object.keys(entry)) {
         if (`hayagriva.${entry.type}.${field}`.match(skipField)) delete entry[field]
       }
     }
 
-    return clean(entry) as hg.TopLevelEntry
+    return WordBracing.apply(clean(entry)) as hg.TopLevelEntry
   }
 
   private compile(postscript?: string): Postscript {

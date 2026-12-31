@@ -1,0 +1,44 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: MR1870153
+    creators:
+      - creatorType: author
+        firstName: Jan
+        lastName: Franců
+      - creatorType: author
+        firstName: Pavel
+        lastName: Krejčí
+    dateAdded: "2026-12-29T04:28:51Z"
+    dateModified: "2026-12-29T04:28:51Z"
+    itemID: 136
+    itemKey: 4M9HETEH
+    itemType: bookSection
+    key: 4M9HETEH
+    libraryID: 1
+    notes: []
+    relations: {}
+    tags: []
+    title: Homogenization of scalar wave equation with hysteresis operator
+    uri: "http://zotero.org/users/8230813/items/4M9HETEH"
+    version: 0
+version:
+  bbt: 9.0.81.emile.Mac.fritz.box
+  zotero: "11.0"

@@ -146,7 +146,7 @@ export class ExportCache {
   public async load(translator: string, context: string): Promise<{ context: number | false; items: Map<number, ExportedItem> }> {
     const tx = Cache.db.transaction([ 'Export', 'ExportContext' ], 'readwrite')
 
-    let contextID: number | false = false
+    let contextID: number | false
     const items: Map<number, ExportedItem> = new Map
 
     try {

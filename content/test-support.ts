@@ -160,7 +160,11 @@ export class TestSupport {
 
     if (!path) return 0
 
-    const before = await Zotero.Items.getAll(Zotero.Libraries.userLibraryID, true, false, true)
+    function regular(items: Zotero.Item[]): Zotero.Item[] {
+      return items.filter(item => !item.isFeedItem && item.isRegularItem())
+    }
+
+    const before = regular(await Zotero.Items.getAll(Zotero.Libraries.userLibraryID))
 
     if (path.endsWith('.aux')) {
       await AUXScanner.scan(path)
@@ -173,7 +177,7 @@ export class TestSupport {
 
     await Zotero.Promise.delay(Zotero.Prefs.get('translators.better-bibtex.itemObserverDelay') as number * 3)
 
-    const after = await Zotero.Items.getAll(Zotero.Libraries.userLibraryID, true, false, true)
+    const after = regular(await Zotero.Items.getAll(Zotero.Libraries.userLibraryID))
 
     if (bibstyle) {
       const items = await Zotero.Items.getAll(Zotero.Libraries.userLibraryID, true)
@@ -242,6 +246,12 @@ export class TestSupport {
       if (sortedIDs === JSON.stringify(selected.sort())) return true
     }
     throw new Error(`failed to select ${ ids }`)
+  }
+
+  public async migrateTeX(): Promise<void> {
+    const pane = Zotero.getActiveZoteroPane()
+    if (!pane) throw new Error('Cannot migrate TeX: no active Zotero pane')
+    await Zotero.BetterBibTeX.MenuHelper.migrateTeX(pane.getSelectedItems())
   }
 
   public async find(query: { contains: string; is: string }, expected = 1): Promise<number[]> {

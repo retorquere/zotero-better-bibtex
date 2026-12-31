@@ -1,0 +1,135 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: "El-HusseiniToeplerSalamon:2004"
+    creators:
+      - creatorType: author
+        firstName: Hashem
+        lastName: El-Husseini
+      - creatorType: author
+        firstName: Stefan
+        lastName: Toepler
+      - creatorType: author
+        firstName: Lester M.
+        lastName: Salamon
+      - creatorType: editor
+        firstName: Lester M.
+        lastName: Salamon
+      - creatorType: editor
+        firstName: S. Wojciech
+        lastName: Sokolowski
+    date: "2004"
+    dateAdded: "2026-12-27T14:58:44Z"
+    dateModified: "2026-12-27T14:58:44Z"
+    extra: "Section: 12"
+    itemID: 404
+    itemKey: VYM4UK6N
+    itemType: bookSection
+    key: VYM4UK6N
+    libraryID: 1
+    notes: []
+    pages: 227–32
+    publicationTitle: "Global civil society: dimensions of the nonprofit sector"
+    publisher: Kumarian Press
+    relations: {}
+    tags: []
+    title: Lebanon
+    uri: "http://zotero.org/users/8230813/items/VYM4UK6N"
+    version: 0
+    volume: "2"
+  - DOI: 10.1111/disa.12301
+    attachments:
+      - dateAdded: "2026-12-27T14:58:44Z"
+        dateModified: "2026-12-27T14:58:44Z"
+        itemType: attachment
+        relations: {}
+        tags: []
+        title: bdsk-url-1
+        uri: "http://zotero.org/users/8230813/items/PQVCCFRG"
+        url: "https://doi.org/10.1111/disa.12301"
+      - dateAdded: "2026-12-27T14:58:44Z"
+        dateModified: "2026-12-27T14:58:44Z"
+        itemType: attachment
+        path: /Users/emile/.BBTTEST/zotero/storage/PNGUC5J3/KraftSmith2019 - Between international donors and local faith communities Intermediaries.pdf
+        relations: {}
+        tags: []
+        title: KraftSmith2019 - Between international donors and local faith communities Intermediaries
+        uri: "http://zotero.org/users/8230813/items/PNGUC5J3"
+    autoJournalAbbreviation: ""
+    citationKey: "KraftSmith:2019"
+    creators:
+      - creatorType: author
+        firstName: Kathryn
+        lastName: Kraft
+      - creatorType: author
+        firstName: Jonathan D.
+        lastName: Smith
+    date: 2019-01
+    dateAdded: "2026-12-27T14:58:44Z"
+    dateModified: "2026-12-27T14:58:44Z"
+    extra: |-
+      tex.date-added: 2020-08-07 09:07:58 -0400
+      tex.date-modified: 2020-08-07 09:09:07 -0400
+    issue: "1"
+    itemID: 406
+    itemKey: IFKI3A7R
+    itemType: journalArticle
+    key: IFKI3A7R
+    libraryID: 1
+    notes: []
+    pages: 24–45
+    publicationTitle: Disasters
+    relations: {}
+    tags:
+      - tag: 000000000000 Read next
+    title: "Between international donors and local faith communities: intermediaries in humanitarian assistance to Syrian refugees in Jordan and Lebanon"
+    uri: "http://zotero.org/users/8230813/items/IFKI3A7R"
+    version: 0
+    volume: "43"
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: "SalamonSokolowski:2004"
+    creators:
+      - creatorType: editor
+        firstName: Lester M.
+        lastName: Salamon
+      - creatorType: editor
+        firstName: S. Wojciech
+        lastName: Sokolowski
+    date: "2004"
+    dateAdded: "2026-12-27T14:58:44Z"
+    dateModified: "2026-12-27T14:58:44Z"
+    itemID: 405
+    itemKey: AEIDGH99
+    itemType: book
+    key: AEIDGH99
+    libraryID: 1
+    notes: []
+    place: "Bloomfield, CT"
+    publisher: Kumarian Press
+    relations: {}
+    tags: []
+    title: "Global civil society: dimensions of the nonprofit sector"
+    uri: "http://zotero.org/users/8230813/items/AEIDGH99"
+    version: 0
+    volume: "2"
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

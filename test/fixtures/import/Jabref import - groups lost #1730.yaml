@@ -1,0 +1,494 @@
+---
+collections:
+  24T36JJC:
+    collections:
+      - 63X3MCQ8
+      - Y6Y5CM3R
+      - TRBGST8D
+    items: []
+    key: 24T36JJC
+    name: "Jabref import - groups lost #1730-5"
+    parent: ""
+  63X3MCQ8:
+    collections:
+      - YSY6ERNR
+      - S9HUAURA
+    items:
+      - 130
+    key: 63X3MCQ8
+    name: Group1
+    parent: 24T36JJC
+  6TY2N92K:
+    collections:
+      - MYX9TP9S
+      - LT7J56SC
+    items: []
+    key: 6TY2N92K
+    name: "Jabref import - groups lost #1730-3"
+    parent: ""
+  7LZT67VU:
+    collections: []
+    items: []
+    key: 7LZT67VU
+    name: jfd1
+    parent: TRBGST8D
+  H755CJYL:
+    collections: []
+    items:
+      - 123
+    key: H755CJYL
+    name: Group1b
+    parent: MYX9TP9S
+  LT7J56SC:
+    collections: []
+    items:
+      - 121
+      - 125
+    key: LT7J56SC
+    name: Group2
+    parent: 6TY2N92K
+  MYX9TP9S:
+    collections:
+      - WUEHTUBA
+      - H755CJYL
+    items:
+      - 123
+    key: MYX9TP9S
+    name: Group1
+    parent: 6TY2N92K
+  S9HUAURA:
+    collections: []
+    items: []
+    key: S9HUAURA
+    name: Group1b
+    parent: 63X3MCQ8
+  TRBGST8D:
+    collections:
+      - 7LZT67VU
+    items: []
+    key: TRBGST8D
+    name: Markings
+    parent: 24T36JJC
+  WUEHTUBA:
+    collections: []
+    items:
+      - 123
+      - 125
+      - 127
+    key: WUEHTUBA
+    name: Group1a
+    parent: MYX9TP9S
+  Y6Y5CM3R:
+    collections: []
+    items:
+      - 128
+      - 132
+    key: Y6Y5CM3R
+    name: Group2
+    parent: 24T36JJC
+  YSY6ERNR:
+    collections: []
+    items:
+      - 132
+      - 134
+    key: YSY6ERNR
+    name: Group1a
+    parent: 63X3MCQ8
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+items:
+  - DOI: 10.3390/electronics9081219
+    attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: Chau2020
+    creators:
+      - creatorType: author
+        firstName: Arnold
+        lastName: Chau
+      - creatorType: author
+        firstName: John
+        lastName: Dawson
+      - creatorType: author
+        firstName: Paul
+        lastName: Mitchell
+      - creatorType: author
+        firstName: Tian Hong
+        lastName: Loh
+    date: "2020"
+    dateAdded: "2026-12-27T15:51:51Z"
+    dateModified: "2026-12-27T15:51:51Z"
+    extra: |-
+      tex.owner: jfd1
+      tex.timestamp: 2020.07.14
+    issue: "8"
+    itemID: 128
+    itemKey: K694JZVR
+    itemType: journalArticle
+    key: K694JZVR
+    libraryID: 1
+    notes:
+      - dateAdded: "2026-12-27T15:51:51Z"
+        dateModified: "2026-12-27T15:51:51Z"
+        itemType: note
+        key: DBNEVZGD
+        note: "Submitted: 8 June 2020; Revised 13 July 2020, Accepted 27 July 2020"
+        parentItem: K694JZVR
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/DBNEVZGD"
+        version: 0
+    pages: "1219"
+    publicationTitle: Electronics
+    relations: {}
+    tags: []
+    title: Virtual sensing directional hub MAC (VSDH-MAC) protocol with power control
+    uri: "http://zotero.org/users/8230813/items/K694JZVR"
+    url: "http://eprints.whiterose.ac.uk/163808/"
+    version: 0
+    volume: "9"
+  - DOI: 10.3390/electronics9081219
+    attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: Chau2020
+    creators:
+      - creatorType: author
+        firstName: Arnold
+        lastName: Chau
+      - creatorType: author
+        firstName: John
+        lastName: Dawson
+      - creatorType: author
+        firstName: Paul
+        lastName: Mitchell
+      - creatorType: author
+        firstName: Tian Hong
+        lastName: Loh
+    date: "2020"
+    dateAdded: "2026-12-27T15:51:51Z"
+    dateModified: "2026-12-27T15:51:51Z"
+    extra: |-
+      tex.owner: jfd1
+      tex.timestamp: 2020.07.14
+    issue: "8"
+    itemID: 121
+    itemKey: Y2QA8SC8
+    itemType: journalArticle
+    key: Y2QA8SC8
+    libraryID: 1
+    notes:
+      - dateAdded: "2026-12-27T15:51:51Z"
+        dateModified: "2026-12-27T15:51:51Z"
+        itemType: note
+        key: NSBCB3P5
+        note: "Submitted: 8 June 2020; Revised 13 July 2020, Accepted 27 July 2020"
+        parentItem: Y2QA8SC8
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/NSBCB3P5"
+        version: 0
+    pages: "1219"
+    publicationTitle: Electronics
+    relations: {}
+    tags: []
+    title: Virtual sensing directional hub MAC (VSDH-MAC) protocol with power control
+    uri: "http://zotero.org/users/8230813/items/Y2QA8SC8"
+    url: "http://eprints.whiterose.ac.uk/163808/"
+    version: 0
+    volume: "9"
+  - DOI: 10.1109/EMCEUROPE48519.2020.9245741
+    attachments: []
+    autoJournalAbbreviation: 2020 Int. Symp. Electromagn. Compat. - EMC Eur.
+    citationKey: Marvin2020
+    creators:
+      - creatorType: author
+        firstName: Andy
+        lastName: Marvin
+      - creatorType: author
+        firstName: John
+        lastName: Dawson
+      - creatorType: author
+        firstName: Linda
+        lastName: Dawson
+      - creatorType: author
+        firstName: Haiyan
+        lastName: Xie
+      - creatorType: author
+        firstName: Arunkumar
+        lastName: Venkateshaiah
+    date: "2020"
+    dateAdded: "2026-12-27T15:51:51Z"
+    dateModified: "2026-12-27T15:51:51Z"
+    extra: |-
+      tex.owner: jfd1
+      tex.timestamp: 2020.02.07
+    itemID: 123
+    itemKey: YBF289DP
+    itemType: conferencePaper
+    key: YBF289DP
+    libraryID: 1
+    notes:
+      - dateAdded: "2026-12-27T15:51:51Z"
+        dateModified: "2026-12-27T15:51:51Z"
+        itemType: note
+        key: 7YS6V8SL
+        note: "Submitted 6 Feb 2020, Accepted 17 April 2020,"
+        parentItem: YBF289DP
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/7YS6V8SL"
+        version: 0
+    publicationTitle: 2020 international symposium on electromagnetic compatibility - EMC EUROPE
+    relations: {}
+    tags: []
+    title: An experimental study of the variability of the shielding effectiveness of circuit board shields
+    uri: "http://zotero.org/users/8230813/items/YBF289DP"
+    url: "http://eprints.whiterose.ac.uk/160135/"
+    version: 0
+  - DOI: 10.1109/EMCEUROPE48519.2020.9245741
+    attachments: []
+    autoJournalAbbreviation: 2020 Int. Symp. Electromagn. Compat. - EMC Eur.
+    citationKey: Marvin2020
+    creators:
+      - creatorType: author
+        firstName: Andy
+        lastName: Marvin
+      - creatorType: author
+        firstName: John
+        lastName: Dawson
+      - creatorType: author
+        firstName: Linda
+        lastName: Dawson
+      - creatorType: author
+        firstName: Haiyan
+        lastName: Xie
+      - creatorType: author
+        firstName: Arunkumar
+        lastName: Venkateshaiah
+    date: "2020"
+    dateAdded: "2026-12-27T15:51:51Z"
+    dateModified: "2026-12-27T15:51:51Z"
+    extra: |-
+      tex.owner: jfd1
+      tex.timestamp: 2020.02.07
+    itemID: 130
+    itemKey: ZTZVQLDE
+    itemType: conferencePaper
+    key: ZTZVQLDE
+    libraryID: 1
+    notes:
+      - dateAdded: "2026-12-27T15:51:51Z"
+        dateModified: "2026-12-27T15:51:51Z"
+        itemType: note
+        key: T8J3E4FB
+        note: "Submitted 6 Feb 2020, Accepted 17 April 2020,"
+        parentItem: ZTZVQLDE
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/T8J3E4FB"
+        version: 0
+    publicationTitle: 2020 international symposium on electromagnetic compatibility - EMC EUROPE
+    relations: {}
+    tags: []
+    title: An experimental study of the variability of the shielding effectiveness of circuit board shields
+    uri: "http://zotero.org/users/8230813/items/ZTZVQLDE"
+    url: "http://eprints.whiterose.ac.uk/160135/"
+    version: 0
+  - DOI: 10.1109/EMCEUROPE48519.2020.9245804
+    attachments: []
+    autoJournalAbbreviation: 2020 Int. Symp. Electromagn. Compat. - EMC Eur.
+    citationKey: Venkateshaiah2020
+    creators:
+      - creatorType: author
+        firstName: Arunkumar H.
+        lastName: Venkateshaiah
+      - creatorType: author
+        firstName: Haiyan
+        lastName: Xie
+      - creatorType: author
+        firstName: John F.
+        lastName: Dawson
+      - creatorType: author
+        firstName: Andrew C.
+        lastName: Marvin
+      - creatorType: author
+        firstName: Linda
+        lastName: Dawson
+      - creatorType: author
+        firstName: Martin P.
+        lastName: Robinson
+    date: "2020"
+    dateAdded: "2026-12-27T15:51:51Z"
+    dateModified: "2026-12-27T15:51:51Z"
+    extra: |-
+      tex.owner: jfd1
+      tex.timestamp: 2020.04.20
+    itemID: 132
+    itemKey: JPJIQBGV
+    itemType: conferencePaper
+    key: JPJIQBGV
+    libraryID: 1
+    notes:
+      - dateAdded: "2026-12-27T15:51:51Z"
+        dateModified: "2026-12-27T15:51:51Z"
+        itemType: note
+        key: ULLJQ66W
+        note: "Submitted 6 Feb 2020, Accepted 17 April 2020,"
+        parentItem: JPJIQBGV
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/ULLJQ66W"
+        version: 0
+    publicationTitle: 2020 international symposium on electromagnetic compatibility - EMC EUROPE
+    relations: {}
+    tags: []
+    title: "Coupling of energy into PCB traces in a reverberant environment: absorption cross-section and risk of susceptibility"
+    uri: "http://zotero.org/users/8230813/items/JPJIQBGV"
+    url: "http://eprints.whiterose.ac.uk/160133/"
+    version: 0
+  - DOI: 10.1109/EMCEUROPE48519.2020.9245804
+    attachments: []
+    autoJournalAbbreviation: 2020 Int. Symp. Electromagn. Compat. - EMC Eur.
+    citationKey: Venkateshaiah2020
+    creators:
+      - creatorType: author
+        firstName: Arunkumar H.
+        lastName: Venkateshaiah
+      - creatorType: author
+        firstName: Haiyan
+        lastName: Xie
+      - creatorType: author
+        firstName: John F.
+        lastName: Dawson
+      - creatorType: author
+        firstName: Andrew C.
+        lastName: Marvin
+      - creatorType: author
+        firstName: Linda
+        lastName: Dawson
+      - creatorType: author
+        firstName: Martin P.
+        lastName: Robinson
+    date: "2020"
+    dateAdded: "2026-12-27T15:51:51Z"
+    dateModified: "2026-12-27T15:51:51Z"
+    extra: |-
+      tex.__markedentry: [jfd1:1]
+      tex.owner: jfd1
+      tex.timestamp: 2020.04.20
+    itemID: 125
+    itemKey: XIZTST9D
+    itemType: conferencePaper
+    key: XIZTST9D
+    libraryID: 1
+    notes:
+      - dateAdded: "2026-12-27T15:51:51Z"
+        dateModified: "2026-12-27T15:51:51Z"
+        itemType: note
+        key: QY7CZ7K9
+        note: "Submitted 6 Feb 2020, Accepted 17 April 2020,"
+        parentItem: XIZTST9D
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/QY7CZ7K9"
+        version: 0
+    publicationTitle: 2020 international symposium on electromagnetic compatibility - EMC EUROPE
+    relations: {}
+    tags: []
+    title: "Coupling of energy into PCB traces in a reverberant environment: absorption cross-section and risk of susceptibility"
+    uri: "http://zotero.org/users/8230813/items/XIZTST9D"
+    url: "http://eprints.whiterose.ac.uk/160133/"
+    version: 0
+  - DOI: 10.1109/TEMC.2019.2954303
+    attachments: []
+    autoJournalAbbreviation: Electromagn. Compat. IEEE Trans. On
+    citationKey: Xie2020
+    creators:
+      - creatorType: author
+        firstName: Haiyan
+        lastName: Xie
+      - creatorType: author
+        firstName: John F.
+        lastName: Dawson
+      - creatorType: author
+        firstName: Andy C.
+        lastName: Marvin
+      - creatorType: author
+        firstName: Martin P.
+        lastName: Robinson
+    date: 2020-08
+    dateAdded: "2026-12-27T15:51:51Z"
+    dateModified: "2026-12-27T15:51:51Z"
+    extra: |-
+      tex.owner: jfd1
+      tex.timestamp: 2021.01.28
+    issue: "4"
+    itemID: 134
+    itemKey: BDP5UL5L
+    itemType: journalArticle
+    key: BDP5UL5L
+    libraryID: 1
+    notes: []
+    pages: 1128-1135
+    publicationTitle: "Electromagnetic Compatibility, IEEE Transactions on"
+    relations: {}
+    tags: []
+    title: Numerical and analytical analysis of stochastic electromagnetic fields coupling to a printed circuit board trace
+    uri: "http://zotero.org/users/8230813/items/BDP5UL5L"
+    url: "http://eprints.whiterose.ac.uk/154302/"
+    version: 0
+    volume: "62"
+  - DOI: 10.1109/TEMC.2019.2954303
+    attachments: []
+    autoJournalAbbreviation: Electromagn. Compat. IEEE Trans. On
+    citationKey: Xie2020
+    creators:
+      - creatorType: author
+        firstName: Haiyan
+        lastName: Xie
+      - creatorType: author
+        firstName: John F.
+        lastName: Dawson
+      - creatorType: author
+        firstName: Andy C.
+        lastName: Marvin
+      - creatorType: author
+        firstName: Martin P.
+        lastName: Robinson
+    date: 2020-08
+    dateAdded: "2026-12-27T15:51:51Z"
+    dateModified: "2026-12-27T15:51:51Z"
+    extra: |-
+      tex.owner: jfd1
+      tex.timestamp: 2021.01.28
+    issue: "4"
+    itemID: 127
+    itemKey: KYKJI2F8
+    itemType: journalArticle
+    key: KYKJI2F8
+    libraryID: 1
+    notes: []
+    pages: 1128-1135
+    publicationTitle: "Electromagnetic Compatibility, IEEE Transactions on"
+    relations: {}
+    tags: []
+    title: Numerical and analytical analysis of stochastic electromagnetic fields coupling to a printed circuit board trace
+    uri: "http://zotero.org/users/8230813/items/KYKJI2F8"
+    url: "http://eprints.whiterose.ac.uk/154302/"
+    version: 0
+    volume: "62"
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

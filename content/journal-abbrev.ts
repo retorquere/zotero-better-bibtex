@@ -65,7 +65,7 @@ export const JournalAbbrev = new class {
   }
 
   public get(item, mode: 'abbrev' | 'auto' | 'abbrev+auto' = 'abbrev+auto'): string {
-    const zotero_item = !!(item._objectType) // eslint-disable-line no-underscore-dangle
+    const zotero_item = item.objectType === 'item'
     if (!zotero_item) item = simplifyForExport(item, { creators: false, scrub: false })
 
     const itemType = zotero_item ? Zotero.ItemTypes.getName(item.itemTypeID) : item.itemType

@@ -1,0 +1,133 @@
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  preferences:
+    citekeyFormat: auth.lower + shorttitle(3, 3) + year
+  options: {}
+collections: {}
+items:
+  - itemType: journalArticle
+    title: 'Effect of potentially modifiable risk factors associated with myocardial infarction in 52 countries (the INTERHEART study): case-control study'
+    date: 2004 Sep 11-17
+    volume: '364'
+    issue: '9438'
+    pages: 937-952
+    publicationTitle: Lancet (London, England)
+    ISSN: 0140-6736
+    DOI: 10.1016/S0140-6736(04)17018-9
+    language: eng
+    creators:
+      - firstName: Salim
+        lastName: Yusuf
+        creatorType: author
+      - firstName: Steven
+        lastName: Hawken
+        creatorType: author
+      - firstName: Stephanie
+        lastName: Ounpuu
+        creatorType: author
+    tags: []
+    notes: []
+    attachments: []
+    itemID: 1
+  - itemType: journalArticle
+    title: Clinical trials in children
+    date: 2004 Aug 28-Sep 3
+    volume: '364'
+    issue: '9436'
+    pages: 803-811
+    publicationTitle: Lancet (London, England)
+    ISSN: 0140-6736
+    DOI: 10.1016/S0140-6736(04)16942-0
+    language: eng
+    creators:
+      - firstName: Patrina H Y
+        lastName: Caldwell
+        creatorType: author
+      - firstName: Sharon B
+        lastName: Murphy
+        creatorType: author
+      - firstName: Phyllis N
+        lastName: Butow
+        creatorType: author
+      - firstName: Jonathan C
+        lastName: Craig
+        creatorType: author
+    tags: []
+    notes: []
+    attachments: []
+    itemID: 2
+  - itemType: journalArticle
+    title: 'Zotero: harnessing the power of a personal bibliographic manager'
+    date: 2010 Sep-Oct
+    volume: '35'
+    issue: '5'
+    pages: 205-207
+    publicationTitle: Nurse Educator
+    ISSN: 1538-9855
+    DOI: 10.1097/NNE.0b013e3181ed81e4
+    language: eng
+    creators:
+      - firstName: Jaekea T.
+        lastName: Coar
+        creatorType: author
+      - firstName: Jeanne P.
+        lastName: Sewell
+        creatorType: author
+    tags: []
+    notes: []
+    attachments: []
+    itemID: 3
+  - itemType: journalArticle
+    title: Customized Reconstruction of Lower Eyelid Defects
+    date: 2024 Jan-Feb 01
+    volume: '35'
+    issue: '1'
+    pages: 233-236
+    publicationTitle: The Journal of Craniofacial Surgery
+    ISSN: 1536-3732
+    DOI: 10.1097/SCS.0000000000009807
+    language: eng
+    creators:
+      - firstName: Hyeokjae
+        lastName: Kwon
+        creatorType: author
+      - firstName: Bokeun
+        lastName: Song
+        creatorType: author
+      - firstName: Yooseok
+        lastName: Ha
+        creatorType: author
+      - firstName: Sunje
+        lastName: Kim
+        creatorType: author
+      - firstName: Sang-Ha
+        lastName: Oh
+        creatorType: author
+      - firstName: Young-Joon
+        lastName: Seo
+        creatorType: author
+      - firstName: Seung Han
+        lastName: Song
+        creatorType: author
+    tags: []
+    notes: []
+    attachments: []
+    itemID: 4
+  - itemType: journalArticle
+    title: 'Take Ten: Need-to-Know Facts About Breast Cancer'
+    date: 2010 January/February
+    volume: '14'
+    issue: '1'
+    publicationTitle: ACSM'S Health & Fitness Journal
+    ISSN: 1091-5397
+    DOI: 10.1249/FIT.0b013e3181c6723d
+    language: eng
+    creators:
+      - firstName: James A.
+        lastName: Peterson
+        creatorType: author
+    tags: []
+    notes: []
+    attachments: []
+    itemID: 5

@@ -1,0 +1,117 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: formanOneFlewCuckoo1975
+    creators:
+      - creatorType: director
+        firstName: Miloš
+        lastName: Forman
+    date: "1975"
+    dateAdded: "2026-12-29T04:28:53Z"
+    dateModified: "2026-12-29T04:28:53Z"
+    itemID: 137
+    itemKey: 4QLHQGJP
+    itemType: videoRecording
+    key: 4QLHQGJP
+    libraryID: 1
+    notes: []
+    publisher: United Artists
+    relations: {}
+    tags:
+      - tag: Drama
+      - tag: Mentally illQMentallyill
+    title: "One flew over the cuckoo's nest"
+    uri: "http://zotero.org/users/8230813/items/4QLHQGJP"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: formanOneFlewCuckoo1975-epi
+    creators:
+      - creatorType: director
+        firstName: Miloš
+        lastName: Forman
+    date: "1975"
+    dateAdded: "2026-12-29T04:28:53Z"
+    dateModified: "2026-12-29T04:28:53Z"
+    itemID: 140
+    itemKey: MLMB77U7
+    itemType: tvBroadcast
+    key: MLMB77U7
+    libraryID: 1
+    notes: []
+    publisher: United Artists
+    relations: {}
+    tags:
+      - tag: Drama
+      - tag: Mentally illQMentallyill
+    title: "One flew over the cuckoo's nest"
+    uri: "http://zotero.org/users/8230813/items/MLMB77U7"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: formanOneFlewCuckoo1975-film
+    creators:
+      - creatorType: director
+        firstName: Miloš
+        lastName: Forman
+    date: "1975"
+    dateAdded: "2026-12-29T04:28:53Z"
+    dateModified: "2026-12-29T04:28:53Z"
+    itemID: 138
+    itemKey: 6ZU2N4K5
+    itemType: film
+    key: 6ZU2N4K5
+    libraryID: 1
+    notes: []
+    publisher: United Artists
+    relations: {}
+    tags:
+      - tag: Drama
+      - tag: Mentally illQMentallyill
+    title: "One flew over the cuckoo's nest"
+    uri: "http://zotero.org/users/8230813/items/6ZU2N4K5"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: formanOneFlewCuckoo1975-tv
+    creators:
+      - creatorType: director
+        firstName: Miloš
+        lastName: Forman
+    date: "1975"
+    dateAdded: "2026-12-29T04:28:53Z"
+    dateModified: "2026-12-29T04:28:53Z"
+    itemID: 139
+    itemKey: 79NETDDV
+    itemType: tvBroadcast
+    key: 79NETDDV
+    libraryID: 1
+    notes: []
+    publisher: United Artists
+    relations: {}
+    tags:
+      - tag: Drama
+      - tag: Mentally illQMentallyill
+    title: "One flew over the cuckoo's nest"
+    uri: "http://zotero.org/users/8230813/items/79NETDDV"
+    version: 0
+version:
+  bbt: 9.0.81.emile.Mac.fritz.box
+  zotero: "11.0"

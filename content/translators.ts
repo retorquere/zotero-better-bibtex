@@ -1,23 +1,27 @@
-/* eslint-disable no-case-declarations, @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
 
 import merge from 'lodash.merge'
-import { Cache } from './translators/worker'
 import { serializer } from './item-export-format'
+import { Cache } from './translators/worker'
 
 const { ZOTERO_CONFIG } = ChromeUtils.importESModule('resource://zotero/config.mjs')
+import { parse } from '@retorquere/bibtex-parser'
+import { Exporter as TeXExporter } from '../translators/bibtex/exporter'
 
-import { Preference } from './prefs'
-import { affects, Preferences } from '../gen/preferences/meta'
-import { log } from './logger'
-import { Events } from './events'
 import { newQueue } from '@henrygd/queue'
-import { orchestrator } from './orchestrator'
+import { affects, Preferences } from '../gen/preferences/meta'
+import { byId, byLabel, bySlug, Header, headers as Headers } from '../gen/translators'
 import type { Reason } from './bootstrap'
-import { Header, headers as Headers, byLabel, byId, bySlug } from '../gen/translators'
-import { Job, worker, Exporter, Message } from './translators/worker'
+import { Events } from './events'
 import { selectedLibraryID } from './library'
+import { log } from './logger'
+import { orchestrator } from './orchestrator'
+import { Preference } from './prefs'
+import { Exporter, Job, Message, worker } from './translators/worker'
 
 Events.on('preference-changed', async ({ data: pref }) => {
+  if (pref === 'strings') await Translators.cacheStrings()
+
   for (const translator of (affects[pref] || [])) {
     await Cache.Exports.dropTranslator(translator)
   }
@@ -34,7 +38,14 @@ class TimeoutError extends Error {
   }
 }
 
-export type ExportScope = { type: 'items'; items: any[] } | { type: 'library'; id: number } | { type: 'collection'; collection: any }
+export type ExportScope =
+  | { type: 'items'; items: any[] }
+  | { type: 'library'; id: number }
+  | { type: 'collection'; collection: any }
+  | { type: 'collections'; collections: any[] }
+
+type CollectionScope = Extract<ExportScope, { type: 'collection' | 'collections' }>
+
 export type ExportJob = {
   translatorID: string
   displayOptions: Record<string, boolean>
@@ -48,7 +59,6 @@ export type ExportJob = {
   timeout?: number
 }
 
-// export singleton: https://k94n.com/es6-modules-single-instance-pattern
 export const Translators = new class {
   public byId: Record<string, Header> = {}
   public byLabel: Record<string, Header> = {}
@@ -65,8 +75,10 @@ export const Translators = new class {
     orchestrator.add({
       id: 'translators',
       description: 'translators',
-      needs: [ 'worker', 'keymanager' ],
+      needs: ['worker', 'keymanager'],
       startup: async () => {
+        await this.cacheStrings()
+
         worker.addEventListener('message', (e: Event) => {
           const data = (e as MessageEvent).data as Message
           if (!data || (data as unknown as any).id) return // data.id means it is a JSON-RPC message
@@ -103,7 +115,7 @@ export const Translators = new class {
 
         const quickCopy = Zotero.Prefs.get('export.quickCopy.setting')
         for (const header of Headers) {
-          if (quickCopy === `export=${ header.translatorID }`) Zotero.Prefs.clear('export.quickCopy.setting')
+          if (quickCopy === `export=${header.translatorID}`) Zotero.Prefs.clear('export.quickCopy.setting')
 
           try {
             Translators.uninstall(header.label)
@@ -114,6 +126,13 @@ export const Translators = new class {
         await Zotero.Translators.reinit()
       },
     })
+  }
+
+  /** Refresh both export contexts only when the strings preference changes. */
+  public async cacheStrings(): Promise<void> {
+    const strings: Record<string, string> = Preference.strings ? parse(Preference.strings).strings : {}
+    TeXExporter.setStrings(strings)
+    await Exporter.setStrings(strings)
   }
 
   public getTranslatorId(name: string): string {
@@ -134,16 +153,16 @@ export const Translators = new class {
         return this.bySlug.BetterBibTeX.translatorID
     }
 
-    for (const [ id, translator ] of (Object.entries(this.byId))) {
-      if (name_lc === translator.label.toLowerCase().replace(/ /g, '') && [ 'yaml', 'json', 'bib' ].includes(translator.target)) return id
+    for (const [id, translator] of (Object.entries(this.byId))) {
+      if (name_lc === translator.label.toLowerCase().replace(/ /g, '') && ['yaml', 'json', 'bib'].includes(translator.target)) return id
     }
 
     if (typeof name === 'string' && name.match(/^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}?$/)) return name
 
-    throw new Error(`getTranslatorId: ${ JSON.stringify(name) } could not be resolved to a translator`)
+    throw new Error(`getTranslatorId: ${JSON.stringify(name)} could not be resolved to a translator`)
   }
 
-  public async importString(str) {
+  public async importString(str, targetLibraryID?: number) {
     await Zotero.BetterBibTeX.ready
     const translation = new Zotero.Translate.Import
     translation.setString(str)
@@ -159,7 +178,7 @@ export const Translators = new class {
 
     if (!translators.length) throw new Error('No translators found')
 
-    const libraryID = selectedLibraryID()
+    const libraryID = targetLibraryID ?? selectedLibraryID()
     if (typeof libraryID === 'number') await zp.collectionsView.selectLibrary(libraryID)
 
     translation.setTranslator(translators[0])
@@ -209,32 +228,26 @@ export const Translators = new class {
       debugEnabled: !!Zotero.Debug.storing,
     }
 
-    let items: any[] = []
+    let items
     const scope = this.exportScope(job.scope)
     let collections: any[] = []
     switch (scope.type) {
       case 'library':
         items = await Zotero.Items.getAll(scope.id, true)
-        collections = Zotero.Collections.getByLibrary(scope.id) // , true)
+        collections = Zotero.Collections.getByLibrary(scope.id)
         break
 
       case 'items':
         items = scope.items
         break
 
-      case 'collection':
-        collections = Zotero.Collections.getByParent(scope.collection.id, true)
-        const items_with_duplicates = new Set(scope.collection.getChildItems())
-        for (const collection of collections) {
-          for (const item of collection.getChildItems()) {
-            items_with_duplicates.add(item) // sure hope getChildItems doesn't return a new object?!
-          }
-        }
-        items = Array.from(items_with_duplicates.values())
+      case 'collections':
+      case 'collection': {
+        ;({ items, collections } = this.collectionContents(scope))
         break
-
+      }
       default:
-        throw new Error(`Unexpected scope: ${ Object.keys(scope) }`)
+        throw new Error(`Unexpected scope: ${Object.keys(scope)}`)
     }
     if (job.path && job.canceled) return ''
 
@@ -284,7 +297,7 @@ export const Translators = new class {
 
   // dit laadt de data voor exports van de niet-huidig geselecteerde library, voor bijv auto-export
   private async preload(scope: ExportScope): Promise<void> {
-    let items: any[] = []
+    let items
 
     switch (scope.type) {
       case 'library':
@@ -295,18 +308,13 @@ export const Translators = new class {
         items = scope.items
         break
 
+      case 'collections':
       case 'collection':
-        const withDuplicates = new Set(scope.collection.getChildItems())
-        for (const collection of Zotero.Collections.getByParent(scope.collection.id, true)) {
-          for (const item of collection.getChildItems()) {
-            withDuplicates.add(item)
-          }
-        }
-        items = Array.from(withDuplicates.values())
+        items = this.collectionContents(scope).items
         break
 
       default:
-        throw new Error(`Unexpected scope: ${ Object.keys(scope) }`)
+        throw new Error(`Unexpected scope: ${Object.keys(scope)}`)
     }
 
     const ids = items
@@ -316,22 +324,16 @@ export const Translators = new class {
     if (!ids.length) return
 
     // itemToExportFormat depends on data types loaded on Zotero.Item objects.
-    const topLevelItems = await Zotero.Items.getAsync(ids)
-    if (!topLevelItems.length) return
+    const topLevelItems = await Zotero.Items.getAsync(ids) as Zotero.Item[] | false
+    if (!topLevelItems || !topLevelItems.length) return
 
     await Zotero.Items.loadDataTypes(topLevelItems)
 
-    const childIDs = new Set<number>
-    for (const item of topLevelItems) {
-      if (!item.isRegularItem()) continue
-      for (const id of item.getAttachments()) childIDs.add(id)
-      for (const id of item.getNotes()) childIDs.add(id)
+    const childIDs = topLevelItems.filter(item => item.isRegularItem()).flatMap(item => [ ...item.getAttachments(), ...item.getNotes() ])
+    if (childIDs.length) {
+      const childItems = await Zotero.Items.getAsync(childIDs)
+      await Zotero.Items.loadDataTypes(childItems)
     }
-
-    if (!childIDs.size) return
-
-    const childItems = await Zotero.Items.getAsync([ ...childIDs ])
-    if (childItems.length) await Zotero.Items.loadDataTypes(childItems)
   }
 
   public async exportItems(job: ExportJob): Promise<string> {
@@ -357,11 +359,20 @@ export const Translators = new class {
         break
 
       case 'collection':
-        translation.setCollection(scope.collection)
+        if (translation.setCollections) {
+          translation.setCollections([scope.collection])
+        }
+        else {
+          translation.setCollection(scope.collection)
+        }
+        break
+
+      case 'collections':
+        translation.setCollections(scope.collections)
         break
 
       default:
-        throw new Error(`Unexpected scope: ${ Object.keys(scope) }`)
+        throw new Error(`Unexpected scope: ${Object.keys(scope)}`)
     }
 
     translation.setTranslator(job.translatorID)
@@ -398,7 +409,7 @@ export const Translators = new class {
       const timeout = async () => {
         await Zotero.Promise.delay(job.timeout! * 1000)
         if (!finished) {
-          const err = new TimeoutError(`translation timeout after ${ job.timeout } seconds`, { timeout: job.timeout! })
+          const err = new TimeoutError(`translation timeout after ${job.timeout} seconds`, { timeout: job.timeout! })
           log.error(err)
           throw err
         }
@@ -414,7 +425,7 @@ export const Translators = new class {
   public uninstall(label) {
     try {
       const destFile = Zotero.getTranslatorsDirectory()
-      destFile.append(`${ label }.js`)
+      destFile.append(`${label}.js`)
       if (destFile.exists()) {
         destFile.remove(false)
         return true
@@ -473,24 +484,60 @@ export const Translators = new class {
   private exportScope(scope: ExportScope): ExportScope {
     if (!scope) scope = { type: 'library', id: Zotero.Libraries.userLibraryID }
 
-    if (scope.type === 'collection' && typeof scope.collection === 'number') {
-      return { type: 'collection', collection: Zotero.Collections.get(scope.collection) }
-    }
-
     switch (scope.type) {
       case 'items':
-        if (!scope.items?.length) throw new Error(`invalid scope: ${ JSON.stringify(scope) }`)
+        if (!scope.items?.length) throw new Error(`invalid scope: ${JSON.stringify(scope)}`)
+        break
+      case 'collections':
+        scope.collections = scope.collections.map(coll => typeof coll === 'number' ? Zotero.Collections.get(coll) : coll)
+        if (!scope.collections.length || scope.collections.find(coll => typeof coll?.id !== 'number')) throw new Error(`invalid scope: ${JSON.stringify(scope)}`)
         break
       case 'collection':
-        if (typeof scope.collection?.id !== 'number') throw new Error(`invalid scope: ${ JSON.stringify(scope) }`)
+        if (scope.type === 'collection' && typeof scope.collection === 'number') {
+          scope = { type: 'collection', collection: Zotero.Collections.get(scope.collection) }
+        }
+        if (typeof scope.collection?.id !== 'number') throw new Error(`invalid scope: ${JSON.stringify(scope)}`)
         break
       case 'library':
-        if (typeof scope.id !== 'number') throw new Error(`invalid scope: ${ JSON.stringify(scope) }`)
+        if (typeof scope.id !== 'number') throw new Error(`invalid scope: ${JSON.stringify(scope)}`)
         break
       default:
-        throw new Error(`invalid scope: ${ JSON.stringify(scope) }`)
+        throw new Error(`invalid scope: ${JSON.stringify(scope)}`)
     }
 
     return scope
+  }
+
+  /**
+   * Resolve selected collections to roots, their items, and version-appropriate collection rows.
+   * Zotero 11 exports selected roots; older versions expect only their descendants.
+   */
+  private collectionContents(scope: CollectionScope): { items: any[]; collections: any[] } {
+    const selected = scope.type === 'collection' ? [scope.collection] : scope.collections
+    const selectedIDs = new Set(selected.map(collection => collection.id))
+    const roots = selected.filter(collection => {
+      let parentID = collection.parentID
+      while (typeof parentID === 'number') {
+        if (selectedIDs.has(parentID)) return false
+        const parent = Zotero.Collections.get(parentID)
+        parentID = parent ? parent.parentID : false
+      }
+      return true
+    })
+
+    const items = new Map<number, any>
+    const descendants: any[] = []
+    for (const root of roots) {
+      for (const item of root.getChildItems()) items.set(item.id, item)
+      for (const collection of Zotero.Collections.getByParent(root.id, true)) {
+        descendants.push(collection)
+        for (const item of collection.getChildItems()) items.set(item.id, item)
+      }
+    }
+
+    return {
+      items: Array.from(items.values()),
+      collections: typeof Zotero.Translate.Export.prototype.setCollections === 'function' ? roots : descendants,
+    }
   }
 }

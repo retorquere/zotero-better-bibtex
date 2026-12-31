@@ -1,4 +1,3 @@
-
 @inproceedings{Hulse2009,
   title = {Feature {{Selection}} with {{High-Dimensional Imbalanced Data}}.},
   booktitle = {{{ICDM Workshops}}},
@@ -20,5 +19,3 @@
   groups = {selekcja},
   file = {~/BBTTEST/storage/Hulse2009.pdf}
 }
-
-

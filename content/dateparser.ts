@@ -113,8 +113,8 @@ export interface ListDate extends DateFlags {
   dates: RichDate[]
 }
 
-export type RichDate
-  = | SimpleDate
+export type RichDate =
+  | SimpleDate
   | OpenDate
   | VerbatimDate
   | SeasonDate
@@ -303,8 +303,14 @@ const re = {
   // #746: 22-26 June 2015, 29 June-1 July 2011
   d_M_d_M_y: new RegExp(`^(?<day1>\\d+)\\s*(?<month1>${Month.english})?(?:--|-|\u2013)\\s*(?<day2>\\d+)\\s+(?<month2>${Month.english})\\s+(?<year>\\d+)$`, 'ui'),
 
-  // July-October 1985
-  M_M_y: new RegExp(`^(?<month1>${Month.english})(?:--|-|\u2013)(?<month2>${Month.english})(?:--|-|\u2013|\\s+)(?<year>\\d+)$`, 'ui'),
+  // July-October 1985, September/October 2010
+  M_M_y: new RegExp(`^(?<month1>${Month.english})(?:--|-|\u2013|/)(?<month2>${Month.english})(?:--|-|\u2013|\\s+)(?<year>\\d+)$`, 'ui'),
+
+  // PubMed: 2004 Sep 11-17
+  y_M_d_d: new RegExp(`^(?<year>\\d{3,})\\s+(?<month>${Month.english})\\s+(?<day1>\\d{1,2})(?:--|-|\u2013)(?<day2>\\d{1,2})$`, 'ui'),
+
+  // PubMed: 2004 Aug 28-Sep 3, 2010 Sep-Oct, 2024 Jan-Feb 01, Ovid: 2010 January/February
+  y_M_d_M_d: new RegExp(`^(?<year>\\d{3,})\\s+(?<month1>${Month.english})(?:\\s+(?<day1>\\d{1,2}))?(?:--|-|\u2013|/)(?<month2>${Month.english})(?:\\s+(?<day2>\\d{1,2}))?$`, 'ui'),
 
   // https://github.com/retorquere/zotero-better-bibtex/issues/1112
   pubmed: /^(?<day>\d{1,2})\s+(?<month>\d{1,2})\s*,\s*(?<year>\d{4,})$/,
@@ -316,7 +322,7 @@ const re = {
 
   withtime: /(?:(?:\s*|T)(?<hour>\d{2}):(?<minute>\d{2})(?::(?<seconds>\d{2}(?:[.]\d+)?)\s*(?:Z|((?<offsetH>[+-]\d{2})|[+-][A-Z]+):?(?<offsetM>\d{2})?)?)?)?(?<doubt>[~?]*)$/,
 
-  edtf: /^(?<year>\d+)[^\d]+(?<month>\d+)[^\d]+(?<day>\d+)[^\d]+(?<time>\d{2}:\d{2}:\d{2}(?:[.]\d+)?)(?<tz>.*?)/,
+  edtf: /^(?<year>\d{3,})[^\d]+(?<month>\d+)[^\d]+(?<day>\d+)[^\d]+(?<time>\d{2}:\d{2}(?::\d{2}(?:[.]\d+)?|$))(?<tz>.*?)/,
 }
 
 class DateParser {
@@ -483,6 +489,29 @@ class DateParser {
       }
     }
 
+    // PubMed: 2004 Sep 11-17
+    if (m = english.match(re.y_M_d_d)) {
+      const { year, month, day1, day2 } = m.groups!
+
+      return {
+        type: 'interval',
+        from: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month), day: parseInt(day1) }),
+        to: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month), day: parseInt(day2) }),
+      }
+    }
+
+    // PubMed: 2004 Aug 28-Sep 3, 2010 Sep-Oct. In 2024 Jan-Feb 01 the lone day is a placeholder
+    if (m = english.match(re.y_M_d_M_d)) {
+      const { year, month1, day1, month2, day2 } = m.groups!
+      const days = day1 && day2
+
+      return {
+        type: 'interval',
+        from: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month1), day: days ? parseInt(day1) : undefined }),
+        to: Season.seasonize({ type: 'date', year: parseInt(year), month: Month.no(month2), day: days ? parseInt(day2) : undefined }),
+      }
+    }
+
     // these assume a sensible y/m/d format by default. There's no sane way to guess between y/d/m and y/m/d, and y/d/m is
     // just wrong. https://en.wikipedia.org/wiki/Date_format_by_country
     if (m = value.match(re.ydm) || date_only.match(re.dmy) || date_only.match(re.my) || date_only.match(re.ym)) {
@@ -593,7 +622,7 @@ class DateParser {
   }
 }
 
-const parser = new DateParser
+const parser = (new DateParser)
 
 export function parse(date: string, orig = ''): RichDate {
   return parser.parse(date, orig)
@@ -601,7 +630,7 @@ export function parse(date: string, orig = ''): RichDate {
 
 function testEDTF(value: string): boolean {
   try {
-    return (EDTF(value, { level: 1 }) as boolean)
+    return EDTF(value, { level: 1 }) as boolean
   }
   catch {
     return false
@@ -676,7 +705,7 @@ export function start(date: OptionalRichDate): OptionalRichDate {
 export function simplify(date: OptionalRichDate): OptionalRichDate {
   if (!date) return
   if (!date.type) return simplify(date.orig)
-  if (date.type === 'interval') return simplify({ type: 'list', dates: [ date.from, date.to ] })
+  if (date.type === 'interval') return simplify({ type: 'list', dates: [date.from, date.to] })
   if (date.type === 'list') return date.dates.map(simplify).find(d => d && d.type && d.type !== 'open' && d.type !== 'verbatim')
   return date.type === 'open' ? undefined : date
 }

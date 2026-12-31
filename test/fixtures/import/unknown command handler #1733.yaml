@@ -1,0 +1,87 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+    importUnknownTexCommand: tex
+items:
+  - dateAdded: "2026-12-27T15:54:37Z"
+    dateModified: "2026-12-27T15:54:37Z"
+    itemID: 126
+    itemKey: 7258AVSN
+    itemType: note
+    key: 7258AVSN
+    libraryID: 1
+    note: "Import errors found: <ul><li>unhandled control sequence \\aap</li></ul>"
+    relations: {}
+    tags:
+      - tag: "#Better BibTeX import error"
+        type: 1
+    uri: "http://zotero.org/users/8230813/items/7258AVSN"
+    version: 0
+  - DOI: "10.1051/0004-6361:20040307"
+    attachments:
+      - dateAdded: "2026-12-27T15:54:37Z"
+        dateModified: "2026-12-27T15:54:37Z"
+        itemType: attachment
+        relations: {}
+        tags: []
+        title: adsurl
+        uri: "http://zotero.org/users/8230813/items/7J2A4GBG"
+        url: "https://ui.adsabs.harvard.edu/abs/2004A&A...424..927C"
+    autoJournalAbbreviation: ""
+    citationKey: 2004A&A...424..927C
+    creators:
+      - creatorType: author
+        firstName: F.
+        lastName: Caputo
+      - creatorType: author
+        firstName: V.
+        lastName: Castellani
+      - creatorType: author
+        firstName: S.
+        lastName: "Degl'Innocenti"
+      - creatorType: author
+        firstName: G.
+        lastName: Fiorentino
+      - creatorType: author
+        firstName: M.
+        lastName: Marconi
+    date: 2004-09
+    dateAdded: "2026-12-27T15:54:36Z"
+    dateModified: "2026-12-27T15:54:36Z"
+    extra: |-
+      arXiv: astro-ph/0405395 [astro-ph]
+      tex.adsnote: Provided by the SAO/NASA Astrophysics Data System
+    itemID: 124
+    itemKey: KVNLAGDQ
+    itemType: journalArticle
+    key: KVNLAGDQ
+    libraryID: 1
+    notes: []
+    pages: 927-934
+    publicationTitle: "<script>\\aap</script>"
+    relations: {}
+    tags:
+      - tag: Astrophysics
+      - tag: "stars: evolution"
+      - tag: "stars: variables: Cepheids"
+    title: "Bright metal-poor variables: why “anomalous” cepheids?"
+    uri: "http://zotero.org/users/8230813/items/KVNLAGDQ"
+    version: 0
+    volume: "424"
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

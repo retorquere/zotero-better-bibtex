@@ -1,0 +1,46 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    cache: true
+    exportDir: /home/shemraz/Downloads
+    exportPath: /home/shemraz/Downloads/Exported Items.yaml
+    keepUpdated: false
+    worker: false
+  preferences:
+    DOIandURL: doi
+    asciiBibTeX: false
+    automaticTags: false
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+    quickCopyMode: pandoc
+    verbatimFields: "url,doi,file,pdf,ids,eprint,verb?,groups,citeulike-linkout-?*,bdsk-url-?*,keywords"
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: Skibo2013
+    creators:
+      - creatorType: author
+        firstName: James M.
+        lastName: Skibo
+    date: "2013"
+    dateAdded: "2024-02-09T14:35:59Z"
+    dateModified: "2026-10-09T12:16:22Z"
+    itemID: 428
+    itemType: book
+    key: T3NKE2ZA
+    notes: []
+    place: New York
+    shortTitle: Pottery Function
+    tags:
+      - tag: Microwear analysis
+      - tag: Methods
+      - tag: Use-alteration
+      - tag: Completed
+    title: "Pottery Function: A Use-Alteration Perspective"
+    version: 58003
+version:
+  bbt: 9.0.81
+  zotero: 11.0.1

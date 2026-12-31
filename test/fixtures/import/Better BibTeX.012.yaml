@@ -1,0 +1,44 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: moller2012conceptsrisksafety
+    creators:
+      - creatorType: author
+        firstName: Niklas
+        lastName: Möller
+    date: "2012"
+    dateAdded: "2026-12-27T00:39:28Z"
+    dateModified: "2026-12-27T00:39:28Z"
+    itemID: 135
+    itemKey: LZVT93H3
+    itemType: bookSection
+    key: LZVT93H3
+    libraryID: 1
+    notes: []
+    publicationTitle: "Handbook of risk theory: epistemology, decision theory, ethics, and social implications of risk"
+    publisher: Springer
+    relations: {}
+    tags: []
+    title: The concepts of risk and safety
+    uri: "http://zotero.org/users/8230813/items/LZVT93H3"
+    version: 0
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

@@ -4,6 +4,97 @@ title: Changelog
 weight: 500
 ---
 <!-- WARNING: GENERATED FROM https://github.com/retorquere/zotero-better-bibtex/blob/master/CHANGELOG.md. EDITS WILL BE OVERWRITTEN -->
+## v9.0.81
+
+- Exported BibTeX titles now retain proper title case, preserving capitalized words such as “No”, “Pet”, “Pathology”, “Spotlight”, “Sensory‑Specific”, “Preattentive”, “Effective”, “Prepare”, “Evaluative”, “Thought”, “Generic”, and others, correcting previous automatic lower‑casing of these words during export.
+
+## v9.0.80
+
+- BibLaTeX export now uses updated shortjournal abbreviations for many journals, correcting series names such as changing “J. Phys. Math. Gen.” to “J. Phys. A Math. Gen.” and adjusting other shortjournal strings to their current standard forms.
+- The shortjournal field in BibLaTeX exports no longer includes an extra colon after the part designation; for example, "Trans. Am. Inst. Electr. Eng. Part I: Communication and Electronics" is now exported as "Trans. Am. Inst. Electr. Eng. Part I Commun. Electron.", matching the expected abbreviated form.
+- Journal abbreviations that include a section letter (e.g., "Phys. A Stat. Mech.") are now correctly rendered with the letter retained, fixing previous outputs that omitted or misplaced the section identifier.
+
+## v9.0.79
+
+- maintenance update
+
+## v9.0.78
+
+- Brace protection now correctly preserves braces around words during export, preventing accidental loss of grouping in generated BibTeX entries.
+- Raw LaTeX tags are exported without unwanted escaping or loss, and raw imports are processed more reliably, keeping the original LaTeX content intact.
+- The export notes option now includes notes in the exported bibliography, allowing annotation fields to be retained in output files.
+- Table formatter settings have been refined to provide more consistent formatting of table‑like fields in exported entries.
+- Pre‑ and postfix handling for citation keys has been unified, fixing previous inconsistencies when adding prefixes or suffixes to keys.
+- Quality reports have been toned down to reduce verbosity while still delivering essential diagnostics to the user.
+- QR code reports now correctly include the field number, fixing missing information in generated QR reports.
+- Support for new Zotero item types has been added, enabling proper export of these items in both BibTeX and BibLaTeX formats.
+- Interviewee entries are now correctly treated as authors during export, ensuring proper attribution in bibliography records.
+- New UI translations have been added for French, German, Italian, Chinese Simplified, Portuguese (Brazilian), Serbian (Latin) and other languages.
+- HTML conversion has been unified across the extension, improving consistency of generated HTML snippets.
+- Export of notes and extra fields has been enhanced, allowing users to store additional metadata in the Extra field of exported entries.
+- The postscript textarea no longer validates its content on blur, input, or keypress events; changes are only checked when the preferences dialog is saved.
+- The Quick‑Copy ETA template link now uses a data‑bbt‑action attribute instead of an inline onclick handler, enabling the new action‑based handling of the link.
+- Advanced import/export preference buttons now use data‑bbt‑command attributes (export-prefs and import-prefs) rather than direct oncommand calls, aligning them with the updated command handling system.
+- A new preference “rawImports” allows imported bibliography entries to keep fields that contain a backslash or at least two dollar signs as raw TeX in the Extra field, preserving the original LaTeX content alongside the normal values.
+- The default list for verbatimFields has been adjusted to remove the “verb?” entry, changing which fields are treated verbatim during import.
+- The Server URL dialog’s format selector now updates the displayed URLs via a script listener instead of an inline oncommand attribute, improving UI handling of format changes.
+- When scanning auxiliary files, imported items are now added to the specific library identified by the current libraryID, ensuring that AUX‑based imports respect the target library.
+- When merging items, Better BibTeX now adds citation‑key aliases from the other items by looking up their current citekeys via the KeyManager, preserving all relevant aliases.
+- The Zotero API now recognises citekey prefixes ("@" or "bbt:") in itemKey parameters, automatically translating them to the corresponding Zotero item keys, so URLs and API calls using citekeys work as expected.
+- Parsing of library‑key hashes and library keys in Zotero now supports citekey prefixes, allowing Better BibTeX to resolve citekey‑based references throughout the UI and API.
+- Exported items are now passed through a format‑fixing routine when serialized, improving compatibility of the generated export data with external tools.
+- When importing Better BibTeX JSON, any internal marker ("\x1BBBT\x1B") is stripped from the extra field, preventing unwanted artefacts in the imported records.
+- Better BibTeX now records the last five export operations (translator ID and display options), enabling more reliable reuse of recent export settings.
+- Auto‑export now registers with the new AutoExport API only when keepUpdated is true, and shows a warning if multiple collections are selected, which remains unsupported.
+- If a translator’s worker option is enabled but the background exporter is not ready, Better BibTeX now displays a flash message “failed to start a chromeworker” and falls back to the main process.
+- The scanAUX function now accepts an optional selection argument, validates it before scanning, and shows a flash error if the library cannot be determined.
+- During startup Better BibTeX now explicitly loads the WebAssembly parser from its chrome URL before initializing other components.
+- All context‑menu commands that act on selected items now receive the actual items via the context object instead of querying the UI, improving reliability of actions such as filling citation keys, moving or clearing keys from the extra field, copying BibTeX/BibLaTeX entries, patching dates, applying sentence case, and migrating TeX to the extra field.
+- A new menu entry “Migrate TeX to extra” runs the migrateTeX helper on selected items and reports any errors via flash messages.
+- The "Export to TeXstudio" menu command is now only shown when one or more items are selected and TeXstudio integration is enabled, and it receives the selected items as its context.
+- The error‑report dialog now opens with an explicit scope (items, collection or library) derived from the current selection, improving the relevance of reported errors.
+- The "Pull export URLs" and "AUX scanner" commands now operate on the specific collection or library that is currently selected, ensuring they affect the intended scope.
+- When using the CAYW (Cite As You Write) picker with the "select" option, the extension now correctly re‑selects the picked items in the Zotero pane that was active at the time the picker was invoked.
+- Error messages for unexpected length comparisons and unsupported date formatters have been tightened by removing extraneous spaces, resulting in more precise diagnostic text.
+
+## v9.0.77
+
+- The progress window for citation‑key generation now reports both the generation and the item‑persistence phases, using a doubled total count, showing the current phase, items processed and an estimated time remaining, briefly yields to allow Zotero to repaint, and displays a brief “Ready” message before automatically closing after two seconds.
+- Refreshing citation keys now displays a progress bar with separate stages for generating keys and saving items, and ensures progress updates even when errors occur during key generation or saving.
+- The legacy exportTitleCase preference has been migrated to the new exportTitlecase setting, making title‑casing and case‑protection independent options.
+- A new build loader for the bibtex‑wasm module guarantees that the WASM parser is included in the bundled extension.
+- Documentation now states that Better BibTeX applies both title‑casing and case‑protection to non‑raw fields, adding capitals to the prefix where appropriate.
+- The TeX.subtitle field is now subject to title‑casing during export, fixing cases where subtitle capitalization was previously omitted.
+- The subtitle field now follows the title‑case setting when exporting to Better BibTeX, ensuring subtitles are capitalised when title‑case is enabled.
+- The language field is now exported, preserving language codes such as "ja", "zh‑TW", and others in the exported data.
+- The shortTitle field is now exported for items that define it, allowing a concise title to be retained in the Better BibTeX output.
+- Even when empty, the autoJournalAbbreviation field is now present in the exported record, ensuring the field is consistently included.
+- Hayagriva export now replaces Unicode characters in citation keys with underscores and omits entries whose keys cannot be safely transformed, preventing export failures due to unsupported characters.
+- When exporting Standard items to Hayagriva, the Number field is now mapped to the appropriate serial‑number entry instead of being omitted, preserving identifier information in the output.
+- Hayagriva export now includes the edition field for book entries, preserving edition information that was previously omitted.
+- Hayagriva export now places author suffixes in the correct position, fixing cases where suffixes such as "IV" or "V" were incorrectly ordered.
+- The syntax for role annotations in the extra field has been corrected: tex."author+an:role" now uses an equals sign (e.g., tex."author+an:role"=1=director) instead of a colon, aligning the exported BibTeX with the expected format for author role specifications.
+
+## v9.0.76
+
+- The release compatibility notice now states that this version works with Zotero 10 and Zotero 11 beta, and it no longer mentions Zotero 7 support.
+- Export jobs that use the "collections" scope now require the collection list to be non‑empty and will throw an error if any entry lacks a numeric ID, providing stricter input validation.
+- The handling of "collection" and "collections" export scopes has been updated to use a new helper that resolves collection scopes to root collections (for Zotero 11) or all descendant collections (for older Zotero versions), ensuring items are gathered without duplicates and that the appropriate collection rows are supplied for the target Zotero version.
+
+## v9.0.74
+
+- The CI workflow scripts now enhance error handling for Groq API calls: when a request fails, the script parses the JSON error response (if any) and includes the model name and detailed error message in the thrown exception, instead of only reporting the HTTP status and generic status text.
+
+## v9.0.73
+
+- The library loading step now filters collection item references to include only IDs that actually exist, preventing attempts to sort or process missing items and avoiding related runtime errors.
+- A new test case for the "Export Hangs on beta11" scenario (issue #3642) was added, expanding the test suite to cover this export failure condition.
+- Parsing of author name components now respects explicit family, given, prefix, and useprefix fields, enabling correct handling of name prefixes such as "de" in exported citations.
+- Support for the CSL fields shorttitle, shortjournal, and volumes was added, allowing these abbreviated titles and volume counts to be retained in exported BibTeX entries.
+- Handling of the langid field was implemented to preserve language identification metadata during import and export.
+- Support for the pagetotal field was added, enabling total page counts to be captured in bibliography records.
+- Processing of online resource entries was improved by recognizing url and urldate fields for accurate citation of web resources.
+
 ## v9.0.72
 
 - Fixed Hayagriva Postscript invocation and made the Zotero API available to Hayagriva postscripts

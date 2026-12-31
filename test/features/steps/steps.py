@@ -25,6 +25,12 @@ import requests
 
 from contextlib import contextmanager
 
+from io import StringIO
+from ruamel.yaml import YAML
+yaml = YAML(typ='safe')
+yaml.default_flow_style = False
+yaml.constructor.add_constructor('tag:yaml.org,2002:timestamp', lambda loader, node: loader.construct_scalar(node))
+
 import pathlib
 from pathlib import Path
 for d in pathlib.Path(__file__).resolve().parents:
@@ -320,6 +326,12 @@ def step_impl(context, n, mode, value):
   context.zotero.execute('await Zotero.BetterBibTeX.TestSupport.select(ids)', ids=context.selected)
   time.sleep(3)
 
+@step(u'I select all items')
+def step_impl(context):
+  context.selected = context.zotero.execute('return await Zotero.Items.getAll(Zotero.Libraries.userLibraryID, true, false, true)')
+  context.zotero.execute('await Zotero.BetterBibTeX.TestSupport.select(ids)', ids=context.selected)
+  time.sleep(3)
+
 @when(u'I remove all items from "{collection}"')
 def step_impl(context, collection):
   context.zotero.execute('await Zotero.BetterBibTeX.TestSupport.clearCollection(path)', path=collection)
@@ -359,7 +371,7 @@ def step_impl(context):
 def step_impl(context):
   context.zotero.execute('await Zotero.Items.emptyTrash(Zotero.Libraries.userLibraryID)')
 
-@when(u'I pick "{title}" for CAYW')
+@step(u'I pick "{title}" for CAYW')
 def step_impl(context, title):
   pick = zotero.Pick(id = context.zotero.execute('return await Zotero.BetterBibTeX.TestSupport.find({contains: title})', title=title))
   assert pick['id'] is not None, 'no item picked'
@@ -373,10 +385,22 @@ def step_impl(context, title):
 def step_impl(context, options):
   context.caywOptions = json.loads(options)
 
+@step(u'I set CAYW pick options')
+def step_impl(context):
+  context.caywOptions = {}
+  context.caywOptions[context.table.headings[0]] = context.table.headings[1]
+  for row in context.table:
+    context.caywOptions[row[0]] = row[1]
+
 @then(u'the picks for "{fmt}" should be "{expected}"')
 def step_impl(context, fmt, expected):
   found = context.zotero.execute('return await Zotero.BetterBibTeX.TestSupport.pick(fmt, picks, options)', fmt=fmt, picks=context.picked, options=context.caywOptions)
   assert_equal_diff(expected, found)
+
+def show(obj):
+  stream = StringIO()
+  yaml.dump(obj, stream)
+  return '\n' + stream.getvalue()
 
 @then(u'the translated picks should include {n:d} item matching "{title}" and omit notes')
 def step_impl(context, n, title):
@@ -385,11 +409,11 @@ def step_impl(context, n, title):
     exported = json.loads(found)
     items = exported.get('items', []) if isinstance(exported, dict) else []
 
-    assert len(items) == n, { 'expected': n, 'found': len(items) }
-    assert any(title in item.get('title', '') for item in items), title
-    assert all('notes' not in item for item in items), exported
+    assert len(items) == n, show({ 'error': 'number of items', 'expected': n, 'found': len(items) })
+    assert any(title in item.get('title', '') for item in items), show({ 'error': 'title mismatch', 'title': title })
+    assert all('notes' not in item or len(item['notes']) == 0 for item in items), show({ 'error': 'note present', 'exported': exported })
   except json.JSONDecodeError:
-    assert title.lower() in found.lower(), found
+    assert title.lower() in found.lower(), show({ 'error': 'JSON decode error', 'found': found })
     assert 'This is the child note' not in found, found
 
 @when(u'I {change} the citation key')
@@ -484,6 +508,11 @@ def step_impl(context):
 @step(u'I copy date-added/date-modified for the selected items from the extra field')
 def step_impl(context):
   context.zotero.execute('await Zotero.BetterBibTeX.MenuHelper.patchDates()')
+
+@step(u'I migrate TeX to extra for the selected items')
+def step_impl(context):
+  assert context.selected, 'No items selected for TeX migration'
+  context.zotero.execute('await Zotero.BetterBibTeX.TestSupport.migrateTeX()')
 
 @step('I change {param} to {value} on the auto-export')
 def step_impl(context, param, value):
