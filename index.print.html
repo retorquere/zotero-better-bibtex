@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, minimum-scale=1.0">
-    <meta name="generator" content="Hugo 0.173.2">
+    <meta name="generator" content="Hugo 0.174.0">
     <meta name="generator" content="Relearn 9.7.1+12a144338ce829c9945502faa32d69e249422ba9">
     <meta name="description" content="Better BibTeX (BBT) is an extension for Zotero and (in principle) Juris-M that makes it easier to manage bibliographic data, especially for people authoring documents using text-based toolchains (e.g. based on LaTeX / Markdown).
 Notice With the advent of Zotero 8, items have a Zotero-native citation key field. This has replaced the BBT citation key field.">
@@ -12710,7 +12710,7 @@ convert to/from unicode and (un)escape where required but will pass whatever is 
 <p><strong>item.citationkey</strong>(item_keys: string[] | &lsquo;selected&rsquo;)</p>
 <p>returns: { [string]: string }</p>
 <ul>
-<li>item_keys: A list of [libraryID]:[itemKey] strings. If [libraryID] is omitted, assume &lsquo;My Library&rsquo;</li>
+<li>item_keys: A list of [libraryID]:[itemKey] strings. If [libraryID] is omitted, &lsquo;My Library&rsquo; is searched first; if the item key is not found there, the other libraries are searched and the citationkey is returned only when the item key matches in exactly one of them</li>
 </ul>
 <p>Fetch citationkeys given item keys</p>
 <p><strong>item.collections</strong>(citekeys: string[], includeParents?: boolean)</p>
