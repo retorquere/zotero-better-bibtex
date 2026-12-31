@@ -423,6 +423,7 @@ Feature: Export
       | 2    | Hayagriva export retain conference name information #3593 |
       | 5    | Hayagriva format bugs #3579 |
       | 3    | Hayagriva preprint repositories survive library catalog metadata #3675 |
+      | 1    | shorttitle not exported in Better Hayagriva format #3687 |
 
   @hayagriva
   @postscript

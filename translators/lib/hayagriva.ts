@@ -53,8 +53,17 @@ const WordBracing = new class WordBrace {
     const english = typeof entry.language === 'string' ? Boolean(entry.language.match(/^en[-g]/i)) : true
 
     for (const [k, v] of Object.entries(entry)) {
-      if (k === 'title' && !english && typeof v === 'string') {
-        entry[k] = this.title(v)
+      if (k === 'title' && !english) {
+        if (typeof v === 'string') {
+          entry[k] = this.title(v)
+        }
+        else if (typeof v === 'object' && v !== null && typeof (v as { value?: unknown }).value === 'string') {
+          const formattable = v as { value: string; [key: string]: unknown }
+          entry[k] = { ...formattable, value: this.title(formattable.value) }
+        }
+        else {
+          entry[k] = this.apply(v)
+        }
       }
       else {
         entry[k] = this.apply(v)
@@ -477,7 +486,10 @@ export const Hayagriva = new class {
     const parent = makeParent(item)
     const entry: hg.BibliographyEntry = {
       type: hayagrivaType[item.itemType] || 'misc',
-      title: item.title,
+      // Hayagriva represents shortened titles as FormattableString.short
+      title: item.title && item.shortTitle
+        ? { value: item.title, short: item.shortTitle }
+        : item.title,
       language: item.language,
       volume: asNumber(item.volume),
       issue: asNumber(item.issue),
