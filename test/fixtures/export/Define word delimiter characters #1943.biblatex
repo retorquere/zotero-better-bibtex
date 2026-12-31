@@ -1,6 +1,6 @@
 @inproceedings{voita-etal-2019-bottom,
-  title = {The {{Bottom}}-up {{Evolution}} of {{Representations}} in the {{Transformer}}: {{A Study}} with {{Machine Translation}} and {{Language Modeling Objectives}}},
-  shorttitle = {The {{Bottom}}-up {{Evolution}} of {{Representations}} in the {{Transformer}}},
+  title = {The {{Bottom}}-Up {{Evolution}} of {{Representations}} in the {{Transformer}}: {{A Study}} with {{Machine Translation}} and {{Language Modeling Objectives}}},
+  shorttitle = {The {{Bottom}}-Up {{Evolution}} of {{Representations}} in the {{Transformer}}},
   booktitle = {Proceedings of the 2019 {{Conference}} on {{Empirical Methods}} in {{Natural Language Processing}} and the 9th {{International Joint Conference}} on {{Natural Language Processing}} ({{EMNLP-IJCNLP}})},
   author = {Voita, Elena and Sennrich, Rico and Titov, Ivan},
   date = {2019-11},

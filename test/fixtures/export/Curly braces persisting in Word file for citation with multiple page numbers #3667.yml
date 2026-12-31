@@ -1,0 +1,50 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options: {}
+  preferences:
+    autoExport: "off"
+    autoExportDelay: 2
+    citekeyFormat: auth.lower + year
+    extraMergeCSL: true
+    extraMergeCitekeys: true
+    extraMergeTeX: true
+    fillKeyAfter: 1
+    journalAbbreviation: auto
+    quickCopyMode: pandoc
+    quickCopyPandocBrackets: true
+    verbatimFields: "url,doi,file,eprint,verba,verbb,verbc"
+items:
+  - DOI: 10.2307/3178066
+    ISSN: 0046-3663
+    accessDate: "2022-10-23T03:00:45Z"
+    attachments: []
+    autoJournalAbbreviation: Fem. Stud.
+    citationKey: haraway1988
+    creators:
+      - creatorType: author
+        firstName: Donna
+        lastName: Haraway
+    date: "1988"
+    dateAdded: "2022-10-23T03:00:45Z"
+    dateModified: "2022-10-23T03:00:45Z"
+    issue: "3"
+    itemID: 10401
+    itemType: journalArticle
+    key: QDQRDJ9U
+    libraryCatalog: JSTOR
+    notes: []
+    pages: 575-599
+    publicationTitle: Feminist Studies
+    publisher: "Feminist Studies, Inc."
+    shortTitle: Situated Knowledges
+    tags: []
+    title: "Situated Knowledges: The Science Question in Feminism and the Privilege of Partial Perspective"
+    url: "https://www.jstor.org/stable/3178066"
+    version: 18907
+    volume: "14"
+version:
+  bbt: 9.0.77
+  zotero: 10.0.9

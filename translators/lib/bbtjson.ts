@@ -86,9 +86,15 @@ export function generateBBTJSON(collected: Collected): Translation {
 
         case 'note':
         case 'annotation':
+          if (!translation.collected.displayOptions.exportNotes) {
+            continue
+          }
           break
 
         default:
+          if (!translation.collected.displayOptions.exportNotes) {
+            item.notes = []
+          }
           if (translation.collected.displayOptions.Normalize) item = simplifyForExport(item, { clone: false }) as typeof item
 
           for (const att of item.attachments || []) {

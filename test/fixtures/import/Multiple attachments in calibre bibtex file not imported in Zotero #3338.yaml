@@ -1,0 +1,65 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Items: true
+    Normalize: true
+    Preferences: true
+    YAML: false
+    exportFileData: false
+    exportNotes: true
+    keepUpdated: false
+    worker: true
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: DAISYConsortium1
+    creators:
+      - creatorType: author
+        firstName: DAISY
+        lastName: Consortium
+    date: 100-12
+    dateAdded: "2026-12-27T15:32:53Z"
+    dateModified: "2026-12-27T15:32:53Z"
+    extra: |-
+      Volume: 1
+      tex.author_sort: Consortium, DAISY
+      tex.calibreid: 1
+      tex.cover: /home/flakeuser/My library/DAISY Consortium/Fundamental Accessibility Tests_ Basic Functionality (1)/cover.jpg
+      tex.formats: epub, pdf
+      tex.languages: eng
+      tex.library_name: My library
+      tex.size: 254132 octets
+      tex.timestamp: 2025-11-01
+      tex.title_sort: Fundamental Accessibility Tests: Basic Functionality
+      tex.uuid: 1010c95f-a6e8-4415-8228-d8db6a88650e
+    itemID: 117
+    itemKey: FEHFPAB8
+    itemType: document
+    key: FEHFPAB8
+    libraryID: 1
+    notes:
+      - dateAdded: "2026-12-27T15:32:53Z"
+        dateModified: "2026-12-27T15:32:53Z"
+        itemType: note
+        key: 7J94DECY
+        note: "These tests include starting the reading system and opening the titles, navigating the content, searching, and using bookmarks and notes."
+        parentItem: FEHFPAB8
+        relations: {}
+        tags: []
+        uri: "http://zotero.org/users/8230813/items/7J94DECY"
+        version: 0
+    relations: {}
+    tags:
+      - tag: basic-functionality
+    title: "Fundamental accessibility tests: basic functionality"
+    uri: "http://zotero.org/users/8230813/items/FEHFPAB8"
+    version: 0
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

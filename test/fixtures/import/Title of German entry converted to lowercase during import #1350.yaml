@@ -1,9 +1,8 @@
+---
+collections: {}
 config:
   id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
   label: BetterBibTeX JSON
-  preferences:
-    citekeyFormat: auth + year
-    fillKeyAfter: 1
   options:
     Items: true
     Normalize: true
@@ -13,131 +12,121 @@ config:
     exportNotes: true
     keepUpdated: false
     worker: true
-version:
-  zotero: 10.0.6
-  bbt: 9.0.71.emile.kiku.local
-collections: {}
+  preferences:
+    citekeyFormat: auth + year
+    fillKeyAfter: 1
 items:
-  -
-    key: ANHNRQQ7
-    version: 0
-    itemType: bookSection
-    place: Münster
-    publisher: Aschendorff
-    pages: 153 – 163
-    date: '2007'
-    title: Evangelische publizistik
+  - attachments: []
+    autoJournalAbbreviation: ""
     citationKey: albrecht2007a
     creators:
-      -
+      - creatorType: author
         firstName: C.
         lastName: Albrecht
-        creatorType: author
-      -
+      - creatorType: editor
         firstName: J./Rüpke
         lastName: Malik
-        creatorType: editor
-      -
+      - creatorType: editor
         firstName: T.
         lastName: J./Wobbe
-        creatorType: editor
-    tags: []
-    relations: {}
-    dateAdded: 2026-10-14T12:55:22Z
-    dateModified: 2026-10-14T12:55:22Z
-    uri: http://zotero.org/users/8230813/items/ANHNRQQ7
-    itemID: 224
-    attachments: []
-    notes: []
-    autoJournalAbbreviation: ''
-    itemKey: ANHNRQQ7
-    libraryID: 1
-    publicationTitle: 'Religion und medien: Vom kultbild zum internetritual'
-  -
-    key: 5YL88PML
-    version: 0
+    date: "2007"
+    dateAdded: "2026-12-27T15:40:32Z"
+    dateModified: "2026-12-27T15:40:32Z"
+    itemID: 114
+    itemKey: RKTTEGAZ
     itemType: bookSection
-    place: Paderborn
-    publisher: Schöningh
-    pages: 93 – 108
-    date: '2008'
-    title: Die Rückkehr der Religionen in der politischen und medialen Öffent­ lichkeit
+    key: RKTTEGAZ
+    libraryID: 1
+    notes: []
+    pages: 153 – 163
+    place: Münster
+    publicationTitle: "Religion und medien: vom kultbild zum internetritual"
+    publisher: Aschendorff
+    relations: {}
+    tags: []
+    title: Evangelische publizistik
+    uri: "http://zotero.org/users/8230813/items/RKTTEGAZ"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
     citationKey: gaertner2008a
     creators:
-      -
+      - creatorType: author
         firstName: C.
         lastName: Gärtner
-        creatorType: author
-      -
+      - creatorType: editor
         firstName: K./Höhn
         lastName: Gabriel
-        creatorType: editor
-      -
+      - creatorType: editor
         name: H.-J.
-        creatorType: editor
-    tags: []
-    relations: {}
-    dateAdded: 2026-10-14T12:55:22Z
-    dateModified: 2026-10-14T12:55:22Z
-    uri: http://zotero.org/users/8230813/items/5YL88PML
-    itemID: 225
-    attachments: []
-    notes: []
-    autoJournalAbbreviation: ''
-    itemKey: 5YL88PML
-    libraryID: 1
-    publicationTitle: 'Religion heute – öffentlich und politisch: Provokationen, Kontroversen, Perspektiven'
-  -
-    key: 3KK8PLIR
-    version: 0
+    date: "2008"
+    dateAdded: "2026-12-27T15:40:32Z"
+    dateModified: "2026-12-27T15:40:32Z"
+    itemID: 115
+    itemKey: V995NCT3
     itemType: bookSection
-    place: Würzburg
-    publisher: Ergon
-    date: '2005'
-    language: german
-    title: 'Die darstellung des islams in der presse: Sprache, bilder, suggestionen'
+    key: V995NCT3
+    libraryID: 1
+    notes: []
+    pages: 93 – 108
+    place: Paderborn
+    publicationTitle: "Religion heute – öffentlich und politisch: Provokationen, Kontroversen, Perspektiven"
+    publisher: Schöningh
+    relations: {}
+    tags: []
+    title: Die Rückkehr der Religionen in der politischen und medialen Öffent­ lichkeit
+    uri: "http://zotero.org/users/8230813/items/V995NCT3"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
     citationKey: schiffer2005a
     creators:
-      -
+      - creatorType: author
         firstName: S.
         lastName: Schiffer
-        creatorType: author
-    tags: []
-    relations: {}
-    dateAdded: 2026-10-14T12:55:22Z
-    dateModified: 2026-10-14T12:55:22Z
-    uri: http://zotero.org/users/8230813/items/3KK8PLIR
-    itemID: 223
-    attachments: []
-    notes: []
-    autoJournalAbbreviation: ''
-    itemKey: 3KK8PLIR
-    libraryID: 1
-    publicationTitle: Eine auswahl von techniken und beispielen
-  -
-    key: 8UUDKVAA
-    version: 0
+    date: "2005"
+    dateAdded: "2026-12-27T15:40:31Z"
+    dateModified: "2026-12-27T15:40:31Z"
+    itemID: 113
+    itemKey: 5DAD7TLB
     itemType: bookSection
-    place: Würzburg
-    publisher: Ergon
-    date: '2005'
+    key: 5DAD7TLB
     language: german
-    title: 'Die darstellung des islams in der presse: Sprache, bilder, suggestionen'
+    libraryID: 1
+    notes: []
+    place: Würzburg
+    publicationTitle: Eine auswahl von techniken und beispielen
+    publisher: Ergon
+    relations: {}
+    tags: []
+    title: "Die darstellung des islams in der presse: sprache, bilder, suggestionen"
+    uri: "http://zotero.org/users/8230813/items/5DAD7TLB"
+    version: 0
+  - attachments: []
+    autoJournalAbbreviation: ""
     citationKey: schiffer2005a
     creators:
-      -
+      - creatorType: author
         firstName: S.
         lastName: Schiffer
-        creatorType: author
-    tags: []
-    relations: {}
-    dateAdded: 2026-10-14T12:55:22Z
-    dateModified: 2026-10-14T12:55:22Z
-    uri: http://zotero.org/users/8230813/items/8UUDKVAA
-    itemID: 226
-    attachments: []
-    notes: []
-    autoJournalAbbreviation: ''
-    itemKey: 8UUDKVAA
+    date: "2005"
+    dateAdded: "2026-12-27T15:40:32Z"
+    dateModified: "2026-12-27T15:40:32Z"
+    itemID: 116
+    itemKey: HELY8ABY
+    itemType: bookSection
+    key: HELY8ABY
+    language: german
     libraryID: 1
+    notes: []
+    place: Würzburg
     publicationTitle: Eine auswahl von techniken und beispielen
+    publisher: Ergon
+    relations: {}
+    tags: []
+    title: "Die darstellung des islams in der presse: sprache, bilder, suggestionen"
+    uri: "http://zotero.org/users/8230813/items/HELY8ABY"
+    version: 0
+version:
+  bbt: 9.0.81.emile.kiku.fritz.box
+  zotero: "11.0"

@@ -35,4 +35,5 @@ items:
     itemID: 1
     itemType: letter
     title: "Un million et demi d'infirmes, handicap\xE9s physiques et mentaux"
+    language: fr-FR
     url: https://archives.strasbourg.eu/archive/fonds/FRAM67482_0592_114Z/view:115037

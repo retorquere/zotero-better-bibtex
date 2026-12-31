@@ -1,14 +1,16 @@
 andrychowiczHindsightExperienceReplay2018:
-  type: report
+  type: article
   title: Hindsight Experience Replay
   url:
     value: http://arxiv.org/abs/1707.01495
     date: 2026-06-23
   parent:
-    title: arXiv.org
+    type: repository
+    title: arXiv
   date: 2018-02-23
   serial-number:
     doi: 10.48550/arXiv.1707.01495
+    serial: arXiv:1707.01495
   author:
     - Andrychowicz, Marcin
     - Wolski, Filip

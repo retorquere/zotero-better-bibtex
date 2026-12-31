@@ -1,3 +1,5 @@
+import type { ExportedItemMetadata } from '../../content/worker/cache'
+
 export class Postfix {
   public noopsort: boolean
   public packages: Record<string, boolean>
@@ -12,7 +14,7 @@ export class Postfix {
     this.declarePrefChars = ''
   }
 
-  public add(metadata: { DeclarePrefChars: string; noopsort: any; packages: any }): void {
+  public add(metadata: ExportedItemMetadata): void {
     if (!metadata) return
 
     if (metadata.DeclarePrefChars) this.declarePrefChars += metadata.DeclarePrefChars

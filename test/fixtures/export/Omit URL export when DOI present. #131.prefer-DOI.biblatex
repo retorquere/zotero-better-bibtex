@@ -1,6 +1,6 @@
 @inproceedings{CapEA11,
   title = {Comparing Archival Policies for {{Blue Waters}}},
-  booktitle = {High {{Performance Computing}} ({{HiPC}}), 2011 18th International Conference On},
+  booktitle = {High {{Performance Computing}} ({{HiPC}}), 2011 18th International Conference on},
   author = {Cappello, Franck and Jacquelin, Mathias and Marchal, Loris and Robert, Yves and Snir, Marc},
   date = {2011},
   pages = {1--10},

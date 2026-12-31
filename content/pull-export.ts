@@ -12,9 +12,9 @@ import { selectedCollection } from './collection'
 function nullify(obj) {
   return obj ? obj : undefined
 }
-export function showURLs(mode: 'collection' | 'library'): void {
-  let collection: Zotero.Collection | undefined = mode === 'collection' ? selectedCollection() : undefined
-  const libraryID = mode === 'collection' ? collection?.libraryID : selectedLibraryID()
+export function showURLs(mode: 'collection' | 'library', selection?: { collection?: Zotero.Collection; libraryID?: number }): void {
+  let collection: Zotero.Collection | undefined = mode === 'collection' ? (selection ? selection.collection : selectedCollection()) : undefined
+  const libraryID = mode === 'collection' ? collection?.libraryID : (selection ? selection.libraryID : selectedLibraryID())
   const library = nullify(typeof libraryID === 'number' ? Zotero.Libraries.get(libraryID) : undefined)
 
   if (typeof library === 'undefined' || (mode === 'collection' && typeof collection === 'undefined')) return

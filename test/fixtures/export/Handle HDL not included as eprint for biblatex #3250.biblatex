@@ -18,8 +18,6 @@
   institution = {Radboud University},
   url = {http://repository.ubn.ru.nl/handle/2066/92737}
 }
-% == BibLaTeX quality report for Naaijkens2012:
-% ? Title looks like it was stored in title-case in Zotero
 
 @article{Pare1993,
   title = {Universal Covering Categories},

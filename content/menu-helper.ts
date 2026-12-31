@@ -153,8 +153,8 @@ export async function migrateTeX(items: Zotero.Item[]): Promise<void> {
   }
 }
 
-export async function clipSelected(translatorID: string): Promise<void> {
-  const items = Zotero.getActiveZoteroPane()?.getSelectedItems() || []
+export async function clipSelected(translatorID: string, selected?: Zotero.Item[]): Promise<void> {
+  const items = selected ?? Zotero.getActiveZoteroPane()?.getSelectedItems() ?? []
   if (!items.length) return
 
   toClipboard(await Translators.queueJob({
@@ -164,9 +164,9 @@ export async function clipSelected(translatorID: string): Promise<void> {
   }))
 }
 
-export async function patchDates(): Promise<void> {
+export async function patchDates(selected?: Zotero.Item[]): Promise<void> {
   try {
-    const items = Zotero.getActiveZoteroPane()?.getSelectedItems() || []
+    const items = selected ?? Zotero.getActiveZoteroPane()?.getSelectedItems() ?? []
     if (!items.length) return
 
     const mapping: Record<string, string> = {}
@@ -218,16 +218,16 @@ export async function patchDates(): Promise<void> {
   }
 }
 
-export function selectedItemsHaveCitationKeyInExtra(): boolean {
-  return Zotero.getActiveZoteroPane()?.getSelectedItems().some(item => {
+export function selectedItemsHaveCitationKeyInExtra(selected?: Zotero.Item[]): boolean {
+  return (selected ?? Zotero.getActiveZoteroPane()?.getSelectedItems())?.some(item => {
     if (item.isFeedItem || !item.isRegularItem()) return false
     return !!Extra.citationKey(item.getField('extra')).citationKey
   }) || false
 }
 
-export async function applyCitationKeyFromExtra(move: boolean): Promise<void> {
+export async function applyCitationKeyFromExtra(move: boolean, selected?: Zotero.Item[]): Promise<void> {
   try {
-    const items = Zotero.getActiveZoteroPane()?.getSelectedItems()
+    const items = selected ?? Zotero.getActiveZoteroPane()?.getSelectedItems()
     if (!items?.length) return
 
     for (const item of items) {
@@ -246,9 +246,9 @@ export async function applyCitationKeyFromExtra(move: boolean): Promise<void> {
   }
 }
 
-export async function sentenceCase(): Promise<void> {
+export async function sentenceCase(selected?: Zotero.Item[]): Promise<void> {
   try {
-    const items = Zotero.getActiveZoteroPane()?.getSelectedItems() || []
+    const items = selected ?? Zotero.getActiveZoteroPane()?.getSelectedItems() ?? []
     for (const item of items) {
       let save = false
 
@@ -298,9 +298,9 @@ export async function addCitationLinks(): Promise<void> {
   }
 }
 
-export async function toTeXstudio(): Promise<void> {
+export async function toTeXstudio(selected?: Zotero.Item[]): Promise<void> {
   try {
-    await TeXstudio.push()
+    await TeXstudio.push(undefined, selected)
   }
   catch (err) {
     log.error('toTeXstudio:', err)

@@ -102,9 +102,11 @@ Feature: Export
       | 1    | Date parses incorrectly with year 1000 when source Zotero field is in datetime format. #515 |
       | 1    | Date parsing failure for 262014 #3625 |
       | 5    | date ranges #747+#746 |
+      | 5    | Date ranges that start with the year |
       | 1    | date with fractional seconds |
       | 1    | Dateparser does not recognize de in Spanish dates #1513 |
       | 1    | Dates incorrect when Zotero date field includes times #934 |
+      | 2    | Dates with a time but no seconds |
       | 1    | Define word delimiter characters #1943 |
       | 1    | Detect journal abbreviation in the publication field #1951 |
       | 1    | Direct access to Zotero Creators fields #2787 |
@@ -300,6 +302,8 @@ Feature: Export
       | 1    | Customise name-separator and list-separator #1927 |
       | 2    | date not always parsed properly into month and year with PubMed #1112 |
       | 5    | date ranges #747+#746 |
+      | 5    | Date ranges that start with the year |
+      | 2    | Dates with a time but no seconds |
       | 1    | Debugging translator issue for PhD Dissertation type #1950 |
       | 1    | DOI not escaped using postscript #1803 |
       | 1    | Double superscript in title field on export #1217 |
@@ -419,6 +423,8 @@ Feature: Export
       | 1    | Hayagriva export puts a name suffix in the wrong place #3635 |
       | 2    | Hayagriva export retain conference name information #3593 |
       | 5    | Hayagriva format bugs #3579 |
+      | 3    | Hayagriva preprint repositories survive library catalog metadata #3675 |
+      | 1    | shorttitle not exported in Better Hayagriva format #3687 |
 
   @hayagriva
   @postscript
@@ -508,14 +514,20 @@ Feature: Export
       | prefix | see |
     Then the picks for "pandoc" should be "@bentley_academic_2011, p. 1; @pollard_bicycle_2007, ch. 1; see @kartinyeri, sec. 5 et passim; see @kartinyeri, vol. <1>"
     And the picks for "mmd" should be "[#bentley_academic_2011][][#pollard_bicycle_2007][][see][#kartinyeri][see][#kartinyeri]"
-    And the picks for "latex" should be "\cite[1]{bentley_academic_2011}\cite[ch. 1]{pollard_bicycle_2007}\cite[see][sec. 5, et passim]{kartinyeri}\cite[see][vol. $<$1$>$]{kartinyeri}"
+    And the picks for "latex" should be "\cite[1]{bentley_academic_2011}\cite[ch. 1]{pollard_bicycle_2007}\cite[see][sec. 5, et passim]{kartinyeri}\cite[see][vol. {$<$}1{$>$}]{kartinyeri}"
     And the picks for "asciidoctor-bibtex" should be "cite:[bentley_academic_2011(1), pollard_bicycle_2007(ch. 1), kartinyeri(sec. 5), kartinyeri(vol. <1>)]"
-    And the picks for "biblatex" should be "\autocites[1]{bentley_academic_2011}[ch. 1]{pollard_bicycle_2007}[see][sec. 5, et passim]{kartinyeri}[see][vol. $<$1$>$]{kartinyeri}"
+    And the picks for "biblatex" should be "\autocites[1]{bentley_academic_2011}[ch. 1]{pollard_bicycle_2007}[see][sec. 5, et passim]{kartinyeri}[see][vol. {$<$}1{$>$}]{kartinyeri}"
 
   @cayw
   Scenario: CAYW picker translate options
     When I import 3 references from "export/cayw.json"
-    And I set CAYW pick options to "{\"contentType\":\"text\",\"exportNotes\":\"false\",\"format\":\"translate\",\"locale\":\"en-US\",\"style\":\"http://www.zotero.org/styles/apa-annotated-bibliography\",\"translator\":\"36a3b0b5-bad0-4a04-b79b-441c7cef77db\"}"
+    And I set CAYW pick options
+      | contentType | text |
+      | exportNotes | false |
+      | format      | translate |
+      | locale      | en-US |
+      | style       | http://www.zotero.org/styles/apa-annotated-bibliography |
+      | translator  | 36a3b0b5-bad0-4a04-b79b-441c7cef77db |
     And I pick "temporalities of planning" for CAYW
       | page | 1 |
     Then the translated picks should include 1 item matching "temporalities of planning" and omit notes
@@ -971,4 +983,16 @@ Feature: Export
     When I restart Zotero with "readonly"
     And I select the library named "Open Data Citation for Social Science and Humanities"
     Then an export using "Better BibLaTeX" should match "export/*.biblatex"
+
+  Scenario: Curly braces persisting in Word file for citation with multiple page numbers #3667
+    Given I import 1 reference from "export/*.json"
+    And I set CAYW pick options
+      | format      | pandoc |
+      | brackets    | true |
+      | style       | http://www.zotero.org/styles/chicago-shortened-notes-bibliography |
+      | contentType | text |
+      | locale      | en-US |
+    And I pick "Situated Knowledges" for CAYW
+      | page | 581, 590 |
+    Then the picks for "pandoc" should be "[@haraway1988, {p. 581, 590}]"
 

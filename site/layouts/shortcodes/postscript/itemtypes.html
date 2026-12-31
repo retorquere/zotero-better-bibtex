@@ -1,5 +1,5 @@
 <table>
-  {{ range $row := .Site.Data.postscript.itemTypes }}
+  {{ range $row := hugo.Data.postscript.itemTypes }}
     <tr>
       {{ range $field := $row }}
         <td>{{ $field | safeHTML }}</td>

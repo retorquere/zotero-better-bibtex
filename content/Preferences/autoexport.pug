@@ -16,7 +16,7 @@ html:div.bbt-prefs-1col
     label(data-l10n-id='better-bibtex_units_seconds')
 
 html:div.bbt-prefs-2col#bbt-prefs-auto-exports
-  menulist.bbt-prefs-2col-span#bbt-prefs-auto-export-select(native='true', oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.refresh()')
+  menulist.bbt-prefs-2col-span#bbt-prefs-auto-export-select(data-bbt-command='refresh-autoexport', native='true')
     menupopup
 
   label(data-ae-field='type')
@@ -37,7 +37,7 @@ html:div.bbt-prefs-2col#bbt-prefs-auto-exports
   //- bibtex
   html:div.bbt-autoexport-options.bbt-autoexport-BetterBibTeX.bbt-prefs-2col-span
     label.bbt-autoexport-options.bbt-autoexport-BetterBibTeX(data-l10n-id='better-bibtex_preferences_export_bibtex_urls')
-    menulist(data-ae-field='bibtexURL', native='true', oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.edit(this)')
+    menulist(data-ae-field='bibtexURL', data-bbt-command='edit-autoexport', native='true')
       menupopup
         menuitem(data-l10n-id='better-bibtex_preferences_export_bibtex_urls_off', value='off')
         menuitem(data-l10n-id='better-bibtex_preferences_export_bibtex_urls_note', value='note')
@@ -51,21 +51,21 @@ html:div.bbt-prefs-2col#bbt-prefs-auto-exports
   checkbox.bbt-autoexport-options.bbt-autoexport-BetterBibLaTeX.bbt-prefs-2col-span(
     data-ae-field='asciiBibLaTeX'
     data-l10n-id='better-bibtex_preferences_export_biblatex_ascii'
-    oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.edit(this)'
+    data-bbt-command='edit-autoexport'
     native='true'
   )
 
   checkbox.bbt-autoexport-options.bbt-autoexport-BetterBibLaTeX.bbt-prefs-2col-span(
     data-ae-field='biblatexExtendedNameFormat'
     data-l10n-id='better-bibtex_preferences_export_biblatex_extended-name-format'
-    oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.edit(this)'
+    data-bbt-command='edit-autoexport'
     native='true'
   )
 
   //-  both bibtex and biblatex
   html:div.bbt-autoexport-options.bbt-autoexport-BetterBibTeX.bbt-autoexport-BetterBibLaTeX.bbt-prefs-2col-span
     label(data-l10n-id='better-bibtex_preferences_export_fields_doi-and-url')
-    menulist(data-ae-field='DOIandURL', native='true', oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.edit(this)')
+    menulist(data-ae-field='DOIandURL', data-bbt-command='edit-autoexport', native='true')
       menupopup
         menuitem(data-l10n-id='better-bibtex_preferences_export_fields_doi-and-url_both', value='both')
         menuitem(label='DOI', value='doi')
@@ -74,28 +74,28 @@ html:div.bbt-prefs-2col#bbt-prefs-auto-exports
   checkbox.bbt-autoexport-options.bbt-autoexport-BetterBibTeX.bbt-autoexport-BetterBibLaTeX.bbt-prefs-2col-span(
     data-ae-field='exportNotes'
     data-l10n-id='better-bibtex_preferences_auto-export_fields_notes'
-    oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.edit(this)'
+    data-bbt-command='edit-autoexport'
     native='true'
   )
 
   checkbox.bbt-autoexport-options.bbt-autoexport-BetterBibTeX.bbt-autoexport-BetterBibLaTeX.bbt-prefs-2col-span(
     data-ae-field='useJournalAbbreviation'
     data-l10n-id='better-bibtex_preferences_auto-export_fields_journal-abbrev'
-    oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.edit(this)'
+    data-bbt-command='edit-autoexport'
     native='true'
   )
 
   checkbox.bbt-autoexport-options.bbt-autoexport-BetterBibLaTeX.bbt-prefs-2col-span(
     data-ae-field='biblatexAPA'
     label='biblatex-apa'
-    oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.edit(this)'
+    data-bbt-command='edit-autoexport'
     native='true'
   )
 
   checkbox.bbt-autoexport-options.bbt-autoexport-BetterBibLaTeX.bbt-prefs-2col-span(
     data-ae-field='biblatexChicago'
     label='biblatex-chicago'
-    oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.edit(this)'
+    data-bbt-command='edit-autoexport'
     native='true'
   )
 
@@ -103,13 +103,13 @@ html:div.bbt-prefs-2col#bbt-prefs-auto-exports
   checkbox.bbt-prefs-2col-span(
     data-ae-field='recursive'
     data-l10n-id='better-bibtex_preferences_auto-export_fields_recursive'
-    oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.edit(this)'
+    data-bbt-command='edit-autoexport'
     native='true'
   )
 
   html:div.bbt-prefs-2col-span
-    button(data-l10n-id='better-bibtex_preferences_auto-export_remove', oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.remove()')
-    button(data-l10n-id='better-bibtex_preferences_auto-export_run', oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.run()')
-    button(data-l10n-id='better-bibtex_preferences_auto-export_fields_cached', oncommand='Zotero.BetterBibTeX.PrefPane.autoexport.refresh()')
+    button(data-bbt-command='remove-autoexport', data-l10n-id='better-bibtex_preferences_auto-export_remove')
+    button(data-bbt-command='run-autoexport', data-l10n-id='better-bibtex_preferences_auto-export_run')
+    button(data-bbt-command='refresh-autoexport', data-l10n-id='better-bibtex_preferences_auto-export_fields_cached')
 
     html:input.plain(data-ae-field='cacherate', readonly, type='text', value)

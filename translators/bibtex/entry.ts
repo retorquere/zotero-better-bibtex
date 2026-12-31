@@ -14,7 +14,8 @@ export type Field = {
   // How to encode value; defaults to the configured field encoding or literal.
   enc?: 'url' | 'verbatim' | 'creators' | 'literal' | 'literal_list' | 'tags' | 'attachments' | 'date' | 'minimal' | 'bibtex' | 'biblatex' | 'extra'
   // raw?: boolean
-  caseConversion?: boolean
+  titleCase?: boolean
+  caseProtection?: boolean
   sep?: string
 
   verbatim?: string // Field name to use for a date value the date parser cannot parse.
@@ -45,10 +46,10 @@ import type { Fields as ParsedExtraFields, TeXString } from '../../content/extra
 import { zoteroCreator as ExtraZoteroCreator } from '../../content/extra'
 import { Schema } from '../../content/item-schema'
 import { log } from '../../content/logger'
-import { langCode, titleCase } from '../../content/text'
+import { langCode } from '../../content/text'
 import BabelTag from '../../gen/babel/tag.json' with { type: 'json' }
 import { datefield } from './datefield'
-import { replace_command_spacers } from './unicode_translator'
+import { replace_control_sequence_spacers as replace_command_spacers, toTitleCase } from '@retorquere/bibtex-parser'
 
 import { arXiv } from '../../content/arXiv'
 import { uri } from '../../content/escape'
@@ -532,6 +533,12 @@ export class Entry {
    *   ignored)
    */
   public add(field: Field): string | undefined {
+    // @ts-expect-error TS2339 legacy support for caseConversion
+    if (field.caseConversion) {
+      field.titleCase = field.caseProtection = true
+      // @ts-expect-error TS2339 legacy support for caseConversion
+      delete field.caseConversion
+    }
     if (!field.name) return undefined
 
     if (!field.value && !field.bibtex) return undefined
@@ -899,7 +906,7 @@ export class Entry {
         const mode = {
           ...(field.mode === 'raw'
             ? { bibtex: `{${field.value}}` }
-            : field.mode === 'cased' ? { caseConversion: true } : {}),
+            : field.mode === 'cased' ? { titleCase: true, caseProtection: true } : {}),
         }
 
         switch (name) {
@@ -1225,13 +1232,13 @@ export class Entry {
 
     // raw: if (f.raw || options.raw) return String(f.value)
 
-    const titlecase = f.caseConversion ?? this.titlecaseFields.has(f.name)
-    const exportCaseProtection = f.caseConversion ?? this.caseProtectionFields.has(f.name)
-    const { latex, packages, raw } = this.translation.bibtex
+    const titlecase = f.titleCase ?? this.titlecaseFields.has(f.name)
+    const exportCaseProtection = f.caseProtection ?? this.caseProtectionFields.has(f.name)
+    const { latex, packages } = this.translation.bibtex
       .text2latex(String(f.value), {
         html: f.name === 'note',
-        exportCaseProtection: exportCaseProtection && this.english,
-        exportTitleCase: titlecase,
+        applyCaseProtection: exportCaseProtection && this.english,
+        applyTitleCase: titlecase && this.english,
         creator: options.creator,
       })
     for (const pkg of packages) {
@@ -1249,7 +1256,7 @@ export class Entry {
     */
     if (exportCaseProtection && this.translation.BetterBibTeX && !this.english && this.translation.collected.preferences.exportBraceProtection) value = `{${value}}`
 
-    if (f.value instanceof String && !raw) value = new String(`{${value}}`)
+    if (f.value instanceof String) value = new String(`{${value}}`)
     return value as string | undefined
   }
 
@@ -1451,7 +1458,7 @@ export class Entry {
   private _enc_creator_part(part: string | String): string {
     const { latex, packages } = this.translation.bibtex.text2latex(part as string, {
       creator: true,
-      commandspacers: true,
+      controlsequencespacers: true,
     })
     for (const pkg of packages) {
       this.packages[pkg] = true
@@ -1614,7 +1621,7 @@ export class Entry {
       }
 
       if (this.has.title && this.titlecaseFields.has('title')) {
-        const titleCased = titleCase(this.has.title.value) === this.has.title.value
+        const titleCased = toTitleCase(this.has.title.value) === this.has.title.value
         if (this.has.title.value.match(/\s/)) {
           if (titleCased) report.push('? Title looks like it was stored in title-case in Zotero')
         }

@@ -58,21 +58,24 @@ function shortLabel(label: string, options): string {
 
 let latextx: Transform | undefined
 function citation2latex(citation, options) {
-  latextx ??= new Transform('minimal')
+  latextx ??= new Transform({ mode: 'biblatex-minimal'})
+
+  const plain = (txt: string): string => latextx!.tolatex(txt, { applyTitleCase: false }).latex
+
   let formatted = ''
   // despite Mozilla's claim that trimStart === trimLeft, and that trimStart should be preferred, trimStart does not seem to exist in FF chrome code.
   const label = (`${ shortLabel(citation.label, { page: '', ...options }) } `).trimLeft()
 
-  if (citation.prefix) formatted += `[${ latextx.tolatex(citation.prefix) }]`
+  if (citation.prefix) formatted += `[${ plain(citation.prefix) }]`
 
   if (citation.locator && citation.suffix) {
-    formatted += `[${ latextx.tolatex(label) }${ latextx.tolatex(citation.locator) }, ${ latextx.tolatex(citation.suffix) }]`
+    formatted += `[${ plain(label) }${ plain(citation.locator) }, ${ plain(citation.suffix) }]`
   }
   else if (citation.locator) {
-    formatted += `[${ latextx.tolatex(label) }${ latextx.tolatex(citation.locator) }]`
+    formatted += `[${ plain(label) }${ plain(citation.locator) }]`
   }
   else if (citation.suffix) {
-    formatted += `[${ latextx.tolatex(citation.suffix) }]`
+    formatted += `[${ plain(citation.suffix) }]`
   }
   else if (citation.prefix) {
     formatted += '[]'

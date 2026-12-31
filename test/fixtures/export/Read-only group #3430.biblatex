@@ -83,7 +83,7 @@
 }
 
 @online{borgman,
-  title = {{{HarvardDataCitationSymposiumBorgman20120516}}.Pptx - Harvarddatacitationsymposiumborgman20120516.Pdf},
+  title = {{{HarvardDataCitationSymposiumBorgman20120516}}.pptx - harvarddatacitationsymposiumborgman20120516.pdf},
   author = {Borgman, Christine},
   url = {http://projects.iq.harvard.edu/files/attribution_workshop/files/harvarddatacitationsymposiumborgman20120516.pdf},
   urldate = {2016-04-25}
@@ -149,7 +149,7 @@
 }
 
 @online{cliggett,
-  title = {The {{Qualitative Report}} 2013 {{Volume}} 18, {{How To Article}} 1 , 1 - 11 {{http://www.nova.edu/ssss/QR/QR18/}} Cliggett1.Pdf},
+  title = {The {{Qualitative Report}} 2013 {{Volume}} 18, {{How To Article}} 1 , 1 - 11 {{http://www.nova.edu/ssss/QR/QR18/}} cliggett1.pdf},
   author = {Cliggett, Lisa},
   url = {http://www.nova.edu/ssss/QR/QR18/cliggett1.pdf},
   urldate = {2016-04-18}
@@ -256,7 +256,7 @@
 
 @article{margo2008,
   title = {Göttingen {{University Press}}: {{Publishing}} Services in an {{Open Access}} Environment},
-  shorttitle = {G\&ouml;Ttingen {{University Press}}},
+  shorttitle = {G\&ouml;ttingen {{University Press}}},
   author = {Margo, Bargheer and Birgit, Schmidt},
   date = {2008},
   journaltitle = {Information Services and Use},

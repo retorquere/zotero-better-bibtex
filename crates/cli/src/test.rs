@@ -1,7 +1,7 @@
 use clap::{Args, Subcommand, ValueEnum};
 
 use std::collections::HashMap;
-use gherkin::{Feature, GherkinEnv};
+use gherkin::{Table, Step, Span, LineCol, Scenario, Feature, GherkinEnv};
 use git2::Repository;
 use octocrab::Octocrab;
 use std::fs;
@@ -39,16 +39,19 @@ pub(crate) enum Command {
 
 #[derive(Args)]
 pub(crate) struct GetArgs {
+    /// Debug log ID to download.
     debug_log: String,
 }
 
 #[derive(Args)]
 pub(crate) struct CleanArgs {
+    /// Path to a debug-log library in JSON or YAML format.
     debug_log: String,
 }
 
 #[derive(Args)]
 pub(crate) struct FixtureArgs {
+    /// Path to the base fixture to diff or apply a patch to.
     filename: PathBuf,
 }
 
@@ -58,7 +61,7 @@ pub(crate) struct AddArgs {
     #[arg(short = 't', long, value_enum, default_value_t = Translator::Biblatex)]
     translator: Translator,
 
-    /// Debug log ID, for items
+    /// Debug log ID for an export library; it must include `-refs`.
     #[arg(short = 'd', long)]
     debug_log: String,
 
@@ -124,6 +127,7 @@ enum Translator {
     Yml,
     Hayagriva,
     Import,
+    CAYW,
 }
 
 /// Dispatches the test subcommands.
@@ -330,7 +334,7 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
         fs::write(&filename, contents)?;
         Ok(())
     }
-    let name =match args.translator {
+    let name = match args.translator {
         Translator::Import => {
             create(&fixtures, &title, "bib", "")?;
             "Import <refs> references from <file>"
@@ -356,6 +360,9 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
             create(&fixtures, &title, "hayagriva.reference.apa", "")?;
             "Export <refs> references for Better Hayagriva to <file>"
         }
+        Translator::CAYW => {
+            title.as_str()
+        }
     };
 
     let outline = feature.scenarios.iter_mut().find(|scenario| scenario.keyword == "Scenario Outline" && scenario.name == name);
@@ -375,6 +382,52 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
                 break;
             }
         }
+    }
+    else if args.translator == Translator::CAYW {
+        feature.scenarios.push(Scenario {
+            keyword: "Scenario".to_string(),
+            name: name.to_string(),
+            description: None,
+            steps: vec![
+              Step {
+                keyword: "Given".to_string(),
+                ty: gherkin::StepType::Given,
+                value: format!(" I import {} references from \"export/*.json\"", items),
+                docstring: None,
+                table: None,
+                span: Span::default(),
+                position: LineCol::default(),
+              },
+              Step {
+                keyword: "And".to_string(),
+                ty: gherkin::StepType::Given,
+                value: " I pick \"something\" for CAYW".to_string(),
+                docstring: None,
+                table: Some(Table {
+                  rows: vec![
+                    vec!["page".to_string(), "1".to_string()],
+                  ],
+                  span: Span::default(),
+                  position: LineCol::default(),
+                }),
+                span: Span::default(),
+                position: LineCol::default(),
+              },
+              Step {
+                keyword: "Then".to_string(),
+                ty: gherkin::StepType::Then,
+                value: " the picks for \"format\" should be \"something\"".to_string(),
+                docstring: None,
+                table: None,
+                span: Span::default(),
+                position: LineCol::default(),
+              },
+            ],
+            examples: Vec::new(),
+            tags: Vec::new(),
+            span: Span::default(),
+            position: LineCol::default(),
+        })
     }
     else {
         return Err(std::io::Error::new(

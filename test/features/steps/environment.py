@@ -75,16 +75,30 @@ class TestBin:
 TestBin = TestBin()
 
 def skip(context, scenario):
-  if active_tag_matcher.should_exclude_with(scenario.effective_tags):
-    pass
-  elif not TestBin.test_here(scenario):
-    pass
-  elif context.tests and not any(test in scenario.name.lower() for test in context.tests):
-    pass
-  else:
+  def should_run():
+    if active_tag_matcher.should_exclude_with(scenario.effective_tags):
+      return False
+
+    if not TestBin.test_here(scenario):
+      return False
+
+    if context.tests and not any(test in scenario.name.lower() for test in context.tests):
+      return False
+
+    if context.skip_until:
+      if context.skip_until.lower() in scenario.name.lower():
+        context.skip_until = None
+        return True
+      else:
+        return False
+
+    return True
+
+  if should_run():
     return False
-  scenario.skip()
-  return True
+  else:
+    scenario.skip()
+    return True
 
 def patch_scenario_with_softfail(scenario):
   """Monkey-patches :func:`~behave.model.Scenario.run()` to soft-fail a
@@ -150,6 +164,8 @@ def before_all(context):
   context.memory_csv = context.config.userdata.get('memory', 'false') == 'true'
   context.memory_baseline = None
   context.memory_after_reset = None
+  context.scenario_succeeded = {}
+  context.skip_until = context.config.userdata.get('skip_until', None)
 
   if context.memory_csv:
     baseline = Munch.fromDict(context.zotero.execute('return Zotero.BetterBibTeX.TestSupport.memoryState("behave baseline")'))

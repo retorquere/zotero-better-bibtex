@@ -33,10 +33,10 @@ const WordBracing = new class WordBrace {
       .map(token => {
         if (token.type !== 'word') return token.text
 
-        const sentenceStart = token.sentenceStart || token.subSentenceStart
+        const segmentStart = token.segmentStart
 
-        if (sentenceStart && token.shape.includes('xX')) return this.nocase(token.text)
-        if (!sentenceStart && token.shape.includes('X')) return this.nocase(token.text)
+        if (segmentStart && token.shape.includes('xX')) return this.nocase(token.text)
+        if (!segmentStart && token.shape.includes('X')) return this.nocase(token.text)
 
         return token.text
       })
@@ -53,8 +53,17 @@ const WordBracing = new class WordBrace {
     const english = typeof entry.language === 'string' ? Boolean(entry.language.match(/^en[-g]/i)) : true
 
     for (const [k, v] of Object.entries(entry)) {
-      if (k === 'title' && !english && typeof v === 'string') {
-        entry[k] = this.title(v)
+      if (k === 'title' && !english) {
+        if (typeof v === 'string') {
+          entry[k] = this.title(v)
+        }
+        else if (typeof v === 'object' && v !== null && typeof (v as { value?: unknown }).value === 'string') {
+          const formattable = v as { value: string; [key: string]: unknown }
+          entry[k] = { ...formattable, value: this.title(formattable.value) }
+        }
+        else {
+          entry[k] = this.apply(v)
+        }
       }
       else {
         entry[k] = this.apply(v)
@@ -115,7 +124,7 @@ const hayagrivaType: Record<Serialized.RegularItem['itemType'], hg.EntryType> = 
   newspaperArticle: 'article',
   patent: 'patent',
   podcast: 'audio',
-  preprint: 'report',
+  preprint: 'article',
   presentation: 'article',
   radioBroadcast: 'audio',
   report: 'report',
@@ -238,7 +247,7 @@ function makePublisher(item: Serialized.RegularItem): hg.Publisher | undefined {
   }
 }
 
-function makeParent(item: Serialized.RegularItem): hg.ParentEntry | undefined {
+function makeParent(item: Serialized.RegularItem): hg.BibliographyEntry | undefined {
   switch (item.itemType) {
     case 'journalArticle':
     case 'magazineArticle':
@@ -303,7 +312,7 @@ function makeParent(item: Serialized.RegularItem): hg.ParentEntry | undefined {
       }
 
     case 'preprint':
-      if (item.libraryCatalog) return { title: item.libraryCatalog }
+      if (item.publisher) return { type: 'repository', title: item.publisher, location: item.place }
       break
   }
 
@@ -355,6 +364,7 @@ function serialNumber(item: Serialized.RegularItem): SerialNumberObject {
   }
 
   switch (item.itemType) {
+    case 'preprint':
     case 'report':
     case 'standard':
     case 'patent':
@@ -476,7 +486,10 @@ export const Hayagriva = new class {
     const parent = makeParent(item)
     const entry: hg.BibliographyEntry = {
       type: hayagrivaType[item.itemType] || 'misc',
-      title: item.title,
+      // Hayagriva represents shortened titles as FormattableString.short
+      title: item.title && item.shortTitle
+        ? { value: item.title, short: item.shortTitle }
+        : item.title,
       language: item.language,
       volume: asNumber(item.volume),
       issue: asNumber(item.issue),
@@ -508,9 +521,12 @@ export const Hayagriva = new class {
     if (item.volume && deepHas(entry.parent, 'volume')) delete entry.volume
 
     if (!entry.publisher && !entry.parent && (item.publisher || item.place)) {
-      entry.publisher = item.place
-        ? { name: item.publisher, location: item.place }
-        : item.publisher
+      if (item.itemType === 'preprint') entry.location = item.place
+      else {
+        entry.publisher = item.place
+          ? { name: item.publisher, location: item.place }
+          : item.publisher
+      }
     }
 
     const serial = serialNumber(item)

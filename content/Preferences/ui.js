@@ -68,6 +68,7 @@ function initPiling() {
 
   if (!window.document.querySelector('.bbt-prefs-section > label > h2')) return false
 
+  Zotero.BetterBibTeX.PrefPane.load(window)
   stickyContainer.addEventListener('scroll', queuePile, { passive: true })
   window.addEventListener('resize', queuePile)
   queuePile()
