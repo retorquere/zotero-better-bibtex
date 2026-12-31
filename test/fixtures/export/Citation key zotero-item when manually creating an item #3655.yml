@@ -1,0 +1,138 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Authors: ~
+    Items: true
+    Normalize: false
+    Preferences: true
+    Title: ~
+    YAML: true
+    Year: ~
+    biblatexAPA: ~
+    biblatexChicago: ~
+    custom: ~
+    exportDir: /Users/emile/Downloads
+    exportFileData: false
+    exportNotes: true
+    exportPath: /Users/emile/Downloads/Exported Items.json
+    keepUpdated: false
+    markdown: ~
+    quickCopyMode: ~
+    useJournalAbbreviation: ~
+    worker: true
+  preferences:
+    DOIandURL: doi
+    ascii: ""
+    asciiBibLaTeX: false
+    asciiBibTeX: false
+    autoExport: immediate
+    autoExportDelay: 5
+    autoExportIdleWait: 10
+    autoExportPathReplaceDiacritics: false
+    autoExportPathReplaceDirSep: "-"
+    autoExportPathReplaceSpace: " "
+    automaticTags: false
+    auxImport: false
+    biblatexExtendedDateFormat: true
+    biblatexExtendedNameFormat: true
+    biblatexExtractEprint: true
+    biblatexUsePrefix: true
+    bibtexEditionOrdinal: false
+    bibtexParticleNoOp: false
+    bibtexURL: "off"
+    cache: true
+    cacheDelete: false
+    cacheTouch: fill
+    charmap: ""
+    chinese: false
+    chineseSplitName: true
+    citeCommand: cite
+    citekeyCaseInsensitive: true
+    citekeyFold: true
+    citekeyFormat: auth.lower + year
+    citekeyUnsafeChars: "\\\"#%'(),={}~"
+    csquotes: ""
+    exportBibTeXStrings: "off"
+    exportBraceProtection: true
+    exportCaseProtection: ""
+    exportSort: citekey
+    exportTitlecase: ""
+    extraFieldAsNote: false
+    extraMergeCSL: false
+    extraMergeCitekeys: false
+    extraMergeTeX: false
+    fillKeyAfter: 1
+    git: config
+    import: true
+    importBibTeXStrings: true
+    importCaseProtection: as-needed
+    importCitationKey: true
+    importDetectURLs: true
+    importExtra: true
+    importJabRefAbbreviations: true
+    importJabRefStrings: true
+    importNoteToExtra: ""
+    importPlaceEvent: "inproceedings,conference,presentation,talk"
+    importSentenceCase: on+guess
+    importSentenceCaseQuoted: true
+    importUnknownTexCommand: ignore
+    itemObserverDelay: 5
+    jabrefFormat: 0
+    japanese: true
+    journalAbbreviation: abbrev
+    keyScope: library
+    language: langid
+    mapMath: ""
+    mapText: ""
+    packages: ""
+    parseParticles: true
+    patchDates: "dateadded=dateAdded, date-added=dateAdded, datemodified=dateModified, date-modified=dateModified"
+    postscript: ""
+    postscriptOverride: ""
+    preferencesOverride: ""
+    profileRuntime: "no"
+    profileStartup: false
+    qualityReport: false
+    quickCopyEta: ""
+    quickCopyMode: pandoc
+    quickCopyOrgMode: zotero
+    quickCopyPandocBrackets: false
+    quickCopySelectLink: zotero
+    rawImports: false
+    rawLaTag: "#LaTeX"
+    relativeFilePaths: false
+    remigrate: false
+    resetKeyOnChange: false
+    separatorList: and
+    separatorNames: and
+    skipFields: ""
+    skipWords: "a,ab,aboard,about,above,across,after,against,al,along,amid,among,an,and,anti,around,as,at,before,behind,below,beneath,beside,besides,between,beyond,but,by,d,da,das,de,del,dell,dello,dei,degli,della,dell,delle,dem,den,der,des,despite,die,do,down,du,during,ein,eine,einem,einen,einer,eines,el,en,et,except,for,from,gli,i,il,in,inside,into,is,l,la,las,le,les,like,lo,los,near,nor,of,off,on,onto,or,over,past,per,plus,round,save,since,so,some,sur,than,the,through,to,toward,towards,un,una,unas,under,underneath,une,unlike,uno,unos,until,up,upon,versus,via,von,while,with,within,without,yet,zu,zum"
+    strings: ""
+    stringsOverride: ""
+    verbatimFields: "url,doi,file,pdf,ids,eprint,verb?,groups,citeulike-linkout-?*,bdsk-url-?*,keywords"
+    warnBulkModify: 10
+    warnTitleCased: false
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: zotero-item-111
+    date: 2009
+    creators: []
+    dateAdded: "2026-12-31T20:28:51Z"
+    dateModified: "2026-12-31T20:29:49Z"
+    itemID: 111
+    itemKey: QNMU8VQH
+    itemType: book
+    key: QNMU8VQH
+    libraryID: 1
+    notes: []
+    relations: {}
+    tags: []
+    uri: "http://zotero.org/users/8230813/items/QNMU8VQH"
+    version: 0
+version:
+  bbt: 9.0.81.emile.Mac.fritz.box
+  zotero: "11.0"
