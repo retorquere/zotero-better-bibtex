@@ -1,3 +1,20 @@
+## v9.0.83
+
+- maintenance update
+
+## v9.0.82
+
+- Citation key generation now resolves unprefixed item keys by first searching the user's library and then other libraries, returning a key only when it matches exactly one library, fixing null results for group‑library items and ambiguous keys in JSON‑RPC calls.
+- Hayagriva export now includes the preprint repository and archive ID fields, preserving these metadata in exported documents.
+- The date parser has been improved to handle date ranges that start with a year, dates with time components lacking seconds, and additional PubMed/Ovid formats such as month ranges (e.g., "September/October 2010"), year‑month‑day intervals (e.g., "2004 Sep 11-17"), and year‑month‑day‑month‑day patterns (e.g., "2004 Aug 28‑Sep 3"), with a relaxed EDTF time regex.
+- The export‑options dialog no longer shows the red Better BibTeX/Better BibLaTeX reminder UI, removing the warning message about missing translators.
+- Cite‑as‑You‑Write now formats citations using a minimal LaTeX transformer that outputs plain text for prefixes, locators, and suffixes, changing how these elements appear in generated citations.
+- The custom titleCase function has been removed; Better BibTeX now applies only sentence case (or external casing options) without its own title‑casing transformation.
+- The "rename" command can automatically detect a GitHub issue, fetch and sanitize its title, and apply it to scenario outlines and fixture filenames, with clearer error messages when no issue or title is found.
+- Fixture handling now validates that fixture filenames are UTF‑8 and reports unsupported extensions with descriptive errors.
+- The diff and apply commands treat files with a .yml extension the same as .yaml files for generating and applying patches.
+- The clean utility now accepts .yml files, removes null entries from the config/options object, continues stripping the baseAttachmentPath field, and validates preference types against reference defaults.
+
 ## v9.0.81
 
 - Exported BibTeX titles now retain proper title case, preserving capitalized words such as “No”, “Pet”, “Pathology”, “Spotlight”, “Sensory‑Specific”, “Preattentive”, “Effective”, “Prepare”, “Evaluative”, “Thought”, “Generic”, and others, correcting previous automatic lower‑casing of these words during export.
