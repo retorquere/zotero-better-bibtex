@@ -65,7 +65,6 @@ better-bibtex_error-report_save =
 better-bibtex_error-report_submission-in-progress = 正在提交调试日志，请稍候。
 better-bibtex_error-report_submitted = 您的调试日志已被提交。
 better-bibtex_export-options_keep-updated = 保持更新
-better-bibtex_export-options_reminder = 您确定不使用“{ $translator }”吗？
 better-bibtex_export-options_worker = 后台导出
 better-bibtex_export-options_biblatexAPA = biblatex-apa
 better-bibtex_export-options_biblatexChicago = biblatex-chicago

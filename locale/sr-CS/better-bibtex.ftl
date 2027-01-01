@@ -65,7 +65,6 @@ better-bibtex_error-report_save =
 better-bibtex_error-report_submission-in-progress = Sačekajte da se dnevnik pošalje.
 better-bibtex_error-report_submitted = Dnevnik za otklanjanje grešaka je poslat.
 better-bibtex_export-options_keep-updated = Redovno ažuriraj
-better-bibtex_export-options_reminder = Da li ste sigurni da ne želite format „{ $translator }“?
 better-bibtex_export-options_worker = Izvoz u pozadini
 better-bibtex_export-options_biblatexAPA = biblatex-apa
 better-bibtex_export-options_biblatexChicago = biblatex-chicago
