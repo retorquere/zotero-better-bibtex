@@ -65,7 +65,6 @@ better-bibtex_error-report_save =
 better-bibtex_error-report_submission-in-progress = Please wait while the debug log is submitted.
 better-bibtex_error-report_submitted = Your debug log has been submitted.
 better-bibtex_export-options_keep-updated = Manter atualizado
-better-bibtex_export-options_reminder = Tem certeza que você não quer o formato ''{ $translator }''?
 better-bibtex_export-options_worker = Background export
 better-bibtex_export-options_biblatexAPA = biblatex-apa
 better-bibtex_export-options_biblatexChicago = biblatex-chicago
