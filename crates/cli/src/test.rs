@@ -1,17 +1,17 @@
 use clap::{Args, Subcommand, ValueEnum};
 
-use std::collections::HashMap;
-use gherkin::{Table, Step, Span, LineCol, Scenario, Feature, GherkinEnv};
+use any_ascii::any_ascii;
+use gherkin::{Feature, GherkinEnv, LineCol, Scenario, Span, Step, Table};
 use git2::Repository;
 use octocrab::Octocrab;
+use regex::Regex;
+use sanitize_filename::sanitize;
+use std::collections::HashMap;
 use std::fs;
 use std::fs::OpenOptions;
 use std::io;
 use std::path::Path;
 use std::path::PathBuf;
-use any_ascii::any_ascii;
-use sanitize_filename::sanitize;
-use regex::Regex;
 
 use tokio::fs::File;
 use tokio::io::AsyncWriteExt;
@@ -74,11 +74,11 @@ pub(crate) struct AddArgs {
     title: Option<String>,
 
     /// Allow attachments for the test.
-    #[arg(long="attachments", conflicts_with = "no_attachments")]
+    #[arg(long = "attachments", conflicts_with = "no_attachments")]
     keep_attachments: bool,
 
     /// Remove attachments for the test.
-    #[arg(long="no-attachments", conflicts_with = "keep_attachments")]
+    #[arg(long = "no-attachments", conflicts_with = "keep_attachments")]
     no_attachments: bool,
 }
 
@@ -116,8 +116,7 @@ pub(crate) struct FormatArgs {
     feature: String,
 }
 
-#[derive(Clone, Copy, ValueEnum)]
-#[derive(PartialEq, Eq)]
+#[derive(Clone, Copy, ValueEnum, PartialEq, Eq)]
 enum Translator {
     Biblatex,
     Bibtex,
@@ -135,7 +134,7 @@ pub async fn run(command: Command) -> Result<(), Box<dyn std::error::Error>> {
     match command {
         Command::Add(args) => add(args).await,
         Command::Fmt(args) => fmt(args),
-        Command::Rename(args) => rename(args),
+        Command::Rename(args) => rename(args).await,
         Command::Get(args) => get(args).await,
         Command::Clean(args) => clean(args),
         Command::Diff(args) => diff(&args.filename),
@@ -153,24 +152,28 @@ fn issue_from_branch() -> Option<u64> {
 
 async fn title_from_issue(issue: Option<u64>) -> Option<String> {
     if let Some(issue) = issue {
-        let token = std::env::var("GITHUB_TOKEN")
-            .expect("GITHUB_TOKEN environment variable not set");
+        let token =
+            std::env::var("GITHUB_TOKEN").expect("GITHUB_TOKEN environment variable not set");
         let octocrab = Octocrab::builder().personal_token(token).build().ok()?;
-        let issue = octocrab.issues("retorquere", "zotero-better-bibtex").get(issue).await.ok()?;
+        let issue = octocrab
+            .issues("retorquere", "zotero-better-bibtex")
+            .get(issue)
+            .await
+            .ok()?;
         Some(format!("{} #{}", issue.title, issue.number))
-    }
-    else {
-      None
+    } else {
+        None
     }
 }
 
 fn sanitized(title: &String) -> String {
-    let mut title = title
-        .replace(&['`', '\'', '"', '?'], "")
-        .trim()
-        .to_string();
+    let mut title = title.replace(&['`', '\'', '"', '?'], "").trim().to_string();
     loop {
-        let cleaned = Regex::new(r"^\s*\[?(Bug|Feature|Request)\]?[/:\s]*").unwrap().replace_all(title.as_str(), "").trim().to_string();
+        let cleaned = Regex::new(r"^\s*\[?(Bug|Feature|Request)\]?[/:\s]*")
+            .unwrap()
+            .replace_all(title.as_str(), "")
+            .trim()
+            .to_string();
         if cleaned == title {
             break;
         }
@@ -206,7 +209,9 @@ fn detect_attachments(value: &mut serde_json::Value, fixtures: &Path, remove: bo
                 }
                 found
             } else {
-                object.values_mut().any(|child| detect_attachments(child, fixtures, remove))
+                object
+                    .values_mut()
+                    .any(|child| detect_attachments(child, fixtures, remove))
             }
         }
 
@@ -225,7 +230,8 @@ fn detect_attachments(value: &mut serde_json::Value, fixtures: &Path, remove: bo
                 found
             } else {
                 items.iter_mut().any(|item| {
-                    is_broken_attachment(fixtures, item) || detect_attachments(item, fixtures, remove)
+                    is_broken_attachment(fixtures, item)
+                        || detect_attachments(item, fixtures, remove)
                 })
             }
         }
@@ -236,8 +242,13 @@ fn detect_attachments(value: &mut serde_json::Value, fixtures: &Path, remove: bo
 
 /// Adds a test feature after resolving and validating its linked GitHub issue.
 async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
-    let keep_attachments= args.attachments();
-    let feature: String = if args.translator == Translator::Import { "import.feature" } else { "export.feature" }.to_string();
+    let keep_attachments = args.attachments();
+    let feature: String = if args.translator == Translator::Import {
+        "import.feature"
+    } else {
+        "export.feature"
+    }
+    .to_string();
     let (feature_path, mut feature) = load_feature(&feature)?;
 
     let issue = args.issue.or_else(issue_from_branch);
@@ -245,7 +256,10 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
     let mut title = match args.title {
         Some(title) => title,
         None => title_from_issue(issue).await.ok_or_else(|| {
-            std::io::Error::new(std::io::ErrorKind::NotFound, "Could not resolve a title from the GitHub issue")
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "Could not resolve a title from the GitHub issue",
+            )
         })?,
     };
     title = sanitized(&title);
@@ -253,14 +267,16 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
             "No title provided or detected",
-        ).into());
+        )
+        .into());
     }
 
     if !args.debug_log.contains("-refs") {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
-            format!("{} does not contain items", args.debug_log)
-        ).into());
+            format!("{} does not contain items", args.debug_log),
+        )
+        .into());
     }
 
     if !Path::new("logs").join(&args.debug_log).is_dir() {
@@ -276,33 +292,49 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
     let library_path = Some(Path::new("logs").join(&args.debug_log).join("items.json"))
         .filter(|path| path.is_file())
         .ok_or_else(|| {
-            std::io::Error::new(std::io::ErrorKind::NotFound, format!("Library not found: logs/{}/items.json", &args.debug_log))
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                format!("Library not found: logs/{}/items.json", &args.debug_log),
+            )
         })?;
 
     let mut library: serde_json::Value = serde_json::from_slice(&fs::read(&library_path)?)?;
-    if library.pointer("/config/id").and_then(serde_json::Value::as_str) != Some("36a3b0b5-bad0-4a04-b79b-441c7cef77db") {
+    if library
+        .pointer("/config/id")
+        .and_then(serde_json::Value::as_str)
+        != Some("36a3b0b5-bad0-4a04-b79b-441c7cef77db")
+    {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
             format!("{} is not a library", library_path.display()),
-        ).into());
+        )
+        .into());
     }
 
-    let fixtures = PathBuf::from("test/fixtures").join(if args.translator == Translator::Import { "import" } else { "export" });
+    let fixtures = PathBuf::from("test/fixtures").join(if args.translator == Translator::Import {
+        "import"
+    } else {
+        "export"
+    });
     match keep_attachments {
         Some(true) => (),
 
         Some(false) => {
             detect_attachments(&mut library, &fixtures, true);
-        },
+        }
 
         None => {
             if detect_attachments(&mut library, &fixtures, false) {
                 return Err(std::io::Error::new(
                     std::io::ErrorKind::InvalidInput,
-                    format!("{} has attachments, keep or remove?", library_path.display()),
-                ).into());
+                    format!(
+                        "{} has attachments, keep or remove?",
+                        library_path.display()
+                    ),
+                )
+                .into());
             }
-        },
+        }
     };
 
     let items = library["items"].as_array().map_or(0, |arr| arr.len());
@@ -310,16 +342,28 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
             format!("{} has no items", library_path.display()),
-        ).into());
+        )
+        .into());
     }
 
-    if let Some(preferences) = library.pointer_mut("/config/preferences").and_then(serde_json::Value::as_object_mut) {
+    if let Some(preferences) = library
+        .pointer_mut("/config/preferences")
+        .and_then(serde_json::Value::as_object_mut)
+    {
         preferences.remove("baseAttachmentPath");
     }
     fs::create_dir_all(&fixtures)?;
-    fs::write(fixtures.join(&title).with_extension("yml"), library_yaml(&library)?)?;
+    fs::write(
+        fixtures.join(&title).with_extension("yml"),
+        library_yaml(&library)?,
+    )?;
 
-    fn create(fixtures: &PathBuf, title: &str, ext: &str,contents: &str) -> Result<(), Box<dyn std::error::Error>> {
+    fn create(
+        fixtures: &PathBuf,
+        title: &str,
+        ext: &str,
+        contents: &str,
+    ) -> Result<(), Box<dyn std::error::Error>> {
         let filename = fixtures.join(title).with_extension(ext);
         OpenOptions::new()
             .write(true)
@@ -338,7 +382,7 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
         Translator::Import => {
             create(&fixtures, &title, "bib", "")?;
             "Import <refs> references from <file>"
-        },
+        }
         Translator::Biblatex => {
             create(&fixtures, &title, "biblatex", "")?;
             "Export <refs> references for BibLaTeX to <file>"
@@ -346,7 +390,7 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
         Translator::Bibtex => {
             create(&fixtures, &title, "bibtex", "")?;
             "Export <refs> references for BibTeX to <file>"
-        },
+        }
         Translator::Csl => {
             create(&fixtures, &title, "csl.json", "[]")?;
             "Export <refs> references for CSL-JSON to <file>"
@@ -360,12 +404,13 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
             create(&fixtures, &title, "hayagriva.reference.apa", "")?;
             "Export <refs> references for Better Hayagriva to <file>"
         }
-        Translator::CAYW => {
-            title.as_str()
-        }
+        Translator::CAYW => title.as_str(),
     };
 
-    let outline = feature.scenarios.iter_mut().find(|scenario| scenario.keyword == "Scenario Outline" && scenario.name == name);
+    let outline = feature
+        .scenarios
+        .iter_mut()
+        .find(|scenario| scenario.keyword == "Scenario Outline" && scenario.name == name);
     if let Some(outline) = outline {
         for example in &mut outline.examples {
             if let Some(table) = &mut example.table {
@@ -382,58 +427,55 @@ async fn add(args: AddArgs) -> Result<(), Box<dyn std::error::Error>> {
                 break;
             }
         }
-    }
-    else if args.translator == Translator::CAYW {
+    } else if args.translator == Translator::CAYW {
         feature.scenarios.push(Scenario {
             keyword: "Scenario".to_string(),
             name: name.to_string(),
             description: None,
             steps: vec![
-              Step {
-                keyword: "Given".to_string(),
-                ty: gherkin::StepType::Given,
-                value: format!(" I import {} references from \"export/*.json\"", items),
-                docstring: None,
-                table: None,
-                span: Span::default(),
-                position: LineCol::default(),
-              },
-              Step {
-                keyword: "And".to_string(),
-                ty: gherkin::StepType::Given,
-                value: " I pick \"something\" for CAYW".to_string(),
-                docstring: None,
-                table: Some(Table {
-                  rows: vec![
-                    vec!["page".to_string(), "1".to_string()],
-                  ],
-                  span: Span::default(),
-                  position: LineCol::default(),
-                }),
-                span: Span::default(),
-                position: LineCol::default(),
-              },
-              Step {
-                keyword: "Then".to_string(),
-                ty: gherkin::StepType::Then,
-                value: " the picks for \"format\" should be \"something\"".to_string(),
-                docstring: None,
-                table: None,
-                span: Span::default(),
-                position: LineCol::default(),
-              },
+                Step {
+                    keyword: "Given".to_string(),
+                    ty: gherkin::StepType::Given,
+                    value: format!(" I import {} references from \"export/*.json\"", items),
+                    docstring: None,
+                    table: None,
+                    span: Span::default(),
+                    position: LineCol::default(),
+                },
+                Step {
+                    keyword: "And".to_string(),
+                    ty: gherkin::StepType::Given,
+                    value: " I pick \"something\" for CAYW".to_string(),
+                    docstring: None,
+                    table: Some(Table {
+                        rows: vec![vec!["page".to_string(), "1".to_string()]],
+                        span: Span::default(),
+                        position: LineCol::default(),
+                    }),
+                    span: Span::default(),
+                    position: LineCol::default(),
+                },
+                Step {
+                    keyword: "Then".to_string(),
+                    ty: gherkin::StepType::Then,
+                    value: " the picks for \"format\" should be \"something\"".to_string(),
+                    docstring: None,
+                    table: None,
+                    span: Span::default(),
+                    position: LineCol::default(),
+                },
             ],
             examples: Vec::new(),
             tags: Vec::new(),
             span: Span::default(),
             position: LineCol::default(),
         })
-    }
-    else {
+    } else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            format!("Scenario outline {} not found", name)
-        ).into());
+            format!("Scenario outline {} not found", name),
+        )
+        .into());
     }
 
     write_feature(&feature_path, &feature)
@@ -446,9 +488,96 @@ fn fmt(args: FormatArgs) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 /// Renames a test on disk
-fn rename(args: RenameArgs) -> Result<(), Box<dyn std::error::Error>> {
-    let (feature_path, feature) = load_feature(&args.feature)?;
-    let issue = args.issue.or_else(issue_from_branch);
+async fn rename(args: RenameArgs) -> Result<(), Box<dyn std::error::Error>> {
+    let issue = args.issue.or_else(issue_from_branch).ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "No issue provided or detected",
+        )
+    })?;
+
+    let title = match args.title {
+        Some(title) => title,
+        None => title_from_issue(Some(issue)).await.ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "Could not resolve a title from the GitHub issue",
+            )
+        })?,
+    };
+    let suffix = format!(" #{}", issue);
+    let title = title.strip_suffix(&suffix).unwrap_or(&title);
+    let title = sanitized(&title.to_string());
+    if title.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "No title provided or detected",
+        )
+        .into());
+    }
+    let new = format!("{}{}", title, suffix);
+
+    let (feature_path, mut feature) = load_feature(&args.feature)?;
+    let old = feature
+        .scenarios
+        .iter()
+        .filter(|scenario| scenario.keyword == "Scenario Outline")
+        .flat_map(|scenario| scenario.examples.iter())
+        .filter_map(|example| example.table.as_ref())
+        .flat_map(|table| table.rows.iter().skip(1))
+        .flat_map(|row| row.iter())
+        .find(|cell| cell.ends_with(&suffix))
+        .cloned()
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                format!("No scenario in an outline found for issue {}", issue),
+            )
+        })?;
+
+    if old == new {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("{} is already the current name", old),
+        )
+        .into());
+    }
+
+    for scenario in feature
+        .scenarios
+        .iter_mut()
+        .filter(|scenario| scenario.keyword == "Scenario Outline")
+    {
+        for example in &mut scenario.examples {
+            if let Some(table) = &mut example.table {
+                for cell in table.rows.iter_mut().flatten() {
+                    if *cell == old {
+                        *cell = new.clone();
+                    }
+                }
+            }
+        }
+    }
+
+    for entry in fs::read_dir("test/fixtures")? {
+        let entry = entry?;
+        if !entry.file_type()?.is_dir() {
+            continue;
+        }
+        for file in fs::read_dir(entry.path())? {
+            let file = file?;
+            let Some(name) = file.file_name().to_str().map(str::to_string) else {
+                continue;
+            };
+            let Some(rest) = name.strip_prefix(old.as_str()) else {
+                continue;
+            };
+            fs::rename(
+                file.path(),
+                file.path().with_file_name(format!("{new}{rest}")),
+            )?;
+        }
+    }
 
     write_feature(&feature_path, &feature)
 }
@@ -496,7 +625,9 @@ async fn download_debug_log(id: &str) -> Result<bool, Box<dyn std::error::Error>
             .map_err(|error| {
                 io::Error::new(
                     io::ErrorKind::Other,
-                    format!("S3 ListObjects for s3://{bucket_name}/ with prefix {id} failed: {error}"),
+                    format!(
+                        "S3 ListObjects for s3://{bucket_name}/ with prefix {id} failed: {error}"
+                    ),
                 )
             })?
             .into_iter()
@@ -544,8 +675,7 @@ async fn download_debug_log(id: &str) -> Result<bool, Box<dyn std::error::Error>
             if entry.name()?.ends_with('/') {
                 // Create target directory
                 fs::create_dir_all(&path)?;
-            }
-            else {
+            } else {
                 // Ensure parent directories exist for files in nested paths
                 if let Some(parent) = path.parent() {
                     if !parent.exists() {
@@ -593,17 +723,19 @@ fn library_yaml(value: &serde_json::Value) -> Result<String, saphyr::EmitError> 
             serde_json::Value::Bool(value) => Yaml::Value(Scalar::Boolean(*value)),
             serde_json::Value::Number(value) => {
                 Yaml::Representation(value.to_string().into(), ScalarStyle::Plain, None)
-            },
-            serde_json::Value::String(value) => {
-                Yaml::Value(Scalar::String(value.as_str().into()))
-            },
-            serde_json::Value::Array(values) => {
-                Yaml::Sequence(values.iter().map(node).collect())
-            },
+            }
+            serde_json::Value::String(value) => Yaml::Value(Scalar::String(value.as_str().into())),
+            serde_json::Value::Array(values) => Yaml::Sequence(values.iter().map(node).collect()),
             serde_json::Value::Object(values) => Yaml::Mapping(
-                values.iter().map(|(key, value)| {
-                    (Yaml::Value(Scalar::String(key.as_str().into())), node(value))
-                }).collect(),
+                values
+                    .iter()
+                    .map(|(key, value)| {
+                        (
+                            Yaml::Value(Scalar::String(key.as_str().into())),
+                            node(value),
+                        )
+                    })
+                    .collect(),
             ),
         }
     }
@@ -619,14 +751,38 @@ fn library_yaml(value: &serde_json::Value) -> Result<String, saphyr::EmitError> 
 }
 
 fn fixture_paths(filename: &Path) -> io::Result<(&'static str, PathBuf, PathBuf)> {
-    let name = filename.file_name().and_then(|name| name.to_str()).ok_or_else(|| {
-        io::Error::new(io::ErrorKind::InvalidInput, "Expected a UTF-8 fixture filename")
+    let name = filename
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Expected a UTF-8 fixture filename",
+            )
+        })?;
+    let extension = [
+        ".csl.json",
+        ".csl.yml",
+        ".hayagriva.yml",
+        ".json",
+        ".yaml",
+        ".yml",
+        ".biblatex",
+        ".bibtex",
+        ".bib",
+    ]
+    .into_iter()
+    .find(|extension| name.ends_with(extension))
+    .ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("Unsupported fixture extension: {name}"),
+        )
     })?;
-    let extension = [".csl.json", ".csl.yml", ".hayagriva.yml", ".json", ".yaml", ".yml", ".biblatex", ".bibtex", ".bib"]
-        .into_iter()
-        .find(|extension| name.ends_with(extension))
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, format!("Unsupported fixture extension: {name}")))?;
-    let beta = filename.with_file_name(format!("{}.beta{extension}", &name[..name.len() - extension.len()]));
+    let beta = filename.with_file_name(format!(
+        "{}.beta{extension}",
+        &name[..name.len() - extension.len()]
+    ));
     let mut patch_name = filename.as_os_str().to_os_string();
     patch_name.push(".beta.patch");
     Ok((extension, beta, PathBuf::from(patch_name)))
@@ -637,12 +793,22 @@ fn diff(filename: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let source = fs::read_to_string(filename)?;
     let target = fs::read_to_string(beta)?;
 
-    let output = if extension.ends_with(".json") || extension.ends_with(".yml") || extension.ends_with(".yaml") {
-        let (source, target): (serde_json::Value, serde_json::Value) = if extension.ends_with(".json") {
-            (serde_json::from_str(&source)?, serde_json::from_str(&target)?)
-        } else {
-            (serde_yaml::from_str(&source)?, serde_yaml::from_str(&target)?)
-        };
+    let output = if extension.ends_with(".json")
+        || extension.ends_with(".yml")
+        || extension.ends_with(".yaml")
+    {
+        let (source, target): (serde_json::Value, serde_json::Value) =
+            if extension.ends_with(".json") {
+                (
+                    serde_json::from_str(&source)?,
+                    serde_json::from_str(&target)?,
+                )
+            } else {
+                (
+                    serde_yaml::from_str(&source)?,
+                    serde_yaml::from_str(&target)?,
+                )
+            };
         serde_json::to_string_pretty(&json_patch::diff(&source, &target))?
     } else {
         let mut dmp = diff_match_patch::Dmp::new();
@@ -660,7 +826,10 @@ fn apply(filename: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let source = fs::read_to_string(filename)?;
     let patch = fs::read_to_string(patch_path)?;
 
-    let output = if extension.ends_with(".json") || extension.ends_with(".yml") || extension.ends_with(".yaml") {
+    let output = if extension.ends_with(".json")
+        || extension.ends_with(".yml")
+        || extension.ends_with(".yaml")
+    {
         let is_json = extension.ends_with(".json");
         let mut source: serde_json::Value = if is_json {
             serde_json::from_str(&source)?
@@ -679,7 +848,11 @@ fn apply(filename: &Path) -> Result<(), Box<dyn std::error::Error>> {
         let mut patches = dmp.patch_from_text(patch);
         let (output, applied) = dmp.patch_apply(&mut patches, &source);
         if applied.iter().any(|applied| !applied) {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "Could not apply every patch hunk").into());
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "Could not apply every patch hunk",
+            )
+            .into());
         }
         output.into_iter().collect()
     };
@@ -690,36 +863,60 @@ fn apply(filename: &Path) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn clean(args: CleanArgs) -> Result<(), Box<dyn std::error::Error>> {
-    let mut debug_log: serde_json::Value = if args.debug_log.ends_with(".yaml") {
-        serde_yaml::from_str(&fs::read_to_string(&args.debug_log)?)?
-    } else if args.debug_log.ends_with(".json") {
-        serde_json::from_slice(&fs::read(&args.debug_log)?)?
-    } else {
-        return Err("File must have .yaml or .json extension".into());
-    };
+    let mut debug_log: serde_json::Value =
+        if args.debug_log.ends_with(".yaml") || args.debug_log.ends_with(".yml") {
+            serde_yaml::from_str(&fs::read_to_string(&args.debug_log)?)?
+        } else if args.debug_log.ends_with(".json") {
+            serde_json::from_slice(&fs::read(&args.debug_log)?)?
+        } else {
+            return Err("File must have .yaml or .json extension".into());
+        };
 
     if !debug_log.is_object() {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
             format!("{} is not a library", args.debug_log),
-        ).into());
+        )
+        .into());
     }
 
-    if debug_log.pointer("/config/id").and_then(serde_json::Value::as_str) != Some("36a3b0b5-bad0-4a04-b79b-441c7cef77db") {
+    if debug_log
+        .pointer("/config/id")
+        .and_then(serde_json::Value::as_str)
+        != Some("36a3b0b5-bad0-4a04-b79b-441c7cef77db")
+    {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
             format!("{} is not a library", args.debug_log),
-        ).into());
+        )
+        .into());
     }
 
-    let reference_prefs: serde_json::Value = serde_yaml::from_str(&fs::read_to_string("content/Preferences/preferences.yaml")?)?;
+    let reference_prefs: serde_json::Value =
+        serde_yaml::from_str(&fs::read_to_string("content/Preferences/preferences.yaml")?)?;
 
-    if let Some(preferences) = debug_log.pointer_mut("/config/preferences").and_then(serde_json::Value::as_object_mut) {
+    if let Some(options) = debug_log
+        .pointer_mut("/config/options")
+        .and_then(serde_json::Value::as_object_mut)
+    {
+        *options = std::mem::take(options)
+            .into_iter()
+            .filter(|(_, value)| !value.is_null())
+            .collect();
+    }
+
+    if let Some(preferences) = debug_log
+        .pointer_mut("/config/preferences")
+        .and_then(serde_json::Value::as_object_mut)
+    {
         preferences.remove("baseAttachmentPath");
         *preferences = std::mem::take(preferences)
             .into_iter()
             .filter_map(|(key, value)| {
-                match reference_prefs.get(&key).and_then(|pref| pref.get("default")) {
+                match reference_prefs
+                    .get(&key)
+                    .and_then(|pref| pref.get("default"))
+                {
                     Some(default_value) if !values_have_same_type(&value, default_value) => {
                         Some(Err(std::io::Error::new(
                             std::io::ErrorKind::InvalidData,
@@ -733,7 +930,10 @@ fn clean(args: CleanArgs) -> Result<(), Box<dyn std::error::Error>> {
             .collect::<Result<_, _>>()?;
     }
 
-    fs::write(Path::new(&args.debug_log).with_extension("yaml"), library_yaml(&debug_log)?)?;
+    fs::write(
+        Path::new(&args.debug_log).with_extension("yaml"),
+        library_yaml(&debug_log)?,
+    )?;
 
     Ok(())
 }
@@ -758,14 +958,37 @@ mod tests {
         let dir = std::env::temp_dir().join(format!(
             "bbt-patch-{}-{}",
             std::process::id(),
-            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
         ));
         std::fs::create_dir(&dir).unwrap();
         for (name, beta_name, source, target) in [
-            ("fixture.biblatex", "fixture.beta.biblatex", "@book{é, title={old}}\n", "@book{é, title={new 😀}}\n"),
-            ("fixture.csl.json", "fixture.beta.csl.json", r#"[{"a/b": [1, 2]}]"#, r#"[{"a/b": [2, 3], "title": "new"}]"#),
-            ("fixture.hayagriva.yml", "fixture.beta.hayagriva.yml", "entry:\n  title: old\n", "entry:\n  title: new\n"),
-            ("fixture.yaml", "fixture.beta.yaml", "entry:\n  title: old\n", "entry:\n  title: new\n"),
+            (
+                "fixture.biblatex",
+                "fixture.beta.biblatex",
+                "@book{é, title={old}}\n",
+                "@book{é, title={new 😀}}\n",
+            ),
+            (
+                "fixture.csl.json",
+                "fixture.beta.csl.json",
+                r#"[{"a/b": [1, 2]}]"#,
+                r#"[{"a/b": [2, 3], "title": "new"}]"#,
+            ),
+            (
+                "fixture.hayagriva.yml",
+                "fixture.beta.hayagriva.yml",
+                "entry:\n  title: old\n",
+                "entry:\n  title: new\n",
+            ),
+            (
+                "fixture.yaml",
+                "fixture.beta.yaml",
+                "entry:\n  title: old\n",
+                "entry:\n  title: new\n",
+            ),
         ] {
             let filename = dir.join(name);
             let beta = dir.join(beta_name);
@@ -809,7 +1032,10 @@ mod tests {
         diff(&filename).unwrap();
         std::fs::write(&filename, "completely unrelated text").unwrap();
         assert!(apply(&filename).is_err());
-        assert_eq!(std::fs::read_to_string(&beta).unwrap(), "replacement content");
+        assert_eq!(
+            std::fs::read_to_string(&beta).unwrap(),
+            "replacement content"
+        );
         std::fs::remove_file(filename).unwrap();
         std::fs::remove_file(beta).unwrap();
         std::fs::remove_file(patch_file).unwrap();
@@ -838,7 +1064,10 @@ mod tests {
             assert!(yaml.contains("multiline: |"), "{yaml}");
             assert!(yaml.contains("single: single line\n"), "{yaml}");
             assert!(yaml.contains("text: |"), "{yaml}");
-            assert_eq!(serde_yaml::from_str::<serde_json::Value>(&yaml).unwrap(), value);
+            assert_eq!(
+                serde_yaml::from_str::<serde_json::Value>(&yaml).unwrap(),
+                value
+            );
         }
     }
 
@@ -850,6 +1079,9 @@ mod tests {
         let yaml = library_yaml(&value).unwrap();
 
         assert!(yaml.contains("postscript: |\n"), "{yaml}");
-        assert_eq!(serde_yaml::from_str::<serde_json::Value>(&yaml).unwrap(), value);
+        assert_eq!(
+            serde_yaml::from_str::<serde_json::Value>(&yaml).unwrap(),
+            value
+        );
     }
 }
