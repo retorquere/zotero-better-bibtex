@@ -8,7 +8,6 @@ import item
 import babel_languages
 import scannablecite
 import ftl2dtd
-import unicode
 import readme
 import csl_schema
 
