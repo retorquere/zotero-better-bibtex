@@ -20,8 +20,6 @@ Events.on('window-loaded', ({ data: { win, href } }: { data: { win: Window; href
   const document = window.document
 
   window.addEventListener('unload', () => {
-    const reminder: HTMLElement | null = document.getElementById('better-bibtex-reminder')
-    if (reminder) reminder.hidden = true
     window.bbtmonkey?.disable()
   })
 
@@ -61,37 +59,7 @@ Events.on('window-loaded', ({ data: { win, href } }: { data: { win: Window; href
     const index = (document.getElementById('format-menu') as HTMLSelectElement).selectedIndex
     const selected = (index >= 0) ? window.arguments![0].translators[index] : null
 
-    let reminder: HTMLElement | null = document.getElementById('better-bibtex-reminder')
-
-    if (!selected) {
-      if (reminder) reminder.hidden = true
-      return
-    }
-
-    if (!reminder) {
-      const translateOptions = document.getElementById('translator-options')!
-      reminder = document.createXULElement('description') as HTMLElement
-      reminder.setAttribute('style', 'color: red')
-      reminder.hidden = true
-      reminder.setAttribute('id', 'better-bibtex-reminder')
-      translateOptions.parentNode!.insertBefore(reminder, translateOptions)
-    }
-
-    switch (selected.translatorID) {
-      case 'b6e39b57-8942-4d11-8259-342c46ce395f':
-        reminder.hidden = false
-        reminder.textContent = l10n.localize('better-bibtex_export-options_reminder', { translator: 'Better BibLaTeX' })
-        break
-
-      case '9cb70025-a888-4a29-a210-93ec52da40d4':
-        reminder.textContent = l10n.localize('better-bibtex_export-options_reminder', { translator: 'Better BibTeX' })
-        reminder.hidden = false
-        break
-
-      default:
-        reminder.hidden = true
-        break
-    }
+    if (!selected) return
 
     const ids = [ 'exportFileData', 'worker', 'keepUpdated', 'biblatexAPA', 'biblatexChicago' ].map(id => `#export-option-${ id }`).join(', ')
     for (const node of [...document.querySelectorAll(ids)] as HTMLInputElement[]) {

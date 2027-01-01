@@ -58,7 +58,7 @@ Generate a bibliography for the given citekeys
 
 returns: { [string]: string }
 
-* item_keys: A list of [libraryID]:[itemKey] strings. If [libraryID] is omitted, assume 'My Library'
+* item_keys: A list of [libraryID]:[itemKey] strings. If [libraryID] is omitted, 'My Library' is searched first; if the item key is not found there, the other libraries are searched and the citationkey is returned only when the item key matches in exactly one of them
 
 Fetch citationkeys given item keys
 
