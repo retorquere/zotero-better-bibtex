@@ -65,7 +65,6 @@ better-bibtex_error-report_save =
 better-bibtex_error-report_submission-in-progress = Veuillez patienter pendant que le journal de débogage est soumis.
 better-bibtex_error-report_submitted = Votre journal de débogage a été envoyé.
 better-bibtex_export-options_keep-updated = Garder à jour
-better-bibtex_export-options_reminder = Êtes-vous sûr de ne pas vouloir du format ''{ $translator }''?
 better-bibtex_export-options_worker = Exportation en arrière-plan
 better-bibtex_export-options_biblatexAPA = biblatex-apa
 better-bibtex_export-options_biblatexChicago = biblatex-chicago
