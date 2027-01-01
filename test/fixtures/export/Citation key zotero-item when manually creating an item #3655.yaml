@@ -1,0 +1,55 @@
+---
+collections: {}
+config:
+  id: 36a3b0b5-bad0-4a04-b79b-441c7cef77db
+  label: BetterBibTeX JSON
+  options:
+    Authors: ~
+    Items: true
+    Normalize: false
+    Preferences: true
+    Title: ~
+    YAML: true
+    Year: ~
+    biblatexAPA: ~
+    biblatexChicago: ~
+    custom: ~
+    exportDir: /Users/emile/Downloads
+    exportFileData: false
+    exportNotes: true
+    exportPath: /Users/emile/Downloads/Exported Items.json
+    keepUpdated: false
+    markdown: ~
+    quickCopyMode: ~
+    useJournalAbbreviation: ~
+    worker: true
+  preferences:
+    DOIandURL: doi
+    asciiBibTeX: false
+    automaticTags: false
+    citekeyFormat: auth.lower + year
+    fillKeyAfter: 1
+    japanese: true
+    quickCopyMode: pandoc
+    verbatimFields: "url,doi,file,pdf,ids,eprint,verb?,groups,citeulike-linkout-?*,bdsk-url-?*,keywords"
+items:
+  - attachments: []
+    autoJournalAbbreviation: ""
+    citationKey: zotero-item-111
+    creators: []
+    date: 2009
+    dateAdded: "2026-12-31T20:28:51Z"
+    dateModified: "2026-12-31T20:29:49Z"
+    itemID: 111
+    itemKey: QNMU8VQH
+    itemType: book
+    key: QNMU8VQH
+    libraryID: 1
+    notes: []
+    relations: {}
+    tags: []
+    uri: "http://zotero.org/users/8230813/items/QNMU8VQH"
+    version: 0
+version:
+  bbt: 9.0.81.emile.Mac.fritz.box
+  zotero: "11.0"

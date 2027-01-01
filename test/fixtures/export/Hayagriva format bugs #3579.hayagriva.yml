@@ -46,7 +46,9 @@ teixeiraPlaceMoneyMarxs2019:
     - Sabadini, Mauricio de Souza
 wang2025:
   type: article
-  title: 'AI Empowerment: Innovation and Exploration of Image-Based Virtual and Real Restoration Technology for Murals of Shoroon Bumbagar Tomb'
+  title:
+    value: 'AI Empowerment: Innovation and Exploration of Image-Based Virtual and Real Restoration Technology for Murals of Shoroon Bumbagar Tomb'
+    short: AI Empowerment
   page-range: 1-5
   url:
     value: https://ieeexplore.ieee.org/document/11540529

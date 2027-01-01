@@ -422,7 +422,7 @@ def step_impl(context, change):
   assert len(context.selected) == 1
   context.zotero.execute('await Zotero.BetterBibTeX.TestSupport.pinCiteKey(itemID, action)', itemID=context.selected[0], action=change)
 
-@when(u'I {change} all citation keys')
+@step(u'I {change} all citation keys')
 def step_impl(context, change):
   assert change in ['pin', 'unpin', 'force-refresh', 'refresh'], change
   context.zotero.execute('await Zotero.BetterBibTeX.TestSupport.pinCiteKey(null, action)', action=change)

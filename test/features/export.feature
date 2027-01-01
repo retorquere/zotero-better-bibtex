@@ -163,6 +163,7 @@ Feature: Export
       | 1    | Inconsistent date field formatting in BibLaTeX export #1493 |
       | 1    | inspireHep fetching broken #2201 |
       | 1    | Interviewee is incorrectly mapped in biblatex export #3660 |
+      | 1    | Interviewee is incorrectly mapped in biblatex export #3660 |
       | 1    | Issue getting shortjournal #3382 |
       | 1    | Issue of generating citekeys with parentheses  #2366 |
       | 1    | italics in title - capitalization #541 |
@@ -201,7 +202,6 @@ Feature: Export
       | 1    | preserve @strings between import-export #1162 |
       | 3    | Problems with Casing of Series Field with Non-English Series Titles #3539 |
       | 1    | Protect math sections #1148 |
-      | 1    | Interviewee is incorrectly mapped in biblatex export #3660 |
       | 1    | raw bibtex fields with colon in extra #2750 |
       | 1    | References with multiple notes fail to export #174 |
       | 1    | referencetype= does not work #278 |
@@ -996,3 +996,9 @@ Feature: Export
       | page | 581, 590 |
     Then the picks for "pandoc" should be "[@haraway1988, {p. 581, 590}]"
 
+  Scenario: Citation key zotero-item when manually creating an item #3655
+    Given I import 1 reference from "export/*.json"
+    And I select all items
+    And I change its "title" field to "Hello"
+    And I force-refresh all citation keys
+    Then an export using "Better BibLaTeX" should match "export/*.biblatex"
